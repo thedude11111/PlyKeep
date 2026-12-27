@@ -1,0 +1,36 @@
+[Unit]
+Description=PlyKeep USB recorder and private game archive
+ConditionPathExists=/etc/dgt-ledger.env
+
+[Service]
+Type=exec
+User=dgt-ledger
+Group=dgt-ledger
+WorkingDirectory=/opt/dgt-ledger
+StateDirectory=dgt-ledger
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/dgt-ledger.env
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ExecStartPre=/usr/bin/test -n ${DGT_DEVICE}
+ExecStart=/opt/dgt-ledger/.venv/bin/python -m dgtledger --db /var/lib/dgt-ledger/board.sqlite3 serve --device ${DGT_DEVICE} --port 8765
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=30s
+
+# Keep the host's /dev visible. A board-specific udev rule grants serial access.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f4ee" />
+    <title>PlyKeep</title>
+    <link rel="icon" href="/static/icon.svg" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="topline wrap">
+        <a href="#board" class="brand"
+          ><img src="/static/icon.svg" alt="" width="36" height="36" />PlyKeep</a
+        >
+        <nav aria-label="Primary">
+          <a id="nav-board" href="#board">Board</a><a id="nav-library" href="#library">Games</a
+          ><a id="nav-activity" href="#activity">Activity</a>
+        </nav>
+        <button type="button" id="device" class="status" data-action="device">
+          <span class="lamp"></span><span id="top-status">Connecting…</span>
+        </button>
+      </div>
+    </header>
+    <div id="alert" role="alert" class="wrap" hidden></div>
+    <div id="live-text" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="review-text" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="checking" class="wrap" role="status" hidden>Checking recorder before resuming review…</div>
+    <main class="wrap" id="main"><p class="muted">Opening your local ledger…</p></main>
+    <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript
+      >Enable JavaScript for the dashboard. The USB recorder runs independently of this browser.</noscript
+    >
+  </body>
+</html>

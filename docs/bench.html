@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>Test your USB e-Board · PlyKeep</title>
+<style>
+  :root {
+    --ink:#172f2b; --muted:#52605d; --pine:#006654; --rule:#cbd3c9;
+    --line:#71847c; --accent:#914225; --paper:#faf9f4; --tint:#e4f0e9;
+    --mono:"Cascadia Mono",Consolas,monospace; --serif:Georgia,"Times New Roman",serif;
+  }
+  * { box-sizing:border-box }
+  html { background:var(--paper); color:var(--ink); font:16px/1.5 "Segoe UI",system-ui,sans-serif }
+  body { margin:0 auto; max-width:1050px; padding:0 max(4vw,18px) 3rem }
+  h1,h2,h3,p,figure { margin:0 }
+  h1,h2 { font:normal clamp(2.1rem,5vw,3.8rem)/1.08 var(--serif); letter-spacing:-.032em }
+  h2 { font-size:clamp(1.65rem,3.5vw,2.35rem) }
+  h3 { font-size:1.1rem }
+  p,figcaption { color:var(--muted); text-wrap:pretty }
+  p { margin:.55rem 0 }
+  b,strong { color:var(--ink) }
+  a { color:var(--pine); text-underline-offset:.18em }
+  a:hover { color:var(--accent) }
+  button,input,textarea,select { font:inherit; color:inherit }
+  button,a,input,textarea,select,label { touch-action:manipulation }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+  .row,.actions,.brand,footer { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap }
+  .row,footer { justify-content:space-between }
+  header { min-height:78px; border-bottom:1px solid var(--rule); padding:14px 0 }
+  .brand { font-size:1.15rem; font-weight:650; letter-spacing:-.02em }
+  button { background:none; border:1px solid var(--line); border-radius:6px; cursor:pointer;
+           font-weight:600; font-size:.94rem; padding:.64rem .95rem }
+  button.save { background:var(--pine); border-color:var(--pine); color:white }
+  button:hover { box-shadow:inset 0 0 0 2px currentColor }
+  .kicker,output { font:600 .81rem/1.45 var(--mono); color:var(--pine) }
+  .kicker { text-transform:uppercase; letter-spacing:.09em; display:flex; align-items:center; gap:.75rem }
+  .kicker::before { content:""; background:currentColor; height:2px; width:26px }
+  .lead { margin:2.1rem 0 1rem }
+  h1,.lead h2 { margin:.6rem 0 }
+  .lead p { font-size:1.06rem; max-width:80ch }
+  .field { display:block; font-size:.92rem; font-weight:600; min-width:0 }
+  .field input,.field select,.field textarea {
+    background:#fffefa; font-size:1rem; font-weight:400; display:block; width:100%; min-width:0;
+    margin-top:.31rem; padding:.58rem .65rem; border:1px solid var(--line); border-radius:5px;
+  }
+  .field textarea { resize:vertical; min-height:5rem }
+  .fields { display:grid; gap:.8rem 1rem; grid-template-columns:repeat(3,minmax(0,1fr)); margin:1rem 0 }
+  .duo { grid-template-columns:1fr 1fr }
+  .meter { grid-template-columns:1fr 1fr minmax(6rem,.65fr) 1fr }
+  .session { font-family:var(--mono); letter-spacing:.07em }
+  .session:user-invalid { border:2px solid var(--accent) }
+  code.path { white-space:normal; overflow-wrap:anywhere }
+  .test { border-top:1px solid var(--rule); padding:1.3rem 0 }
+  .play { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(180px,28%); gap:1.6rem }
+  .play .fields { margin-bottom:0 }
+  .legend { margin-top:.75rem }
+  .line { color:var(--pine); font:600 1rem/1.65 var(--mono); margin:.65rem 0; text-wrap:balance }
+  .line span,code { white-space:nowrap }
+  .finding { color:#75351f; font-weight:600; font-size:.94rem }
+  .finding:empty { display:none }
+  code { color:var(--ink); font:.95em var(--mono) }
+  .test h2 { margin:.3rem 0 .7rem }
+  .check { display:flex; align-items:flex-start; gap:.75rem; padding:.54rem .4rem .54rem 0;
+           border-radius:5px; cursor:pointer }
+  .check input { flex:none; width:1.3rem; height:1.3rem; margin:.16rem 0 0; accent-color:var(--pine) }
+  .check:hover,.check:has(:checked) { background:var(--tint) }
+  .diagram { display:block; width:100%; max-width:255px; margin:0 auto }
+  .black,.white { stroke-width:1.35; stroke-linecap:round; stroke-linejoin:round }
+  .black { fill:#273834; stroke:#152421 }
+  .white { fill:#fffefa; stroke:#413a2f }
+  figcaption { text-align:center; font-size:.85rem; margin-top:.35rem }
+  .notice { background:#f3ede0; padding:.86rem 1rem; border-left:3px solid var(--accent); margin:1rem 0 }
+  .notice b { color:#75351f }
+  .optional { margin-top:2.4rem; border-top:2px solid var(--pine) }
+  .trial { border-top:1px solid var(--rule); margin-top:1rem; padding-top:1rem }
+  footer { font-size:.9rem; color:var(--muted); margin-top:1.5rem; padding-top:1.1rem; border-top:1px solid var(--rule) }
+  .mirror,.print,.write-in { display:none }
+  @media screen and (max-width:680px) {
+    .fields,.play { grid-template-columns:1fr }
+    .play { gap:1rem }
+    .lead { margin-top:1.6rem }
+    .actions { gap:.55rem }
+    button { padding:.64rem .8rem }
+  }
+  @page { size:A4 portrait; margin:12mm }
+  @media print {
+    * { print-color-adjust:exact; -webkit-print-color-adjust:exact }
+    html { background:white; font-size:9.5pt; line-height:1.27 }
+    body,main { padding:0; width:100%; max-width:none }
+    header { min-height:auto; padding:0 0 6px }
+    .brand { font-size:12pt }
+    .screen,button,.actions,.source,footer { display:none }
+    .print { display:block }
+    section:not(:has(.check input:checked)) .row output,.blank-meter #watts { display:none }
+    .blank-meter .write-in { display:inline }
+    h1 { font-size:25pt }
+    h2 { font-size:18pt }
+    .lead { margin:7pt 0 5pt }
+    .lead h1,.lead h2 { margin:4pt 0 }
+    .lead p { max-width:none; font-size:10pt }
+    .fields { gap:12pt; margin:6pt 0 }
+    .field { font-size:9.3pt }
+    .field input,.field select,.field textarea { background:none; border:0; border-radius:0; padding:1pt 0; border-bottom:1px solid var(--line) }
+    .prepared .field input,.prepared .field select,.prepared .field textarea { display:none }
+    .prepared .mirror { display:block; font:9.5pt/1.19 var(--mono); min-height:17pt; padding:3pt 0;
+                        white-space:pre-wrap; overflow-wrap:anywhere; border-bottom:1px solid var(--line) }
+    .prepared .field textarea + .mirror { min-height:37pt; white-space:normal }
+    .test { padding:6pt 0 }
+    .test h2 { margin:2pt 0 3pt }
+    .play { gap:12pt; grid-template-columns:1fr 47mm; break-inside:avoid }
+    .diagram { width:45mm }
+    figcaption { margin-top:2pt }
+    p,.line { margin:4pt 0 }
+    .line { font-size:10pt }
+    .notice { padding:6pt; margin:6pt 0 }
+    .check { padding:3.5pt 0; gap:7pt }
+    .check input { width:11pt; height:11pt; margin:.5pt 0 0 }
+    .optional { break-before:page; margin-top:0; border:none; font-size:9.2pt; line-height:1.21 }
+    .optional .lead { margin-top:0 }
+    .optional .test { padding:5pt 0 0 }
+    .optional p { margin:3pt 0 }
+    .optional .notice { margin:4pt 0; padding:4pt }
+    .optional h3 { font-size:11pt }
+    .optional .check { padding:2pt 0 }
+    .optional .fields { margin:4pt 0 }
+    .optional .duo { grid-template-columns:1fr 3fr }
+    .optional .bank { grid-template-columns:1fr 2fr 1fr }
+    .optional .trial { margin-top:5pt; padding-top:5pt }
+    .optional .mirror { min-height:15pt; padding:1.5pt 0 }
+    .optional .lead h2 { margin-bottom:0 }
+    .optional .finding { font-size:9pt }
+  }
+</style>
+<noscript><style>.actions,output,.screen { display:none }</style></noscript>
+</head>
+<body>
+<header class="row">
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="6" fill="#173d34"/>
+      <path d="M7 7h4v4h3V7h4v4h3V7h4v8l-3 2v4H10v-4l-3-2zM8 23h16v2H8z" fill="#faf8ec"/>
+    </svg>
+    PlyKeep
+  </div>
+  <div class="actions">
+    <button type="button" data-print>Print or PDF</button>
+    <button type="button" class="save" data-save>Save report (.txt)</button>
+  </div>
+  <span class="kicker print">USB · 1 / 3</span>
+</header>
+
+<!-- Reuse the build guide's piece silhouettes without fetching external assets. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="tiles" width="48" height="48" patternUnits="userSpaceOnUse">
+      <rect width="48" height="48" fill="#eae4d6"/>
+      <path d="M0 24h24v24H0zM24 0h24v24H24z" fill="#97ab9c"/>
+    </pattern>
+    <g id="ground">
+      <rect width="192" height="192" fill="url(#tiles)" stroke="#63776d"/>
+      <g fill="#314d46" font-family="Consolas,monospace" font-size="10" text-anchor="middle">
+        <text y="14" x="-8">8</text><text y="38" x="-8">7</text>
+        <text y="62" x="-8">6</text><text y="86" x="-8">5</text>
+        <text y="110" x="-8">4</text><text y="134" x="-8">3</text>
+        <text y="158" x="-8">2</text><text y="182" x="-8">1</text>
+        <text y="202" x="12 36 60 84 108 132 156 180">abcdefgh</text>
+      </g>
+    </g>
+    <path id="p" d="M5 21v-2l2-1q3-4 2-7a4.6 4.6 0 1 1 6 0q-1 3 2 7l2 1v2zM7 18h10M9 12h6"/>
+    <path id="r" d="M4 3h4v4h2V3h4v4h2V3h4v7l-3 2v5l2 2v2H5v-2l2-2v-5l-3-2zM7 12h10M7 17h10"/>
+    <path id="n" d="M5 21v-3c0-4 8-5 8-8l-5 3-4-2 3-5 4-1 1-3 3 3q5 1 5 9v6zM9 8h1M6 18h14"/>
+    <path id="b" d="M4 21v-2l4-2 1-3q-7-5 3-12 10 7 3 12l1 3 4 2v2zM14 5l-3 4M9 17h6"/>
+    <path id="q" d="M4 5l5 5 3-8 3 8 5-5-3 12 2 2v2H5v-2l2-2zM7 17h10M7 14h10"/>
+    <path id="k" d="M12 1v7M9 4h6M5 21v-2l2-2q-10-12 5-9 15-3 5 9l2 2v2zM7 17h10M12 8v6"/>
+  </defs>
+</svg>
+<main>
+  <section id="usb" aria-labelledby="title">
+    <div class="lead">
+      <div class="row">
+        <span class="kicker">First run · Wooden USB-C e-Board</span>
+        <output aria-label="USB checks completed"></output>
+      </div>
+      <h1 id="title">Check your board</h1>
+      <p>Play two short games on the PC. Tick a box only after seeing the expected result. Add “Board test” in <b>Game details → Notes</b> after each game.</p>
+      <p class="screen">This sheet works offline and keeps entries in the current tab. Download your report before leaving. Source links open online. For a separate phone trial, go to <a href="#android">Android USB host</a>.</p>
+      <noscript><p>Use your browser’s print command for a paper copy. Enable JavaScript to download a report.</p></noscript>
+    </div>
+    <div class="fields">
+      <label class="field">Actual USB test date<input type="date" name="usb-date"></label>
+      <label class="field">USB port<input maxlength="28" name="port"></label>
+      <label class="field">Firmware if shown in Activity<input maxlength="24" name="firmware"></label>
+    </div>
+    <p>Use a non-metal table. Keep PCs, screens and supplies at least 1 m away.
+      <a class="source" href="https://www.digitalgametechnology.com/faq/home-use-e-boards/why-does-the-position-of-the-pieces-on-screen-not-match-with-the-actual-position-on-the-board" target="_blank" rel="noopener">DGT placement advice</a>
+    </p>
+    <p>Set up all 32 pieces and close other board apps. Start <b>Open PlyKeep.cmd</b> and leave it open. Attach the data cable. Click <b>Refresh</b>, wait for the new DGT port, select it and click <b>Connect board</b>.</p>
+    <label class="check"><input type="checkbox"><span><b>Ready to play</b> appears. All pieces match. Check orientation and firmware in <b>Activity</b>, then return to <b>Board</b>.</span></label>
+    <p class="legend">Wait for each move to appear. Both diagrams show White at the bottom.</p>
+
+    <div class="test play">
+      <div>
+        <h2>A · Capture and castle</h2>
+        <p class="line"><span>1. e4 e5</span> <span>2. Nf3 Nc6</span> <span>3. Bb5 a6</span> <span>4. Bxc6 dxc6</span> <span>5. O-O *</span></p>
+        <p>Lift the knight on c6 before placing the bishop. After Black recaptures, move the white king to g1, then the rook to f1.</p>
+        <label class="check"><input type="checkbox"><span>Both captures appear. Castling counts once. Diagram A matches after <b>9 half-moves</b>.</span></label>
+        <label class="check"><input type="checkbox"><span>Choose <b>Finish game → Unknown → Finish and review</b>. Replay, then use <b>Export PGN</b> to check the date and final <b>*</b> before resetting.</span></label>
+        <div class="fields duo">
+          <label class="field">A · Orientation<select name="orientation"><option value="">Choose</option><option>Normal</option><option>Rotated</option></select></label>
+          <label class="field">A · PGN date<input type="date" name="date-a"></label>
+        </div>
+      </div>
+      <figure>
+        <svg class="diagram" viewBox="-14 -1 207 207" role="img" aria-label="White castled. King g1, rook f1, black pawns c6 and c7, Black to move.">
+          <use href="#ground"/>
+          <rect x="121" y="169" width="22" height="22" stroke="#914225" stroke-width="2" fill="#efd38f"/>
+          <rect x="145" y="169" width="22" height="22" stroke="#914225" stroke-width="2" fill="#efd38f"/>
+          <g class="black">
+            <use href="#r" x="0" y="0"/><use href="#b" x="48" y="0"/><use href="#q" x="72" y="0"/><use href="#k" x="96" y="0"/><use href="#b" x="120" y="0"/><use href="#n" x="144" y="0"/><use href="#r" x="168" y="0"/>
+            <use href="#p" x="24" y="24"/><use href="#p" x="48" y="24"/><use href="#p" x="120" y="24"/><use href="#p" x="144" y="24"/><use href="#p" x="168" y="24"/>
+            <use href="#p" x="0" y="48"/><use href="#p" x="48" y="48"/>
+            <use href="#p" x="96" y="72"/>
+          </g>
+          <g class="white">
+            <use href="#p" x="96" y="96"/>
+            <use href="#n" x="120" y="120"/>
+            <use href="#p" x="0" y="144"/><use href="#p" x="24" y="144"/><use href="#p" x="48" y="144"/><use href="#p" x="72" y="144"/><use href="#p" x="120" y="144"/><use href="#p" x="144" y="144"/><use href="#p" x="168" y="144"/>
+            <use href="#r" x="0" y="168"/><use href="#n" x="24" y="168"/><use href="#b" x="48" y="168"/><use href="#q" x="72" y="168"/><use href="#r" x="120" y="168"/><use href="#k" x="144" y="168"/>
+          </g>
+        </svg>
+        <figcaption>A · White king g1, rook f1</figcaption>
+      </figure>
+    </div>
+
+    <div class="test play">
+      <div>
+        <h2>B · Play the other way</h2>
+        <p>Leave the cable attached. Set up from the opposite end, queens on their own colours. Wait for <b>Ready to play</b>.</p>
+        <p class="line"><span>1. f3 e5</span> <span>2. g4 Qh4#</span> <span>0-1</span></p>
+        <label class="check"><input type="checkbox"><span>Before moving, <b>Activity</b> shows the other orientation, Normal or Rotated.</span></label>
+        <label class="check"><input type="checkbox"><span>Mate ends the game automatically after <b>4 half-moves</b>. Check diagram B, date and Black’s win in the PGN before resetting.</span></label>
+        <label class="check"><input type="checkbox"><span>Both games reopen in <b>Games</b> without warnings. In <b>Activity</b>, use <b>Full backup ZIP</b> on PC or <b>Download backup</b> on Pi.</span></label>
+        <div class="fields duo">
+          <label class="field">B · Orientation<select name="orientation-b"><option value="">Choose</option><option>Normal</option><option>Rotated</option></select></label>
+          <label class="field">B · PGN date<input type="date" name="date-b"></label>
+        </div>
+      </div>
+      <figure>
+        <svg class="diagram" viewBox="-14 -1 207 207" role="img" aria-label="Mate. Black queen on h4 attacks the white king on e1 through g3 and f2.">
+          <use href="#ground"/>
+          <rect x="169" y="97" width="22" height="22" stroke="#914225" stroke-width="2" fill="#efd38f"/>
+          <rect x="97" y="169" width="22" height="22" stroke="#914225" stroke-width="2" fill="#efd38f"/>
+          <g class="black">
+            <use href="#r" x="0" y="0"/><use href="#n" x="24" y="0"/><use href="#b" x="48" y="0"/><use href="#k" x="96" y="0"/><use href="#b" x="120" y="0"/><use href="#n" x="144" y="0"/><use href="#r" x="168" y="0"/>
+            <use href="#p" x="0" y="24"/><use href="#p" x="24" y="24"/><use href="#p" x="48" y="24"/><use href="#p" x="72" y="24"/><use href="#p" x="120" y="24"/><use href="#p" x="144" y="24"/><use href="#p" x="168" y="24"/>
+            <use href="#p" x="96" y="72"/>
+            <use href="#q" x="168" y="96"/>
+          </g>
+          <g class="white">
+            <use href="#p" x="144" y="96"/>
+            <use href="#p" x="120" y="120"/>
+            <use href="#p" x="0" y="144"/><use href="#p" x="24" y="144"/><use href="#p" x="48" y="144"/><use href="#p" x="72" y="144"/><use href="#p" x="96" y="144"/><use href="#p" x="168" y="144"/>
+            <use href="#r" x="0" y="168"/><use href="#n" x="24" y="168"/><use href="#b" x="48" y="168"/><use href="#q" x="72" y="168"/><use href="#k" x="96" y="168"/><use href="#b" x="120" y="168"/><use href="#n" x="144" y="168"/><use href="#r" x="168" y="168"/>
+          </g>
+        </svg>
+        <figcaption>B · Black queen h4, mate</figcaption>
+      </figure>
+    </div>
+    <p id="usb-check" class="finding" role="status"></p>
+    <p class="notice"><b>If a move differs, pause.</b> Leave the pieces in place, note the first discrepancy and save a backup before correcting anything. Keep a paper score until these checks pass.</p>
+    <label class="field">USB notes · game references, first mismatch or unexpected warning<textarea name="usb-notes" maxlength="360" rows="3"></textarea></label>
+  </section>
+
+  <div class="optional">
+    <section id="gap" aria-labelledby="gap-title">
+      <div class="lead">
+        <div class="row">
+          <span class="kicker">Optional · Windows recovery</span>
+          <output aria-label="Recovery checks completed"></output>
+          <span class="print">PlyKeep · 2 / 3</span>
+        </div>
+        <h2 id="gap-title">Test a gap in recording</h2>
+        <p class="screen">Start a practice game and watch for a recording gap.</p>
+      </div>
+      <p class="line"><span>1. d4 d5</span> <span>2. c4 e6</span> <span>3. Nc3 Nf6 *</span></p>
+      <p>Keep the cable attached. After <b>1…d5</b> appears, click <b>Disconnect board</b>. Wait for <b>Disconnected</b>. Play <b>2. c4 e6</b>. Choose <b>Reconnect board</b>, the same port and <b>Connect board</b>. Hold still.</p>
+      <label class="check"><input type="checkbox"><span><b>1. d4 d5</b> remains with <b>Gap in sensor data</b>. If prompted, use <b>Check possible corrections</b>. Confirm only <b>c4 e6</b> in order. Stop if the position differs.</span></label>
+      <label class="check"><input type="checkbox"><span>Play <b>3. Nc3 Nf6</b>. Finish as <b>Unknown</b>. Verify six half-moves in PGN and a gap warning in PlyKeep.</span></label>
+      <div class="fields duo">
+        <label class="field">Actual gap test date<input type="date" name="gap-date"></label>
+        <label class="field">Recovery · what happened?<input name="gap-notes" maxlength="100"></label>
+      </div>
+    </section>
+
+    <section id="pi" class="test" aria-labelledby="pi-title">
+      <div class="row">
+        <span class="kicker">Optional · Pi Zero 2 W</span>
+        <output aria-label="Pi checks completed"></output>
+      </div>
+      <h2 id="pi-title">Play without Wi-Fi</h2>
+      <p>Disconnect the board from the PC. Use a configured Pi, a test hotspot and one regulated <b>5&nbsp;V</b> bank port rated for <b>at least 2.5&nbsp;A</b>. Match the short power lead and meter to the port’s full 5&nbsp;V current rating. Check the <a id="guide" href="sidecar.html" target="_blank" rel="noopener">wiring guide</a>.
+        <a class="source" href="https://pip-assets.raspberrypi.com/categories/584-raspberry-pi-zero-2-w/documents/RP-008359-DS-1-raspberry-pi-zero-2-w-product-brief.pdf#page=3" target="_blank" rel="noopener">Pi input rating</a>
+      </p>
+      <p class="notice"><b>Stop if the bank overheats, swells or shows damage.</b> Follow its safety instructions.
+        <a class="source" href="https://www.productsafety.gov.au/consumers/be-safe-around-the-home/safely-use-batteries-and-technology/power-banks-guide" target="_blank" rel="noopener">ACCC guidance</a>
+      </p>
+      <div class="fields bank">
+        <label class="field">Actual Pi test date<input type="date" name="pi-date"></label>
+        <label class="field">Bank model<input name="bank" maxlength="36"></label>
+        <label class="field">Pi game · PGN date<input type="date" name="pi-record"></label>
+      </div>
+      <p id="pi-check" class="finding" role="status"></p>
+      <h3>1 · Measure a full session</h3>
+      <p>With power off, attach the board to the Pi’s USB host adapter. Connect bank → meter → power lead → <b>PWR IN</b> last. Time idle, play and transfer with a separate timer.
+        <a class="source" href="https://www.raspberrypi.com/documentation/computers/getting-started.html#raspberry-pi-zero-usb-devices" target="_blank" rel="noopener">Pi setup</a>
+      </p>
+      <p>On a UM24C, note starting mWh in main screen group 1–9. REC can miss idle time. Discard readings if the meter resets.
+        <a class="source" href="https://bulcomp-eng.com/datasheet/USB%20tester%20UM24C%20-%20User%20Manual.pdf#page=3" target="_blank" rel="noopener">Meter manual, pp. 3–4</a>
+      </p>
+      <label class="check"><input type="checkbox"><span>Check <code>date</code> over SSH. Through the tunnel, wait for <b>Ready to play</b> on the Pi. Replay game A through <b>2…Nc6</b>.</span></label>
+      <label class="check"><input type="checkbox"><span>Turn off the test hotspot. Play <b>3. Bb5 a6 4. Bxc6 dxc6 5. O-O</b>, pausing between moves. Restore Wi-Fi and the tunnel. Verify all nine half-moves in order without gaps or duplicates.</span></label>
+      <label class="check"><input type="checkbox"><span>Finish as <b>Unknown</b>. On the PC, use <b>Games → Pull from board</b>. Compare replay and PGN date with the Pi.</span></label>
+      <p>Enter final energy minus starting energy and select the meter’s unit. To convert by hand, divide mWh by 1,000 for Wh. A bank-side meter can miss brief dips and cable losses. The Zero family lacks a low-voltage detector.
+        <a class="source" href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#power-supply-warnings" target="_blank" rel="noopener">Pi power warnings</a>
+      </p>
+      <div class="fields meter">
+        <label class="field">Lowest seen (V)<input type="number" name="voltage" min="0" step="any" inputmode="decimal"></label>
+        <label class="field">Energy increase<input type="number" name="energy" min="0" step="any" inputmode="decimal"></label>
+        <label class="field">Energy unit<select name="energy-unit"><option>Wh</option><option>mWh</option></select></label>
+        <label class="field">Elapsed (min)<input type="number" name="minutes" min="0.001" step="any" inputmode="decimal"></label>
+      </div>
+      <p class="blank-meter"><b>Average load</b> &nbsp; <output id="watts" aria-label="Average load">— W</output><span class="write-in">________ W</span> &nbsp; <span>Wh × 60 ÷ minutes</span><span class="write-in"> &nbsp; · &nbsp; Meter start ____________ &nbsp; End ____________</span></p>
+      <p id="power-check" class="finding" role="status"></p>
+      <h3 class="trial">2 · Repeat without the meter</h3>
+      <p>Run <code>sudo poweroff</code>. Wait for full shutdown, disconnect power and remove the meter. Restart for a full trial.
+        <a class="source" href="https://www.raspberrypi.com/documentation/computers/getting-started.html#shutdown-options-from-the-command-line" target="_blank" rel="noopener">Pi shutdown</a>
+      </p>
+      <p>Wait for <b>Ready to play</b> and play <b>1. e4</b>. Copy the Pi’s eight characters from <b>Activity → Recorder session</b>. Over SSH, run <code class="path">cat /proc/sys/kernel/random/boot_id</code>. Compare this ID privately before and after the pause.
+        <a class="source" href="https://www.freedesktop.org/software/systemd/man/latest/sd_id128_get_machine.html" target="_blank" rel="noopener">Boot ID</a>
+      </p>
+      <p>Turn off the hotspot for your longest expected pause. Play <b>1…e5</b> while offline. Restore Wi-Fi and the tunnel to the same Pi. A new session code indicates a recorder restart. A new boot ID means the Pi rebooted. Check the log even if both match.</p>
+      <div class="fields">
+        <label class="field">Session before<input class="session" name="session-before" maxlength="8" pattern="[A-Fa-f0-9]{8}" title="Eight characters from 0–9 or a–f" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+        <label class="field">Session after<input class="session" name="session-after" maxlength="8" pattern="[A-Fa-f0-9]{8}" title="Eight characters from 0–9 or a–f" autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+        <label class="field">Idle time (min)<input type="number" name="idle" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <p id="session-check" class="finding" role="status"></p>
+      <label class="check"><input type="checkbox" id="steady"><span>Both IDs stayed the same. <b>Activity → Refresh</b> shows no USB gap or restart. Both moves appear once, in order.</span></label>
+      <p>If d4 and d5 are clear at the end, test a draw. Lift both kings together and place one on each square. Hold still for at least 5&nbsp;seconds and until the saved draw appears. If needed, use <b>Finish game</b>.</p>
+      <label class="check"><input type="checkbox"><span>Play for the planned duration. Finish, back up and shut down with charge to spare. Note any cutouts or resets.</span></label>
+      <label class="field">Pi notes · lead, unmetered run time, remaining charge and faults<textarea name="pi-notes" maxlength="360" rows="3"></textarea></label>
+    </section>
+  </div>
+  <div class="optional android">
+    <section id="android" aria-labelledby="android-title">
+      <div class="lead">
+        <div class="row">
+          <span class="kicker">Independent trial · Android USB host</span>
+          <output aria-label="Android checks completed"></output>
+          <span class="print">PlyKeep · 3 / 3</span>
+        </div>
+        <h2 id="android-title">Record with the phone locked</h2>
+        <p>Test your Android phone with the wooden USB-C e-Board. This page stands alone. Keep a paper score and use a separate chess clock. A software test does not prove this phone, cable or battery.</p>
+      </div>
+      <div class="fields">
+        <label class="field">Actual phone test date<input type="date" name="android-date"></label>
+        <label class="field">Phone model and Android version<input name="android-model" maxlength="55"></label>
+        <label class="field">Data cable and OTG adapter if used<input name="android-cable" maxlength="70"></label>
+      </div>
+      <h3>1 · Connect and check the recorder</h3>
+      <p>Unlock the phone and open PlyKeep. Close other board apps. Attach a USB-C <b>data cable</b>. If the board stays off, try a USB-C OTG adapter with DGT’s original data cable. Keep the phone 1 m from the board. Tap <b>Check USB connection</b> if needed, select the device that appeared and approve USB access and alerts.</p>
+      <label class="check"><input type="checkbox"><span>All 32 pieces match and <b>Ready to play</b> appears. Open recorder details using the reading age beside the status. In <b>Recorder</b>, confirm <b>USB connected</b>, <b>Alerts on</b> and increasing <b>Full readings</b>. Record firmware and warnings below.</span></label>
+      <h3 class="trial">2 · Idle, lock and compare with paper</h3>
+      <p>Select <b>Let screen sleep</b> if shown. Record battery and time from <b>Recorder → USB session</b>. Lock the screen and leave the phone untouched for your longest expected idle pause. Then play this score while locked, waiting between moves and writing each move on paper.</p>
+      <p class="line"><span>1. e4 e5</span> <span>2. Nf3 Nc6</span> <span>3. Bb5 a6</span> <span>4. Bxc6 dxc6</span> <span>5. O-O *</span></p>
+      <label class="check"><input type="checkbox"><span>After unlocking, all <b>9 half-moves</b> match paper in order without duplicates or gaps. White king is on g1 and rook on f1. Black has pawns on c6 and c7. Note warnings or missed moves before correcting anything.</span></label>
+      <label class="check"><input type="checkbox"><span>Tap <b>Finish game</b>, choose <b>Undecided</b> and <b>Save game</b>. In <b>Games</b>, replay the score and use <b>Save PGN</b>. Compare moves, date and final <b>*</b> with paper.</span></label>
+      <div class="fields">
+        <label class="field">Locked idle (min)<input type="number" name="android-idle" min="0" step="any" inputmode="decimal"></label>
+        <label class="field">USB session duration as displayed<input name="android-duration" maxlength="35"></label>
+        <label class="field">Phone game references and PGN date<input name="android-games" maxlength="70"></label>
+        <label class="field">Battery at session start (%)<input type="number" name="android-battery-start" min="0" max="100" step="1" inputmode="numeric"></label>
+        <label class="field">Battery at session end (%)<input type="number" name="android-battery-end" min="0" max="100" step="1" inputmode="numeric"></label>
+        <label class="field">External power during session<select name="android-external"><option value="">Not recorded</option><option>No</option><option>Yes</option><option>Unknown</option></select></label>
+      </div>
+      <p>Copy the last battery and duration before the interruption trial. If disconnected, use <b>Last USB session</b>. Record external power at any point. Battery change includes other phone activity. Measure your planned session with charge to spare before relying on it. Do not extrapolate battery life from this short game.</p>
+      <h3 class="trial">3 · Expose a gap and preserve the evidence</h3>
+      <p>Reset all pieces and wait for <b>Ready to play</b>. Play <b>1. d4 d5</b> and verify both moves. Unplug USB, wait for <b>Paused</b> and note the alert. For this trial only, play <b>2. c4 e6</b> on the board while disconnected and write both moves down. Reconnect the same cable and device, approve access if asked and hold the pieces still.</p>
+      <label class="check"><input type="checkbox"><span>The first two moves remain and the interruption is visible. Compare the recovered score with paper. If uncertain, preserve the archive before using <b>Correct the score</b>. Never accept guessed moves. Record any correction and whether <b>c4 e6</b> were recovered.</span></label>
+      <label class="check"><input type="checkbox"><span>After the position agrees, play <b>3. Nc3 Nf6</b>. Finish as <b>Undecided</b> and <b>Save game</b>. Replay all six half-moves against paper and check that the gap remains visible on the PC.</span></label>
+      <p>On the phone, open <b>Sync</b>. Join the PC’s Wi-Fi and use <b>Scan pairing code</b> with the PC’s <b>Sync an Android phone</b> receiver. Leave <b>Share live board</b> on. Open <b>Board</b> on the PC, play <b>1. e4 e5 2. Nf3 Nc6</b> and check each move appears. Switch sharing off and back on to test catch-up. Finish on the phone and confirm one new game on the PC. For a separate reset test, play <b>1. e4 e5</b> and put the pawns back one at a time. Wait for <b>Ready to play</b>. In Games, check for a single <b>Board reset</b> with two half-moves and <b>No result</b>. Use <b>Sync archive now</b> if needed and check <b>Last archive receipt</b>. For a file transfer, use <b>Export full archive → Choose location</b>, keep the SQLite file private, move a copy to the PC, close PlyKeep and run <b>Import Phone Games.cmd</b>.</p>
+      <label class="check"><input type="checkbox"><span>Check the PC’s <b>Latest transfer</b> or file import receipt and both games. Compare replay and PGN with paper. Open each game’s <b>Board readings</b> and inspect the USB evidence and gap. Record the receipt and discrepancies below.</span></label>
+      <label class="check"><input type="checkbox"><span>Save <b>Export full archive</b> from the phone and <b>Activity → Full backup ZIP</b> on the PC in private storage. Keep the paper score, PGNs and this report with archive references. Keep the phone originals.</span></label>
+      <label class="field">Phone evidence · firmware, warnings, gap and correction, PC receipt, archive and backup locations<textarea name="android-notes" maxlength="650" rows="3"></textarea></label>
+    </section>
+  </div>
+</main>
+<footer>
+  <span>Save this private report before closing the page.</span>
+  <div class="actions">
+    <button type="button" data-print>Print or PDF</button>
+    <button type="button" class="save" data-save>Save report (.txt)</button>
+  </div>
+</footer>
+<script>
+  "use strict";
+  const all = (selector, element = document) => Array.from(element.querySelectorAll(selector));
+  const sections = all("main section");
+  const field = name => document.querySelector('[name="' + name + '"]');
+  const controls = all(".field input,.field textarea,.field select");
+  const watts = document.getElementById("watts");
+  if (location.pathname === "/bench") document.getElementById("guide").href = "/guide";
+
+  for (const el of controls) {
+    const printText = document.createElement("span");
+    printText.className = "mirror";
+    printText.setAttribute("aria-hidden", "true");
+    el.after(printText);
+  }
+  function mismatch(first, second) {
+    const a = field(first).value, b = field(second).value;
+    return a && b && a !== b;
+  }
+  function announce(el, value) {
+    if (el.textContent !== value) el.textContent = value;
+  }
+  function update() {
+    const usb = [];
+    if (field("orientation").value && field("orientation").value === field("orientation-b").value) {
+      usb.push("Both games show the same orientation. Recheck the second setup.");
+    }
+    if (mismatch("usb-date","date-a") || mismatch("usb-date","date-b")) {
+      usb.push("PGN and USB dates differ. Check the game’s start date and PC clock.");
+    }
+    announce(document.getElementById("usb-check"), usb.join(" "));
+    announce(document.getElementById("pi-check"), mismatch("pi-date","pi-record")
+      ? "PGN and Pi test dates differ. Check the start date, time zone and clock after an offline boot." : "");
+    const before = field("session-before").value.toLowerCase();
+    const after = field("session-after").value.toLowerCase();
+    const complete = /^[0-9a-f]{8}$/;
+    const both = complete.test(before) && complete.test(after);
+    const changed = both && before !== after;
+    announce(document.getElementById("session-check"), changed
+      ? "Session changed. Verify the entries, compare the boot ID and repeat the trial. The cause is still unknown."
+      : both ? "Codes match. Check for USB gaps and missed moves as well."
+      : before || after ? "Enter both eight-character codes using 0–9 and a–f." : "");
+    const steady = document.getElementById("steady");
+    steady.disabled = changed || (!!(before || after) && !both);
+    if (steady.disabled) steady.checked = false;
+    for (const section of sections) {
+      const checks = all(".check input", section);
+      announce(section.querySelector("output"),
+        checks.filter(box => box.checked).length + " of " + checks.length + " checked");
+    }
+    const energy = field("energy"), time = field("minutes");
+    const wh = energy.valueAsNumber / (field("energy-unit").value === "mWh" ? 1000 : 1);
+    const power = wh * 60 / time.valueAsNumber;
+    const measured = Number.isFinite(power) && energy.validity.valid && time.validity.valid && wh > 0;
+    announce(watts, !measured ? "— W" : power < 0.005 ? "< 0.01 W" : "≈ " + power.toFixed(2) + " W");
+    announce(document.getElementById("power-check"), wh === 0 ? "No increase measured. Recheck the meter."
+      : measured && power >= 12.5 ? "At 5 V this averages at least 2.5 A. Check the units, meter and power ratings." : "");
+    for (const el of controls) el.nextElementSibling.textContent = el.value;
+    watts.parentElement.classList.toggle("blank-meter", !energy.value);
+    if (!energy.value) field("energy-unit").nextElementSibling.textContent = "Wh / mWh";
+  }
+  function report() {
+    const lines = ["PlyKeep · Wooden USB e-Board checks", "Report created (UTC) " + new Date().toISOString(),
+      "Entries are manual. An empty box means unverified. A dash means no reading was supplied."];
+    for (const section of sections) {
+      lines.push("", section.querySelector(".kicker").textContent + " · " + section.querySelector("output").textContent);
+      for (const item of all("h2,h3,.line,.field,.check,#watts,.finding:not(:empty)", section)) {
+        if (item.matches(".field")) {
+          lines.push(item.firstChild.textContent + "  " + (item.querySelector("[name]").value.trim() || "—"));
+        } else if (item.matches(".check")) {
+          const details = item.querySelector("span").cloneNode(true);
+          for (const source of all("a", details)) source.remove();
+          lines.push((item.querySelector("input").checked ? "[x] " : "[ ] ") +
+            details.textContent.replace(/\s+/g, " ").trim());
+        } else if (item === watts) {
+          lines.push("Average load  " + watts.textContent);
+        } else {
+          lines.push(item.textContent);
+        }
+      }
+    }
+    return lines.join("\r\n") + "\r\n";
+  }
+  function save() {
+    update();
+    const problem = controls.find(el => !el.validity.valid);
+    if (problem) return problem.reportValidity();
+    const content = new Blob(["\uFEFF", report()], { type:"text/plain;charset=utf-8" });
+    const download = document.createElement("a");
+    download.href = URL.createObjectURL(content);
+    download.download = "DGT-board-test-" + new Date().toISOString().replace(/\D/g, "").slice(0, 14) + ".txt";
+    document.body.append(download);
+    download.click();
+    download.remove();
+    setTimeout(() => URL.revokeObjectURL(download.href), 60000);
+  }
+  for (const button of all("[data-save]")) button.addEventListener("click", save);
+  for (const button of all("[data-print]")) button.addEventListener("click", () => window.print());
+  for (const event of ["input", "change", "beforeprint", "pageshow"]) window.addEventListener(event, update);
+  update();
+  document.body.classList.add("prepared");
+</script>
+</body>
+</html>

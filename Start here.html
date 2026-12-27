@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PlyKeep · Owner’s handbook</title>
+<style>
+:root {
+  --ink:#192e28; --green:#234f42; --mint:#e1ede5; --paper:#f6f5f0; --page:#fffefa;
+  --muted:#55665e; --line:#d9ddd4; --gold:#82521b; --serif:Georgia,"Times New Roman",serif;
+  color:var(--ink); background:var(--paper);
+  font:16px/1.64 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  scroll-padding-top:96px;
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,ul,ol,p,pre { margin:0 }
+body { overflow-wrap:anywhere }
+h1,h2,h3,.brand { font-family:var(--serif); line-height:1.14; letter-spacing:-.025em }
+h1,h2,h3 { font-weight:normal }
+h1 { font-size:clamp(2rem,4vw,3.1rem) }
+h2 { font-size:clamp(1.8rem,3vw,2.35rem); margin-bottom:1.1rem }
+h3 { font-size:1.48rem; margin:1.8em 0 .75em }
+a { color:var(--green); text-underline-offset:.18em; text-decoration-thickness:.07em }
+a:hover { color:var(--gold) }
+button,summary { font:inherit; cursor:pointer; color:inherit }
+button { border:1px solid var(--line); border-radius:8px; background:var(--page); padding:.42em .8em }
+button:hover,summary:hover { background:var(--mint); color:var(--ink) }
+:focus-visible { outline:3px solid #aa6200; outline-offset:3px }
+.wrap { width:min(1160px,92%); margin:auto }
+.skip {
+  position:fixed; z-index:9; top:-160px; left:12px; background:white;
+  padding:12px; border-radius:6px;
+}
+.skip:focus { top:10px }
+header {
+  background:var(--page); border-bottom:1px solid var(--line);
+  position:sticky; top:0; z-index:5;
+}
+.bar,.brand,.bar-group,.actions,.snip,.tool-links a { display:flex; align-items:center }
+.bar { justify-content:space-between; min-height:72px; gap:8px }
+.brand { gap:10px; font-size:1.6rem; color:var(--ink); font-weight:bold; text-decoration:none }
+.brand svg { width:36px; height:36px; flex-shrink:0 }
+.bar-group { gap:20px }
+.bar-group span { font-size:.9rem; color:var(--muted); border-left:1px solid var(--line); padding-left:20px }
+.mobile { display:none }
+.menu summary { padding:7px 10px; border-radius:7px; font-weight:600; font-size:.92rem }
+small,.caption { font-size:.86rem; color:var(--muted) }
+.current-print { font-size:.9rem; font-weight:600 }
+.layout {
+  display:grid; grid-template-columns:236px minmax(0,1fr);
+  gap:clamp(24px,4.5vw,70px); align-items:start; margin:32px auto 72px;
+}
+aside { position:sticky; top:100px; max-height:calc(100svh - 118px); overflow:auto; scrollbar-width:thin }
+.index { padding:4px 12px 6px 5px }
+.index p,.eyebrow,.snip span {
+  font-size:.7rem; font-weight:700; color:var(--muted); text-transform:uppercase;
+  letter-spacing:.14em;
+}
+.index p { margin:13px 0 5px 10px }
+.index p:first-child { margin-top:0 }
+.index a {
+  display:block; padding:4px 10px; font-size:.91rem; line-height:1.55; border-radius:7px;
+  text-decoration:none; color:var(--ink);
+}
+.index a:hover { background:#e9eae4 }
+.index a[aria-current] { background:var(--mint); color:#123e32; font-weight:650 }
+article:target > h2, h3:target { text-decoration:underline; text-decoration-color:#b1cbbd; text-underline-offset:.2em }
+.cover {
+  display:grid; grid-template-columns:1fr 142px; align-items:center;
+  gap:14px; background:var(--green); color:white; border-radius:18px;
+  padding:clamp(22px,3.7vw,46px);
+}
+.eyebrow { color:#d0e5d7; margin-bottom:14px }
+.cover p:not(.eyebrow) { font-size:1rem; margin:14px 0 20px; max-width:54ch; color:#eff6f0 }
+.emblem { width:100%; border-radius:15px }
+.actions { gap:12px 22px; flex-wrap:wrap }
+.actions a { color:white; font-size:.95rem; font-weight:600; text-decoration-thickness:1px }
+.actions a:first-child {
+  color:var(--ink); background:#fff8e7; padding:10px 18px; border-radius:9px;
+  text-decoration:none;
+}
+.actions a:hover { color:#f8d89c }
+.actions a:first-child:hover { color:var(--ink); background:#f8d89c }
+.actions a:focus-visible { outline-color:#ffe3a1 }
+.tool-links {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px;
+  margin:14px 0 30px;
+}
+.tool-links a {
+  gap:10px; padding:14px; border-radius:10px; border:1px solid var(--line);
+  background:var(--page); font-weight:600; font-size:.92rem; text-decoration:none;
+}
+.tool-links a:hover { background:var(--mint); color:var(--green) }
+.tool-links svg { width:22px; height:22px; flex-shrink:0 }
+article {
+  margin-bottom:22px; border-radius:16px; background:var(--page);
+  border:1px solid var(--line); padding:clamp(24px,3.8vw,50px);
+}
+article p,article ol,article ul,.table-wrap,article pre { margin:1em 0 }
+article p:last-child,article li>:last-child { margin-bottom:0 }
+article ul,article ol { padding-left:1.55em }
+li+li { margin-top:.82em }
+li::marker { color:var(--green); font-weight:650; font-variant-numeric:tabular-nums }
+li>p:first-child { margin-top:0 }
+article strong { font-weight:650; color:#162a23 }
+.setup { background:#f8f0dd; padding:12px 16px; border-left:3px solid #af7634; border-radius:0 8px 8px 0 }
+article img { display:block; max-width:min(100%,530px); height:auto; margin:1em auto 0 }
+.caption { text-align:center; margin-top:0 }
+.table-wrap { border:1px solid var(--line); border-radius:9px; overflow:hidden }
+.field { display:none }
+table { border-collapse:collapse; width:100%; font-size:.92rem; line-height:1.5 }
+th,td { padding:.8rem; border-bottom:1px solid var(--line); vertical-align:top; text-align:left }
+th { background:#edf2ed; font-weight:650 }
+td { min-width:8rem }
+tr:last-child td { border:0 }
+tr:nth-child(even) { background:#faf9f5 }
+code { font: .88em/1.55 Consolas,"SFMono-Regular",monospace }
+:not(pre)>code {
+  padding:.13em .32em; border-radius:5px; background:#efefea;
+  box-decoration-break:clone; -webkit-box-decoration-break:clone;
+}
+code.filename { background:var(--mint); color:#143c31; font-weight:bold }
+pre {
+  overflow:auto; padding:16px; border-radius:10px; color:#f5f8ef;
+  background:#192e28; white-space:pre; overflow-wrap:normal;
+}
+pre:focus-visible { outline-offset:2px }
+.snip {
+  justify-content:space-between; flex-wrap:wrap; gap:8px; background:#264338;
+  padding:8px 14px; margin-top:1rem; border-radius:10px 10px 0 0;
+}
+.snip span { color:#e8efe8 }
+.snip+.code { margin-top:0; border-top-left-radius:0; border-top-right-radius:0 }
+.snip button { padding:5px 12px; color:white; border-color:#88a899; background:transparent; font-size:.86rem }
+.snip button:hover { background:white; color:var(--ink) }
+.snip button:focus-visible { outline-color:#ffe3a1 }
+footer { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-block:28px; flex-wrap:wrap }
+[hidden] { display:none!important }
+@media (min-width:961px) and (max-height:850px) {
+  .index a { line-height:1.4; padding-block:3px }
+  .index p { margin-block:10px 3px }
+}
+@media (max-width:1100px) {
+  .layout { grid-template-columns:205px minmax(0,1fr); gap:24px }
+  .tool-links a { padding:12px 8px; gap:7px; font-size:.86rem }
+  .cover { grid-template-columns:1fr 108px }
+}
+@media (max-width:960px) {
+  .layout { display:block; width:min(760px,92%); margin:22px auto 46px }
+  aside,.bar-group span { display:none }
+  .mobile { display:block }
+  header:not(.enhanced) { position:static }
+  .enhanced .menu nav {
+    position:absolute; inset:100% 0 auto;
+    background:var(--page); max-height:calc(100svh - 86px); overflow:auto;
+    padding:15px max(14px,4%); box-shadow:0 13px 15px #192e2820; border-top:1px solid var(--line);
+  }
+  .menu:not([open]) nav { display:none }
+  header:not(.enhanced) .bar:has(details[open]) { display:block; padding-block:10px }
+  .index a { padding-block:10px }
+  .bar { min-height:60px }
+  .current-print { display:none }
+  .brand { font-size:1.35rem }
+  .brand svg { width:32px; height:32px }
+  :root { scroll-padding-top:76px }
+}
+@media (max-width:700px) {
+  .cover { grid-template-columns:1fr }
+  .emblem { display:none }
+  .tool-links { grid-template-columns:1fr 1fr; margin-bottom:18px; gap:8px }
+  .tool-links a { padding:12px; font-size:.92rem }
+  .layout { margin-top:15px }
+  article { padding:20px }
+  td { min-width:0 }
+  th,td { padding:.55rem }
+  article p, article li { font-size:.98rem }
+}
+@media screen and (max-width:620px) {
+  .stacked thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .stacked table,.stacked tbody,.stacked tr,.stacked td { display:block }
+  .stacked td { border:none; padding:9px 12px; font-size:.96rem }
+  .stacked tr+tr { border-top:1px solid var(--line) }
+  .stacked td:first-child { background:var(--mint); font-weight:600 }
+  .field { display:block; font-size:.8rem; font-weight:600; color:#475950; margin-bottom:3px }
+}
+@media (max-width:440px) {
+  .brand { gap:7px; font-size:1.23rem }
+  .brand svg { width:28px; height:28px }
+  .menu summary { padding:7px 5px }
+  .actions { display:grid; align-items:start; justify-items:start }
+  .eyebrow { letter-spacing:.1em; font-size:.69rem }
+  .tool-links a { padding:11px 9px; font-size:.83rem }
+  .tool-links svg { width:18px; height:18px }
+  article { padding:16px }
+  article ol,article ul { padding-left:1.25rem }
+  article pre { padding:12px }
+  .snip { padding:9px 11px }
+}
+@page { size:A4; margin:15mm 14mm }
+@media print {
+  :root { font:10pt/1.42 "Segoe UI",Arial,sans-serif; color:black; background:white }
+  header,.skip,.cover,.tool-links,aside,footer,.snip { display:none!important }
+  .layout,main,.wrap { width:100%; margin:0; display:block }
+  article { border:0; margin:0; padding:0; break-before:page }
+  article::before { content:"PlyKeep  /  Owner’s handbook"; display:block; margin-bottom:5mm;
+    padding-bottom:2mm; border-bottom:1px solid #777; font-size:9pt; color:#35463a }
+  h2,h3,h4,.caption { break-after:avoid }
+  article .caption { break-before:avoid }
+  h2 { font-size:20pt }
+  h3 { font-size:14pt; margin:1em 0 .4em }
+  article p,article ol,article ul,.table-wrap,article pre { margin-block:.7em }
+  li+li { margin-top:.55em }
+  article:target > h2,h3:target { text-decoration:none }
+  .setup { break-inside:avoid; padding:2mm 3mm }
+  a { color:black; text-underline-offset:1px }
+  article p,article li { font-size:10pt; orphans:2; widows:2 }
+  article img { max-height:115mm; max-width:100%; object-fit:contain; break-inside:avoid }
+  .table-wrap { border:none; border-radius:0; overflow:visible }
+  .table-wrap table,td { min-width:0; font-size:9pt }
+  th,td,tr:last-child td { border:1px solid #bbb; padding:2mm }
+  tr,li { break-inside:avoid }
+  pre,pre code {
+    background:white; color:black; white-space:pre-wrap; overflow-wrap:anywhere;
+    font:8pt/1.35 Consolas,monospace; overflow:visible;
+  }
+  pre { padding:2.5mm; border:1px solid #aaa; break-inside:avoid }
+  .print-one article:not(.chosen) { display:none }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#guide">Skip to the instructions</a>
+<header>
+  <div class="wrap bar">
+    <div class="bar-group">
+      <a class="brand" href="#top"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+<rect width="56" height="56" rx="14" fill="#224b3f"/>
+<path fill="#f8f2de" d="M13 12h7v7h5v-7h6v7h5v-7h7v12l-5 4 2 10H16l2-10-5-4zM13 41h30v4H13z"/>
+<path fill="none" stroke="#224b3f" stroke-width="2.3" d="M17 26h22"/>
+</svg> PlyKeep</a>
+      <span>Owner’s handbook</span>
+    </div>
+    <button class="current-print" type="button" hidden>Print chapter</button>
+    <details class="menu mobile">
+      <summary>Contents</summary>
+      <nav class="index" aria-label="Chapters"><p>Playing</p>
+<a href="#guide-start-on-this-pc">Start on this PC</a>
+<a href="#guide-recording-at-the-board">Record at the board</a>
+<a href="#guide-after-play">Analyse a game</a>
+<a href="#guide-make-the-connection-wireless">Go wireless</a>
+<a href="#guide-data-and-recovery">Back up and restore</a>
+<a href="#android">Record on Android</a>
+<p>Windows</p>
+<a href="#usb">First USB test</a>
+<a href="#portable">Portable app</a>
+<a href="#windows">Install and restore</a>
+<p>Wireless</p>
+<a href="#parts">Parts and power</a>
+<a href="#pi">Set up the Pi</a>
+<a href="#pi-kit">Install the Pi kit</a>
+<a href="#away">Play away from home</a>
+<a href="#tray">Build the tray</a>
+<a href="#indicator">Status light</a>
+<a href="#controls">Clock and shutdown</a>
+<p>Reference</p>
+<a href="#research">Options and recovery</a>
+<a href="#verification">Verification</a>
+<a href="#openings">Opening names</a>
+<a href="#privacy">Your data</a>
+<a href="#security">Report a problem</a>
+<a href="#credits">Credits</a>
+<p>Development</p>
+<a href="#contribute">Contributing</a>
+<a href="#build">Build Android</a></nav>
+    </details>
+  </div>
+</header>
+<div class="wrap layout">
+  <aside><nav class="index" aria-label="Chapters"><p>Playing</p>
+<a href="#guide-start-on-this-pc">Start on this PC</a>
+<a href="#guide-recording-at-the-board">Record at the board</a>
+<a href="#guide-after-play">Analyse a game</a>
+<a href="#guide-make-the-connection-wireless">Go wireless</a>
+<a href="#guide-data-and-recovery">Back up and restore</a>
+<a href="#android">Record on Android</a>
+<p>Windows</p>
+<a href="#usb">First USB test</a>
+<a href="#portable">Portable app</a>
+<a href="#windows">Install and restore</a>
+<p>Wireless</p>
+<a href="#parts">Parts and power</a>
+<a href="#pi">Set up the Pi</a>
+<a href="#pi-kit">Install the Pi kit</a>
+<a href="#away">Play away from home</a>
+<a href="#tray">Build the tray</a>
+<a href="#indicator">Status light</a>
+<a href="#controls">Clock and shutdown</a>
+<p>Reference</p>
+<a href="#research">Options and recovery</a>
+<a href="#verification">Verification</a>
+<a href="#openings">Opening names</a>
+<a href="#privacy">Your data</a>
+<a href="#security">Report a problem</a>
+<a href="#credits">Credits</a>
+<p>Development</p>
+<a href="#contribute">Contributing</a>
+<a href="#build">Build Android</a></nav></aside>
+  <main>
+    <section class="cover" aria-labelledby="welcome">
+      <div>
+        <p class="eyebrow">Wooden DGT USB e-Board</p>
+        <h1 id="welcome">Record your first game</h1>
+        <p>Connect the board to your Android phone to record and analyse games offline. Keep a Windows library over home Wi-Fi.</p>
+        <div class="actions">
+          <a href="#android">Start on Android</a>
+          <a href="#guide-start-on-this-pc">Start on Windows</a>
+          <a href="#pi">Build the Wi-Fi recorder</a>
+        </div>
+      </div>
+      <svg class="emblem" aria-hidden="true" viewBox="0 0 144 144">
+        <defs>
+          <pattern id="checkers" width="72" height="72" patternUnits="userSpaceOnUse">
+            <path d="M0 0h36v36H0zm36 36h36v36H36z" fill="#e7efe3" opacity=".14"/>
+          </pattern>
+        </defs>
+        <rect width="144" height="144" fill="#183e33"/>
+        <rect width="144" height="144" fill="url(#checkers)"/>
+        <g transform="translate(10 9) scale(2.2)">
+          <path fill="#f8f2de" d="M13 12h7v7h5v-7h6v7h5v-7h7v12l-5 4 2 10H16l2-10-5-4zM13 41h30v4H13z"/>
+          <path fill="none" stroke="#224b3f" stroke-width="2.3" d="M17 26h22"/>
+        </g>
+      </svg>
+    </section>
+    <nav class="tool-links" aria-label="Worksheets and plans">
+      <a href="docs/bench.html">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 5H4v16h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6"/>
+        </svg>Board test
+      </a>
+      <a href="docs/table-card.html">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 4 9 2 9-2v15l-9 2-9-2zM12 6v15M6 9l3 .6M15 10l3-.6M6 13l3 .6M15 14l3-.6"/>
+        </svg>Table card
+      </a>
+      <a href="docs/sidecar.html" title="Wiring diagram and battery runtime calculator">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 3v5M13 3v5M4 8h12v2a6 6 0 0 1-12 0zM10 16v2a3 3 0 0 0 3 3h3a4 4 0 0 0 4-4v-1"/>
+        </svg>Wiring &amp; power
+      </a>
+      <a href="hardware/tray.pdf">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16v16H4zM8 4v4M12 4v2M16 4v4M4 12h4M4 16h2m10-3v4h-4"/>
+        </svg>Tray PDF
+      </a>
+    </nav>
+    <article id="guide" aria-labelledby="guide-plykeep"><h2 id="guide-plykeep">PlyKeep</h2>
+<p><strong>Record a game on a real chessboard. Replay it later, down to the pieces you lifted.</strong></p>
+<p>Connect a wooden DGT USB e-Board to an Android phone. The phone reads the board and can supply power over the same cable. Keep the score offline, show confirmed moves on a Windows PC over your own Wi-Fi, then review the game with Stockfish. No account or cloud service is required.</p>
+<p><img src="docs/live-board.png" alt="PlyKeep on Windows showing the position after 9. h3 and the live move list from a simulated phone game" /></p>
+<p><em>The live board in a demonstration game. The phone keeps recording if the network drops.</em></p>
+<p><strong>Version 1.4.0-beta1</strong> · <a href="#android">Android setup</a> · <a href="#portable">Windows portable kit</a> · <a href="#verification">Hardware trials</a> · <a href="#contribute">Contribute</a></p>
+<h3 id="guide-try-it-without-a-board">Try it without a board</h3>
+<ul>
+<li><strong>Android</strong>. Open the app and select <strong>Try a replay → Analyse game</strong>. The sample stays out of the library. <a href="docs/phone-replay.png">See the phone replay</a>.</li>
+<li><strong>Windows x64</strong>. Extract the complete <code>plykeep-portable-&lt;revision&gt;.zip</code> into a new folder. Double-click <code class="filename">Open PlyKeep.cmd</code>, choose <strong>Explore an example</strong> and try <strong>Simulate board readings</strong>. Add Stockfish separately for desktop analysis.</li>
+<li><strong>Source checkout</strong>. With Python 3.13 on Windows, run <code>.\tools\setup_windows.ps1</code> in PowerShell, then open <code class="filename">Open PlyKeep.cmd</code>. For a local demo on Linux or macOS, run the following commands from the source root. Stop the server with <strong>Ctrl+C</strong>.</li>
+</ul>
+<pre tabindex="0"><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m dgtledger --db .data/demo.sqlite3 serve --open
+</code></pre>
+<p>For a source release, see the <a href="#build">Android build instructions</a> and <a href="#contribute">development guide</a>. Check the published SHA-256 before installing a package. Keep game backups separate from software downloads.</p>
+<h3 id="guide-what-has-been-tried">What has been tried</h3>
+<div class="table-wrap" role="region" aria-label="Setup, Evidence"><table>
+<thead>
+<tr>
+<th scope="col">Setup</th>
+<th scope="col">Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wooden DGT USB-C e-Board and an Android phone</td>
+<td>In earlier tests, the phone powered the board and sent games to Windows. This beta still needs a full game with the screen locked.</td>
+</tr>
+<tr>
+<td>Android phone and Windows receiver</td>
+<td>Simulated board traffic in an Android 17 emulator with a real Windows receiver, including a busy PC, network interruption, engine analysis and restore.</td>
+</tr>
+<tr>
+<td>Direct USB on desktop and optional Raspberry Pi</td>
+<td>Replays, simulated devices and Linux tests. Validate your board, cable, USB power and battery before trusting a session.</td>
+</tr>
+<tr>
+<td>Other boards and phones</td>
+<td>Compatibility reports welcome. No Bluetooth, iOS or other board family is claimed.</td>
+</tr>
+</tbody>
+</table></div>
+<p>PlyKeep is an independent project. It is unaffiliated with Digital Game Technology. The first driver targets the wooden DGT USB e-Board. There is still a cable between board and phone.</p>
+<h3 id="guide-start-on-android">Start on Android</h3>
+<p><a href="#android">Install and connect the Android app</a> · <a href="docs/bench.html#android">Test a game with the phone locked</a></p>
+<p>Try <strong>PlyKeep → Try a replay → Analyse game</strong> before connecting hardware. Then unlock the phone and plug the DGT into its USB-C port with a data cable. Use the original DGT lead and a USB-C host adapter if needed. The phone acts as the USB host and must supply enough power for the board. Wait for <strong>Ready to play</strong>, record a short game and compare every move against paper. Check that the game reaches Windows with the screen locked before relying on live updates.</p>
+<p><strong>To watch live on Windows</strong>, pair once from <strong>Sync an Android phone</strong> on the PC and <strong>Sync → Scan pairing code</strong> on the phone. Open <strong>Board</strong> on Windows and leave <strong>Sync → Share live board</strong> on. The confirmed moves appear automatically. Use <strong>Full screen</strong> for a larger board.</p>
+<p><strong>With the screen off</strong>, PlyKeep tries to send a finished game immediately while the board is connected. After waking the phone, open <strong>Sync → Play with the screen off</strong> to compare USB activity, live replies and archive receipts. <a href="#android-check-a-delay-while-locked">Check a delay</a> without changing a saved score.</p>
+<p>To record an agreed result, choose <strong>Finish game</strong>. For an unfinished game, return the pieces to the start and wait for <strong>Ready to play</strong>. Choose <strong>Disconnect</strong> when done, then review on the phone with Stockfish Lite. The finished archive transfers separately. You can also use <strong>Export full archive</strong> and <code class="filename">Import Phone Games.cmd</code> with the desktop recorder stopped. The original phone copy stays in place.</p>
+<h3 id="guide-start-on-this-pc">Start on this PC</h3><p class="setup"><strong>Using a new copy?</strong> Follow the instructions for your <a href="#portable-first-use">portable kit</a> or <a href="#windows-install-in-a-fresh-folder">offline installer</a>. If you have a backup, <a href="#windows-restore-your-games">restore your games</a> before opening the app.</p>
+<ol>
+<li>Double-click <code class="filename">Open PlyKeep.cmd</code>. From source, run the Windows setup first. Keep the console open. Closing the browser leaves the recorder running. Press <strong>Ctrl+C</strong> in the console to stop after play.</li>
+<li>With no board connected, select <strong>Explore an example</strong>. Use <strong>← / →</strong> to replay the queen sacrifice. Try <strong>Analysis → Quick review</strong>, then <strong>Practice turning points</strong> if available. <strong>Simulate board readings</strong> shows how sensor history is presented. This example is created only once and labelled separately.</li>
+<li>Close other apps using the board. For the optional test of all 64 squares, start with the board empty. Plug in the original data cable, click <strong>Refresh</strong>, choose the new USB port and click <strong>Connect board</strong>. Set up the pieces. Compare all 32 with the screen and wait for <strong>Ready to play</strong>.</li>
+<li>Play <code>1. e4 e5 2. Nf3 Nc6</code>. Look for <strong>Recording</strong> and four half-moves. Choose <strong>Finish game → Draw → Finish and review</strong>. Check the score and try <strong>Export PGN</strong>. For the first few games also keep a paper score.</li>
+</ol>
+<p><a href="#usb">USB troubleshooting and optional 64-square check</a> · <a href="docs/bench.html">Printable board trials</a> · <a href="docs/table-card.html">Table card</a> · <a href="docs/sidecar.html">Wireless wiring and runtime calculator</a></p>
+<p><strong>On a new Windows x64 PC</strong>, use the <a href="#portable">portable kit</a>. Extract into a fresh private folder, restore any game backup before first launch, then run the same shortcut. The <a href="#windows">separate wheel kit</a> requires an existing Python 3.13 installation.</p>
+<h3 id="guide-recording-at-the-board">Recording at the board</h3>
+<ul>
+<li>Set up the standard initial position with either player facing the USB connector. Once recognised, orientation stays with the game. The onscreen flip button changes only your view.</li>
+<li>If connected late, choose <strong>Enter moves played</strong> and supply the exact moves from the start. The final layout must match all 64 squares. Manually supplied moves have no sensor timestamps.</li>
+<li>For an agreed result, use <strong>Finish game</strong> or lift both kings together, then place them on the <a href="https://worldrapidandblitz2024.fide.com/wp-content/uploads/2024/12/Technical-Meeting.pdf#page=9" rel="noreferrer">two signal squares</a>. Hold all pieces still for at least five seconds and wait for the saved game to appear. The recorder waits for a new full reading. Either king can be on either square. If a lift was missed, restore the last normal position before retrying or finishing manually. Check the recorded result before packing up.</li>
+</ul>
+<div class="table-wrap" role="region" aria-label="Result, Squares"><table>
+<thead>
+<tr>
+<th scope="col">Result</th>
+<th scope="col">Squares</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>White wins</td>
+<td>d5 and e4</td>
+</tr>
+<tr>
+<td>Black wins</td>
+<td>d4 and e5</td>
+</tr>
+<tr>
+<td>Draw</td>
+<td>d4 and d5, or e4 and e5</td>
+</tr>
+</tbody>
+</table></div>
+<p>A recognised checkmate or automatic draw ends the game. Returning all 32 pieces to the start can also close a recording. Wait for <strong>Ready to play</strong>. The recorder keeps the confirmed moves and marks <strong>Board reset</strong> with <strong>No result</strong> (<code>*</code> in PGN). Replacing pieces one at a time is fine. A legal move back to a repeated position still counts as play. If that was meant to end a game, use <strong>Finish game</strong>.</p>
+<p>On Windows, <strong>Games → Completed</strong> shows played scores with a result and no outstanding warnings. <strong>Board resets</strong> includes short tests and longer unfinished games. A reset with ambiguous moves also appears under <strong>Needs checking</strong>. A later result entered in <strong>Game details</strong> stays with that game.</p>
+<p><strong>Check board</strong> means the sensor layout needs attention. Leave the pieces still. Complete any capture, promotion or castling. Choose <strong>Check possible corrections</strong> to confirm a takeback or supply the actual moves. The proposed score must be legal and match the physical board. A reconnect during a game leaves a warning in the archive.</p>
+<p>If multiple moves pass between sensor readings, the recorder keeps possible continuations as a <strong>Draft</strong> where it can. A draft may be partial and even a unique match can have the wrong history. Compare it with the players’ score, then save a corrected copy. The original stays intact. Do not rely on reconstruction for long gaps, instant resets, or moves made while power is off. For lost history, see the <a href="#research-what-to-do-if-the-recorder-misses-moves">manufacturer recovery options and cautions</a>.</p>
+<p><strong>Pause play during a USB or power outage.</strong> The pieces can return to the same layout after several unseen moves. A perfectly legal recorded score can still be incomplete. Use <strong>Board readings</strong> and the paper score to find the gap. Games flagged for sensor gaps carry a <code>[DGTStatus "Sensor gap - verify moves"]</code> tag on PGN export. Other programs can ignore that tag. A Wi-Fi outage alone does not interrupt local USB capture.</p>
+<h3 id="guide-after-play">After play</h3>
+<ul>
+<li><strong>Games</strong> searches players, dates, events, notes and openings. In a game use <strong>← / →</strong>, <strong>Home / End</strong>, the move list or the evaluation graph. <strong>Note or bookmark</strong> attaches a comment to the selected position. A paused note stays in that tab only until saved.</li>
+<li><strong>Board readings</strong> replays the recorded sensor positions, including lifts, corrections and gaps. A game copied over Wi-Fi uses the original phone or Pi snapshot retained alongside the desktop library.</li>
+<li><strong>Try moves</strong> explores legal variations separately. Select a piece, then its destination, or use the keyboard. Evaluate a position with the local engine and use <strong>Add line to note</strong> to keep a variation. <strong>Esc</strong> returns to the recorded score.</li>
+<li><strong>Analysis</strong> offers Quick or Deeper at 0.15 or 0.6 seconds per position. The graph is from White's perspective. A turning point is a newly allowed mate or a drop of at least 10 percentage points in estimated score when the engine recommends another move. The three largest drops appear first. Another immediate mate is shown as an equal alternative. Use <strong>Practice turning points</strong> to try your own move before revealing the saved suggestion. Search time and hardware can change the answer.</li>
+<li><strong>Games → Review games</strong> runs Quick review on up to 12 selected games, 4,096 half-moves total. It uses the loaded list and current search. Examples, flagged scores, drafts, empty games and games with a review are excluded. Closing the browser leaves the local worker running. Cancelling, starting a game here or restarting the recorder stops the queue. Completed reviews stay saved. A disconnected PC cannot know a separate recorder has begun another game.</li>
+<li><strong>Export PGN</strong> offers the score with personal notes, an optional engine-annotated version and the original source for imports. <strong>Export games</strong> saves confirmed games together or by played date. It ignores library filters. The source keeps its notes and analysis when you correct a copy.</li>
+<li><strong>Import PGN</strong> reads UTF-8 standard chess main lines, including legal custom starts. Each file can contain up to 256 games, 2 MiB and 25,000 half-moves, with 2,048 half-moves per game. Use <strong>Check a file with damaged games</strong> for a preview before accepting the valid scores. Keep the original file.</li>
+<li><strong>Game details → Date</strong> uses the recorder's local date at the start. Check it after offline Pi play. Use <code>????.??.??</code> for an unknown date and search <strong>Undated</strong> later. Browser timestamps display in the browser's time zone. Editing the date leaves sensor times intact. The recorder logs incoming clock reports when available, without requesting chess-clock times or downloading board memory.</li>
+</ul>
+<h3 id="guide-make-the-connection-wireless">Make the connection wireless</h3>
+<p>The <a href="#android">Android recorder</a> needs one data cable to the phone. Its battery and storage replace the external box. For a dedicated recorder that can stay with the board without a phone, use the Pi design below.</p>
+<p><a href="docs/sidecar.html"><strong>See the wiring diagram</strong></a> · <a href="#parts">Parts checklist</a> · <a href="hardware/tray.pdf">A4 tray template</a> · <a href="#tray">Build notes</a></p>
+<p>One USB cable still connects the board to a nearby box. A protected USB power bank powers a Raspberry Pi Zero 2 W. Its USB host port powers the DGT and carries the sensor reports. The Pi stores games locally. Wi-Fi is for viewing and transfer, so the computer can be off while you play. Keep the electronics <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/why-does-the-position-of-the-pieces-on-screen-not-match-with-the-actual-position-on-the-board" rel="noreferrer">at least 1 m from the sensing board</a>.</p>
+<ol>
+<li>Follow <a href="#pi">Pi setup</a> with the <a href="#pi-kit">offline application pack</a> or an online install. For screen-free play you can add a <a href="#indicator">recording light</a> and a <a href="#controls">battery-backed clock and shutdown button</a>.</li>
+<li>Verify SSH access, then open the private forward described in the guide to check the board from a browser. Both web servers bind only to <code>127.0.0.1</code>. Do not expose them to the LAN or internet.</li>
+<li>After the game, double-click <code class="filename">Sync Pi Recorder.cmd</code> and enter the verified Pi login and hostname. Close any manual tunnel on port 8766 before running the helper. Alternatively, leave your manual tunnel open and choose <strong>Games → Pull from board</strong> on the desktop.</li>
+<li>Review the imported game on the PC. Keep the original Pi archive until you've confirmed the whole score and copied a backup. <a href="#away">Play away from home</a> covers offline sessions and the optional hotspot.</li>
+</ol>
+<h3 id="guide-data-and-recovery">Data and recovery</h3>
+<p>In Windows choose <strong>Activity → Full backup ZIP → Save checksum</strong>. Store both files separately from the PC, in a private location. The ZIP is unencrypted. It includes the desktop database and every phone and Pi snapshot in <code>.data\archives</code>, including conflicting or unfinished games. It excludes the app, engine and phone pairing credentials. A database-only download omits those external snapshots. On the Pi, use <strong>Activity → Download backup</strong> to save its database directly.</p>
+<p>In a fresh Windows installation, run <code class="filename">Restore PlyKeep Games.cmd</code> <strong>before first launch</strong>. Give it the full path to your game ZIP and the 64-character SHA-256 in the saved checksum file. It refuses to replace an existing <code>.data</code> folder. Compare counts, replay a familiar game and check the linked phone or Pi recordings. When switching to the restored copy, close the previous PC app, enable the new receiver and <a href="#android">pair the phone again</a>. <a href="#windows-restore-your-games">Safe rehearsal and older backups</a></p>
+<p>Every changed Pi snapshot keeps the full history. Pull once per session to limit duplication and check <strong>Activity</strong> for storage. Nothing is automatically pruned. Keep the original recordings, protect private backups and check whether other software syncs the containing folder. Avoid copying a live SQLite file in File Explorer.</p>
+<p>For a large backup, use the following in PowerShell in the Windows app folder. Choose a new ZIP path in an existing private local folder and keep the printed SHA-256. This avoids loading the whole ZIP in the browser.</p>
+<pre tabindex="0"><code class="language-powershell">. {
+    $python = if (Test-Path -LiteralPath '.\runtime\python.exe') {
+        '.\runtime\python.exe'
+    } else { '.\.venv\Scripts\python.exe' }
+    $target = (Read-Host 'New game backup ZIP path').Trim().Trim('"')
+    &amp; $python -B -X utf8 -m dgtledger bundle $target
+}
+</code></pre>
+<p>For a detailed incident record run <code>&amp; $python -B -X utf8 -m dgtledger timeline .data\trace.jsonl</code> with the same interpreter. It includes received bytes, successful USB writes and correction events. Use <code>--db</code> before the subcommand to inspect a specific verified snapshot. The desktop database is <code>.data\ledger.sqlite3</code> and the Pi service uses <code>/var/lib/dgt-ledger/board.sqlite3</code>.</p>
+<h3 id="guide-installation-and-evidence">Installation and evidence</h3>
+<ul>
+<li><a href="#portable">Extract-and-run Windows kit</a> · <a href="#windows">Offline Python 3.13 kit</a> · <a href="#pi-kit">Offline Pi kit</a></li>
+<li>For a Git checkout on Windows with Python installed, run <code>.\tools\setup_windows.ps1</code>. For optional <a href="https://github.com/official-stockfish/Stockfish/releases/tag/sf_19" rel="noreferrer">Stockfish 19</a>, double-click <code class="filename">Add Stockfish.cmd</code> and paste the full local path to the official universal x64 ZIP, or type <code>DOWNLOAD</code>. Restart the app after play.</li>
+<li><a href="#research">Current alternatives and hardware research</a> · <a href="#credits">Third-party credits</a> · <a href="#verification">Verification and its limits</a></li>
+</ul>
+<p>Software validation used simulated input, published board recordings, Android emulators and emulated Linux. Full-game live sharing, Pi boot, wireless range, battery life, indicator and tray still need physical testing. Use the <a href="docs/bench.html">bench sheet</a> before trusting an important game.</p>
+<h3 id="guide-licence-and-privacy">Licence and privacy</h3>
+<p>PlyKeep is licensed under <a href="LICENSE">GNU GPL version 3 only</a>. See <a href="#credits">third-party notices</a> and <a href="#security">how to report a security concern</a>. The app keeps your history and raw board readings on your own devices. Read <a href="#privacy">what pairing shares</a> before connecting a shared PC. Never post a pairing code, backup, game database or unredacted trace in an issue.</p>
+</article>
+<article id="android" aria-labelledby="android-record-with-android"><h2 id="android-record-with-android">Record with Android</h2>
+<p><strong>At the board you need the wooden DGT USB e-Board, an unlocked, charged phone and one data connection.</strong> The phone replaces the Pi and power bank. It keeps the scores and raw readings locally. You can leave the PC off and play without Wi-Fi. A cable still joins the phone to the board.</p>
+<p><a href="https://developer.android.com/develop/connectivity/usb/host" rel="noreferrer">Android USB host mode</a> supplies bus power. <a href="https://www.digitalgametechnology.com/products/home-use-e-boards/usb-e-board-walnut-in-gift-box" rel="noreferrer">DGT specifies USB power</a> and a 1.8 m lead for its wooden USB-C board. Check that your phone supports USB host mode and can power the board. Test a longer session, reconnects and locked-screen behaviour with the <a href="docs/bench.html#android">physical test</a>.</p>
+<h3 id="android-install-and-try-a-replay">Install and try a replay</h3>
+<ol>
+<li>Use a signed <code>plykeep-android-&lt;revision&gt;.apk</code> from a trusted release, or <a href="#build">build it yourself</a>. In PowerShell use <code>Get-FileHash -Algorithm SHA256 -LiteralPath ((Read-Host 'APK path').Trim('"'))</code> and check it against the trusted matching <code>SHA256SUMS-&lt;revision&gt;.txt</code>. Copy the APK to the phone's Downloads folder.</li>
+<li>Open the APK in Files. Use Android's normal installation prompt. If allowed on your phone, grant temporary installation access only to the app opening this file. Turn that access off afterwards. Keep Play Protect enabled. Install only builds whose provenance you have checked. If Android or device policy blocks installation, keep the warning and use Windows while resolving it. See <a href="https://support.google.com/pixelphone/answer/7391672?hl=en" rel="noreferrer">Pixel app installation</a> and <a href="https://developer.android.com/developer-verification" rel="noreferrer">Android developer verification</a>.</li>
+<li>Open <strong>PlyKeep → Try a replay</strong>. Tap the last-position button to see checkmate. Try <strong>Analyse game</strong>, then tap the move that allowed mate. This example stays outside the library. A successful replay checks the app separately from the USB connection.</li>
+</ol>
+<p>PlyKeep uses <code>org.plykeep.mobile</code>. If you tested a predecessor with a different app ID, keep that installation and its archive. A new app ID needs a new pairing. Install matching updates over the existing app. Export a full archive first. A signing mismatch is a reason to stop and check the build. <strong>Uninstalling or clearing storage can erase the only copy of a game.</strong> The app excludes its private records from Android cloud backup. Windows can import a phone archive. There is no restore-to-phone command.</p>
+<img src="docs/phone-replay.png" width="306" alt="PlyKeep's example after 3...Nf6. Stockfish finds mate in one with Qxf7." />
+<p><em>Try stepping back one move from checkmate. Stockfish flags a mate in one. This screenshot shows the demo on an Android emulator.</em></p>
+<h3 id="android-connect-and-record">Connect and record</h3>
+<ol>
+<li>Start on a non-metal table. Place the phone about 1 m away as a precaution based on <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/why-does-the-position-of-the-pieces-on-screen-not-match-with-the-actual-position-on-the-board" rel="noreferrer">DGT's interference advice</a>. Use <strong>Players</strong> before the first move. Close any other apps that use the board.</li>
+<li><strong>Unlock first.</strong> Plug the board into the phone with a USB-C data cable. If the supplied DGT lead ends in a large USB-A plug, use a USB-C host (OTG) adapter on the phone. Try that combination if a direct USB-C cable fails. Start without a hub. <a href="https://support.google.com/android/answer/16778864?hl=en" rel="noreferrer">Android USB protection</a> may block new connections while locked.</li>
+<li>Open PlyKeep if Android offers it, or tap <strong>Check USB connection</strong>. Select only the device that appeared when you plugged in the DGT. A generic FTDI or CDC ACM label can also belong to another instrument. Confirm <strong>Connect</strong>, allow USB access and enable alerts. Camera and local network permissions are for optional pairing.</li>
+<li>Set up all 32 pieces in either orientation. Compare every piece and wait for <strong>Ready to play</strong>. Play <code>1. e4 e5 2. Nf3 Nc6</code>. Verify four half-moves. Open the reading age next to the status for firmware, received data and battery details.</li>
+<li>When you know the result, use <strong>Finish game → choose a result → Save game</strong> before resetting. A detected checkmate finishes automatically. Look for <strong>Game saved</strong>. For a practice start or unfinished game, simply return the pieces to their original squares and wait for <strong>Ready to play</strong>. Check the score in <strong>Games</strong>.</li>
+<li>After play choose <strong>Disconnect</strong> on the Board screen and unplug. Open <strong>Last USB session</strong> for duration and phone battery readings. For an important game, first complete the <a href="docs/bench.html#android">locked-screen trial and interruption check</a>. Compare with a written score.</li>
+</ol>
+<p><strong>When recording with the screen off</strong>, leave the Android recording service running. Do not force-stop it. Check the USB recording notification after locking. A stationary phone can enter <a href="https://developer.android.com/training/monitoring-device-state/doze-standby" rel="noreferrer">Doze</a>. If the app reports a pause, wait for a new reading and check the last moves against your scoresheet. Use <strong>Keep screen on</strong> for the next trial if recording pauses while locked. The app warns at 20% and 10% when battery notices are allowed. Those thresholds give no guarantee of remaining play time. Screen brightness, the clock, wireless radios and other apps also affect consumption.</p>
+<p><strong>Clock</strong> is a separate two-player tap clock. Choose <strong>Time</strong>, <strong>Swap</strong> if needed, then <strong>Start</strong>. Press your own side after moving. A move on the board does not press the clock. Leaving the clock screen can leave time running. Pause it when play ends. If the phone needs to stay far from the sensors, use a separate physical clock.</p>
+<h3 id="android-review-on-the-phone">Review on the phone</h3>
+<p>Disconnect USB, finish any open game and pause the tap clock. Choose <strong>Games → a finished game → Analyse game</strong>. Keep the review open. Leaving it can cancel an unfinished analysis. A completed review stays on the phone. Use <strong>Show analysis</strong> to return to it.</p>
+<ul>
+<li>The phone runs <a href="https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2" rel="noreferrer">Stockfish.js 19 Lite</a> offline. Its short searches use 15,000 nodes per position. Windows has a separate full Stockfish review. The two engines can disagree.</li>
+<li>Tap the graph or the move list. Positive evaluations favour White. The graph shows White's estimated score. A turning point opens the position <strong>before</strong> the selected move so you can compare the move played with the top suggestion. A drop in pp means percentage points of estimated score.</li>
+<li>Use <strong>Save PGN</strong> for the score or <strong>Save annotated PGN</strong> in a completed review for evaluations and comments. Both use the system file picker. Neither contains the raw sensor log. Resolve a flagged score on Windows before relying on analysis.</li>
+</ul>
+<h3 id="android-sync-over-home-wi-fi">Sync over home Wi-Fi</h3>
+<ol>
+<li>On this PC start <code class="filename">Open PlyKeep.cmd</code> and keep the console running. On another Windows x64 machine use the <a href="#portable">matching portable kit</a>. The phone needs the same trusted home network. The PC can use Ethernet.</li>
+<li>On Windows open <strong>Sync an Android phone</strong> from Board or Activity. Choose the PC's home IPv4 address, then <strong>Enable receiver → Show pairing code</strong>. Keep the code private. It works once and expires in two minutes.</li>
+<li>On the phone, choose <strong>Sync → Scan pairing code</strong>. Allow camera and local network access. Android 17 can describe this as nearby devices. <a href="https://developer.android.com/privacy-and-security/local-network-permission" rel="noreferrer">Android explains this permission</a>. Scan the PC screen, check the same IP address on both displays and tap <strong>Pair</strong>.</li>
+<li>Pairing sends your history once play has ended. With USB connected, PlyKeep tries to send each new finished game and its readings immediately. Android keeps a retry queued if needed. An open game or unresolved draft can delay them. If Android defers a transfer, use <strong>Sync archive now</strong>. Confirm <strong>Last archive receipt</strong> on the phone and <strong>Latest transfer</strong> on Windows. Check <strong>Games → Board readings</strong> and compare the score. Windows keeps existing edits when there is a difference. The phone keeps its originals.</li>
+<li>Open a verified game on Windows for <strong>Analysis → Quick review</strong> or <strong>Deeper</strong> after play. The Windows analysis is independent of the phone report. Save an annotated PGN to keep the phone evaluation in a portable form. Use <strong>Activity → Full backup ZIP</strong> and save the checksum separately.</li>
+</ol>
+<p>The receiver is off until enabled. It remembers the selected address and listens on TCP 8767 when the PC app runs. The dashboard stays on the PC at <code>127.0.0.1:8765</code>. Only use the receiver on a trusted private network. Do not expose the ports to the internet. <strong>Pause receiver</strong> stops listening, retaining pairings. <strong>Forget PC</strong> stops automatic transfers on one phone. <strong>Revoke all phones</strong> on Windows ends all pairings. Use <strong>Pair another phone</strong> to add a second phone. Each phone remembers one PC.</p>
+<h3 id="android-check-a-delay-while-locked">Check a delay while locked</h3>
+<ol>
+<li>Leave the PC receiver running and the phone on Wi-Fi. Play <strong>1. Nf3 Nf6</strong>, lock the screen, then play <strong>2. g3 g6 3. Bg2 Bg7</strong>. Wait for each move to settle. Lift both kings before placing either. Set them on <strong>d4 and d5</strong> and leave them still for at least five seconds. For this draw signal <strong>e4 and e5</strong> also work. Wait for the saved game before moving anything else.</li>
+<li>Before waking the phone, check <strong>Board</strong> for the draw and <strong>Games</strong> for one new six-half-move score. The live reply confirms the position. A separate archive receipt confirms a saved transfer.</li>
+<li>Wake the phone and open <strong>Sync → Play with the screen off</strong>. The last screen-off period of at least five seconds during capture stays in memory until replaced or the app exits. <strong>USB reads</strong> includes regular board snapshots. <strong>Live PC replies</strong> counts accepted live updates when sharing was on. The longest silence includes time up to wake-up. <strong>Games queued</strong> and <strong>Archive receipts</strong> appear when there was transfer activity. A single receipt can cover several games. Check the receipt above for differences.</li>
+</ol>
+<p>If USB readings stop, pause play and check the last confirmed move. If USB continues and PC replies stop, check the PC receiver and Wi-Fi. Android may wait until wake-up to rejoin a lost network. The phone keeps its copy. If a transfer stays queued after reconnection, use <strong>Sync archive now</strong> once play ends.</p>
+<p>Try the usual battery settings first. If delays persist on a Pixel, use <strong>Sync → Open app info → App battery usage</strong>, then tap the <strong>Allow background usage</strong> row to see <strong>Unrestricted</strong>. This optional change affects PlyKeep and can use more battery. Return to <strong>Optimized</strong> to undo it. Labels can vary by Android version. <a href="https://developer.android.com/topic/performance/power/power-details" rel="noreferrer">Android power limits</a> and <a href="https://developer.android.com/reference/android/os/PowerManager#isLowPowerStandbyEnabled()" rel="noreferrer">Low Power Standby</a> can still affect a locked phone.</p>
+<h3 id="android-how-the-recorder-handles-resets">How the recorder handles resets</h3>
+<ul>
+<li>Try <strong>1. e4 e5</strong>. Return either pawn to its home square. The phone can show <strong>Checking reset</strong> while it holds the last confirmed moves. Put the other pawn back. Once a full starting position is confirmed, <strong>Ready to play</strong> means you can begin another game.</li>
+<li><strong>Games</strong> shows <strong>Board reset</strong> and <strong>No result</strong>. The moves and readings stay in the archive. Windows can filter for <strong>Board resets</strong>, <strong>Completed</strong> or <strong>Needs checking</strong>. A clean reset still allows analysis and PGN export. To add an agreed result later, use <strong>Game details</strong> on Windows.</li>
+<li>A reset gives no evidence of resignation or a draw. A legal return to an earlier position, such as both knights returning home, can be continued play. Returning a single piece may be a takeback. Use <strong>Correct the score</strong> to confirm a takeback if prompted.</li>
+<li>A missing reading, an uncertain final move or a position that cannot be explained by putting pieces away can still require review. Compare the score with <strong>Board readings</strong> on Windows. Older warnings remain with their original recordings.</li>
+</ul>
+<h3 id="android-watch-the-live-board">Watch the live board</h3>
+<p>After pairing, leave both apps running. Open <strong>Board</strong> on the PC. <strong>Waiting for phone</strong> means the Windows receiver is listening.</p>
+<ol>
+<li>Leave <strong>Sync → Share live board</strong> on. It starts enabled for paired phones. Connect the DGT to the phone and start USB recording. Look for <strong>Live on PC</strong> on the phone.</li>
+<li>Wait for <strong>Ready to play</strong>, then try <strong>1. e4 e5 2. Nf3 Nc6</strong>. Check the four half-moves, the highlighted last move and White to move on Windows. Use <strong>Full screen</strong> or flip the board for someone watching. No sync button is needed.</li>
+<li>Give the recorder time to confirm each position. Pieces in the air do not become moves. If a score needs attention, check the phone. Make corrections and finish the game there. Only one phone at a time can show its board. A USB board connected directly to the PC takes priority.</li>
+<li>If the network drops, keep recording on the phone. Windows marks a silent phone link paused after 15 seconds and removes the display after a minute. It catches up from the latest confirmed line when the phone reconnects. The full archive arrives separately after play. Check <strong>Games</strong> before starting a review.</li>
+</ol>
+<p>To stop showing live moves while keeping finished-game transfers, switch off <strong>Share live board</strong>. When live sharing is on, the temporary view sends confirmed moves, recording status and the result to the paired PC. The temporary view is held in memory. Player details and raw readings travel with the finished archive.</p>
+<h3 id="android-transfer-by-file">Transfer by file</h3>
+<p>Open <strong>Games → Export full archive → Choose location</strong> and keep <code>PlyKeep.sqlite3</code> in a private location. It includes names, unfinished games, raw readings and saved reviews. Copy the file to a local folder on Windows outside <code>.data</code>. Close the Windows recorder with <strong>Ctrl+C</strong> in its console, run <code class="filename">Import Phone Games.cmd</code> in the intended installation and select your own archive. It imports finished games, preserves the exact file and skips duplicates. Finish any open game on the phone and export again. Keep your original until you have verified the PC library and its backup. The SQLite export and Windows backup ZIP are unencrypted.</p>
+<h3 id="android-if-something-goes-wrong">If something goes wrong</h3>
+<div class="table-wrap" role="region" aria-label="What you see, What to do"><table>
+<thead>
+<tr>
+<th scope="col">What you see</th>
+<th scope="col">What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No board listed</td>
+<td>Unlock, reconnect, check the data cable and OTG adapter, then open <strong>Connection help</strong>. If Android sees an unsupported device, note the codes that appear only when the board is attached. They identify the USB layout without the serial number.</td>
+</tr>
+<tr>
+<td><strong>Pause play</strong>, a gap, or stale readings</td>
+<td>Stop moving pieces. Reconnect while unlocked, leave the last position in place and wait for fresh readings. Compare the last moves with paper. Power loss can hide moves even if the pieces return to the same squares.</td>
+</tr>
+<tr>
+<td>Missed start or different position</td>
+<td>Use <strong>Already playing? Enter moves</strong> from setup, or <strong>Correct the score</strong> when offered. Supply actual moves such as <code>e4 e5 Nf3</code>. The result must match all 64 squares. Preserve an archive before repairing uncertain history.</td>
+</tr>
+<tr>
+<td>Wi-Fi transfer waits</td>
+<td>Finish the game. Check the PC app, permissions, address and local network. Guest isolation, a VPN or a firewall may block it. If the PC changed address, pause the receiver, select the new address and pair again. Use the file transfer if needed.</td>
+</tr>
+<tr>
+<td>Switching phones</td>
+<td>Export the old phone's full archive and verify it in Windows. Pair the new phone separately. Keep the old archive and its annotated PGNs. Windows remains the combined library.</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+<article id="usb" aria-labelledby="usb-first-game-on-windows-11-wooden-dgt-usb-e-board"><h2 id="usb-first-game-on-windows-11-wooden-dgt-usb-e-board">First game on Windows 11 · wooden DGT USB e-Board</h2>
+<ol>
+<li><strong>Before plugging in</strong>, close LiveChess, Rabbit, Fritz and any browser tab using the board. Windows gives <a href="https://learn.microsoft.com/en-us/windows/win32/devio/communications-resource-handles" rel="noreferrer">one app at a time</a> access to a serial port. Run <code class="filename">Open PlyKeep.cmd</code> and leave its window open. Note the list under <strong>Board → USB port</strong>. For the optional test in step 3, leave the board empty.</li>
+<li><strong>Connect.</strong> Plug the original data cable directly into the PC. Click <strong>Refresh</strong> and choose only the <a href="https://www.digitalgametechnology.com/faq/tournament-e-boards/why-does-my-usb-connection-show-up-as-a-com-port" rel="noreferrer">COM port</a> that just appeared. A “possible DGT” label is a hint. If unsure, stop and check below. Click <strong>Connect board</strong>. If the port changes or disappears, unplug the board and repeat the before-and-after check. An adapter can look identical to another in Windows, even when the name and number match.</li>
+<li><strong>Optional sensor check.</strong> Start with the board empty before connecting. Open <strong>Board → Check all 64 squares</strong>. Sit with the dark corner on your left, select <strong>Start check</strong> and put one white pawn on a1. Move it only when the guide advances. If the browser reconnects with the pawn already on the target, keep it still until another full reading arrives. If the USB connection itself drops, restart the check. Remove the pawn after the last square and save the report. A single piece update cannot confirm a square. If the board already says <strong>Ready to play</strong>, leave the pieces alone and do this test after a finished game. Allow several minutes.</li>
+<li><strong>Test the score.</strong> Set all 32 electronic pieces in their starting positions. Wait for <strong>Ready to play</strong> and check every piece. Play <code>1. e4 e5 2. Nf3 Nc6</code>. Check that <strong>Recording</strong> shows four half-moves.</li>
+<li><strong>Test a draw.</strong> Lift both kings together. Place them on <a href="https://worldrapidandblitz2024.fide.com/wp-content/uploads/2024/12/Technical-Meeting.pdf#page=9" rel="noreferrer">d4 and d5</a>. Hold all pieces still for at least five seconds and wait for the saved draw. If <strong>Check board</strong> appears in this test, return the kings to e1 and e8, wait for <strong>Recording</strong> and check all four half-moves. If needed, choose <strong>Finish game → Draw → Finish and review</strong>. Open the game in <strong>Games</strong>, select <strong>Export PGN</strong> and check all four half-moves and <code>1/2-1/2</code>. Repeat with White starting at the opposite end. <a href="docs/table-card.html">Printable table card</a></li>
+</ol>
+<h3 id="usb-if-it-stalls">If it stalls</h3>
+<ul>
+<li><p><strong>No new port.</strong> Run this <a href="https://learn.microsoft.com/en-us/powershell/module/pnpdevice/get-pnpdevice?view=windowsserver2025-ps" rel="noreferrer">PowerShell check for present ports</a> before and after connecting. Ignore existing Bluetooth ports. If Device Manager sees no new USB device, try another data cable or USB socket.</p>
+<pre tabindex="0"><code class="language-powershell">Get-PnpDevice -Class Ports -PresentOnly | Select-Object Status, FriendlyName
+</code></pre>
+</li>
+<li><p><strong>USB device, no COM port.</strong> Check <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-device-descriptors" rel="noreferrer">Device Manager → Properties → Details → Hardware Ids</a>. USB-C alone cannot identify the chip. Testers have reported <a href="https://github.com/egdels/moveapiece/blob/v1.15.0/README.md#L88-L106" rel="noreferrer">FTDI</a> and <a href="https://github.com/NSStudent/DGTSwiftSDK/blob/956d0ff500548fff62909af6b36f64c208b53eda/Documentation-en.md#hardware-quirks" rel="noreferrer">CDC</a> boards. Windows includes a <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-driver-installation-based-on-compatible-ids" rel="noreferrer">compatible CDC driver</a>. Try <a href="https://support.microsoft.com/en-us/windows/hardware/drivers/automatically-get-recommended-and-updated-hardware-drivers" rel="noreferrer">Windows Update</a>, then <a href="https://www.digitalgametechnology.com/support/software/software-downloads" rel="noreferrer">DGT’s signed e-Board driver</a> if needed. Avoid forcing a generic FTDI driver.</p>
+</li>
+<li><p><strong>A working USB COM port.</strong> Skip the driver installation. DGT lists its wired board driver and a <a href="https://www.digitalgametechnology.com/support/software/software-downloads" rel="noreferrer">separate Bluetooth-only 3.01 updater</a>. Keep the wired board’s firmware unchanged. Write down <strong>Activity → USB diagnostics → Board firmware</strong> as reported by your board.</p>
+</li>
+<li><p><strong>Wrong or frozen position.</strong> Stop moving pieces. Check <strong>Activity → USB diagnostics → Last full reading</strong> and wait a few seconds. <a href="https://github.com/NSStudent/DGTSwiftSDK/blob/956d0ff500548fff62909af6b36f64c208b53eda/Documentation-en.md#hardware-quirks" rel="noreferrer">Queued updates</a> can arrive after reconnection. Avoid metal surfaces. Keep the PC, screen and power supply <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/why-does-the-position-of-the-pieces-on-screen-not-match-with-the-actual-position-on-the-board" rel="noreferrer">at least 1 m away</a>. During a game, use <strong>Activity → Full backup ZIP</strong> <a href="#research-what-to-do-if-the-recorder-misses-moves">before unplugging</a>.</p>
+</li>
+<li><p><strong>Recording stopped.</strong> Keep a paper score. Check disk space and save <strong>Activity → Download database only</strong> if there is enough room. Preserve the original folder. With free space restored, stop the recorder with <strong>Ctrl+C</strong>, restart it, select the board again and check the score against the fresh position. Save a full ZIP once recording is healthy.</p>
+</li>
+</ul>
+</article>
+<article id="portable" aria-labelledby="portable-portable-windows-kit"><h2 id="portable-portable-windows-kit">Portable Windows kit</h2>
+<p><strong>Extract once, then double-click <code class="filename">Open PlyKeep.cmd</code>.</strong> The <code>plykeep-portable-&lt;rev&gt;.zip</code> includes its own 64-bit Python and dependencies. It runs offline without installing Python, using pip or changing Windows settings. Use a current x64 Windows PC with a browser and the <a href="https://learn.microsoft.com/en-us/cpp/windows/universal-crt-deployment?view=msvc-170" rel="noreferrer">Windows Universal C Runtime</a>, included in Windows 11.</p>
+<h3 id="portable-first-use">First use</h3>
+<ol>
+<li>Check the ZIP against its entry in the trusted <code>SHA256SUMS-&lt;rev&gt;.txt</code>. In PowerShell, use <code>Get-FileHash -Algorithm SHA256 -LiteralPath ((Read-Host 'ZIP path').Trim('"'))</code>. Stop if the values differ. A matching checksum detects transfer damage. It cannot establish who sent the package.</li>
+<li>Use <strong>Extract All</strong> into a new, writable, private local folder with a short path, outside cloud sync. Keep the whole folder together. For an upgrade, <a href="#portable-restore-your-games">restore your games</a> <strong>before first launch</strong>.</li>
+<li>Start the app and keep its console open. Choose <strong>Explore an example</strong> to try replay. See the <a href="#guide">recording guide</a> and <a href="#usb">USB connection steps</a>. Press <strong>Ctrl+C</strong> in the console to stop. The app saves your library in <code>.data</code> under the extracted folder. Retain a separate backup.</li>
+<li>To pair an <a href="#android">Android phone</a>, use <strong>Sync an Android phone</strong>. For a <a href="#pi-5-connect-and-copy-games">configured Pi</a>, the supplied sync shortcut <code class="filename">Sync Pi Recorder.cmd</code> uses the Windows OpenSSH client. The desktop works without it. If local policy blocks PowerShell scripts, use the guide’s manual SSH tunnel and <strong>Games → Pull from board</strong>.</li>
+</ol>
+<h3 id="portable-restore-your-games">Restore your games</h3>
+<ol>
+<li>In the original app choose <strong>Activity → Full backup ZIP</strong>. Select <strong>Save checksum</strong> and keep both downloads. The game ZIP is private and unencrypted. It includes all original phone and Pi snapshots already copied to the PC. The portable application ZIP contains no games. Close the original PC app before launching its replacement.</li>
+<li>In the freshly extracted copy double-click <code class="filename">Restore PlyKeep Games.cmd</code> <strong>before opening the app</strong>. Paste the full local path to your game backup ZIP. Open the matching <code>.sha256.txt</code> and paste the 64 characters when asked.</li>
+<li>Confirm the reported game and recorder snapshot counts. Open PlyKeep and replay a familiar game. For wireless games check <strong>Board readings</strong> on both an early and a recent recording. Keep the old copy. If the destination already contains <code>.data</code>, use a fresh installation folder. <a href="#windows-restore-your-games">Manual and older backup recovery</a></li>
+<li>When you decide to use the restored copy for play, enable <strong>Sync an Android phone</strong> on that PC and show a new pairing code. In the phone's <strong>Sync</strong> tab choose <strong>Pair again</strong> or <strong>Scan pairing code</strong>. Play a short practice game and check the saved game on Windows. The game backup excludes the receiver identity. Skip pairing when you are only rehearsing a restore.</li>
+</ol>
+<h3 id="portable-optional-analysis">Optional analysis</h3>
+<p>Double-click <code class="filename">Add Stockfish.cmd</code>. Paste the local path to the original <a href="https://github.com/official-stockfish/Stockfish/releases/tag/sf_19" rel="noreferrer">Stockfish 19 universal Windows x64 ZIP</a> or type <code>DOWNLOAD</code> to fetch it from the official GitHub release. Press Enter at a blank prompt to cancel. The helper checks the archive, preserves the licence and source, and leaves existing installations in place. Restart the app after play.</p>
+<p>To use a different trusted local UCI executable, close the recorder and start the extracted copy from PowerShell.</p>
+<pre tabindex="0"><code class="language-powershell">&amp; {
+    $engine = (Read-Host 'Path to the engine executable').Trim().Trim('"')
+    &amp; .\runtime\python.exe -B -X utf8 -m dgtledger serve --open --engine $engine
+}
+</code></pre>
+<h3 id="portable-build-and-maintain-the-portable-kit">Build and maintain the portable kit</h3>
+<p>From the Git checkout, run <code>py -3.13 -B tools/portable_pack.py --fetch</code>. The builder reads committed files from <code>HEAD</code>, verifies pinned inputs and writes a fresh ZIP under <code>dist</code>. Omit <code>--fetch</code> to reuse the checked cache in <code>.local\portable-wheels</code>. Keep the printed revision and SHA-256. Rebuild for runtime or dependency updates. Replace the kit in a new directory and recover the games there.</p>
+<p>The <a href="https://www.python.org/downloads/release/python-31411/" rel="noreferrer">CPython 3.14.11 Windows x64 embeddable ZIP</a> is pinned by SHA-256. Follow the Python Software Foundation’s <a href="https://www.python.org/downloads/metadata/sigstore/" rel="noreferrer">signature verification guide</a> when updating it. The only modification to the upstream runtime is <code>runtime\python314._pth</code>, which adds the vendored packages and app directory to the <a href="https://docs.python.org/3.14/using/windows.html#the-embeddable-package" rel="noreferrer">isolated import path</a>. The binaries and <code>runtime\LICENSE.txt</code> are preserved. The portable launchers select <code>runtime\python.exe</code>.</p>
+<p>The 21 wheel versions follow the Windows pack, including the phone receiver and a matching <a href="https://pypi.org/project/pydantic-core/2.50.5/#files" rel="noreferrer">CPython 3.14 pydantic-core extension</a>. The builder verifies each archive and its <a href="https://packaging.python.org/en/latest/specifications/binary-distribution-format/#the-dist-info-directory" rel="noreferrer">RECORD hashes</a>, then places the packages in <code>runtime\vendor</code>. See <code>deploy\requirements-portable.lock</code>, the individual <code>.dist-info</code> licences, the separate <a href="deploy/notices/pyserial-3.5.txt">pySerial notice</a> and <a href="#credits">credits</a>.</p>
+</article>
+<article id="windows" aria-labelledby="windows-offline-recovery-on-windows-x64"><h2 id="windows-offline-recovery-on-windows-x64">Offline recovery on Windows x64</h2>
+<p>Keep this installation ZIP together with its SHA-256, a <strong>separate</strong> <a href="#windows-restore-your-games">game backup</a> and the <a href="#pi-kit">Pi package</a> if you use a wireless recorder. The ZIP contains the desktop app, the Windows shortcuts, the <a href="docs/bench.html">board checks</a>, <a href="hardware/tray.pdf">tray template</a> and 21 pinned dependency wheels including the phone receiver. It excludes games, USB logs, keys, Python and Stockfish.</p>
+<h3 id="windows-install-in-a-fresh-folder">Install in a fresh folder</h3>
+<ol>
+<li>Prepare standard <strong>CPython 3.13 x64</strong> with the <a href="https://docs.python.org/3/using/windows.html" rel="noreferrer">Windows Python launcher</a> and <code>venv</code> support before going offline. On the target PC <code>py -3.13 -V</code> should show <code>Python 3.13.x</code>.</li>
+<li>Compare the ZIP’s SHA-256 with the one saved at build time. In PowerShell, run <code>Get-FileHash -Algorithm SHA256 -LiteralPath (Read-Host 'Path to the ZIP')</code>. Use the full path without surrounding quotes. Stop if the values differ.</li>
+<li>Choose <strong>Extract All</strong> and a short new local folder, such as <code>C:\DGT\Desktop</code>. Double-click <code class="filename">Install Offline.cmd</code> there. Wait for <strong>Ready</strong>. The installer checks files against <code>SHA256SUMS</code> and uses <a href="https://pip.pypa.io/en/stable/cli/pip_install/#examples" rel="noreferrer">pip’s local-only install</a> with <a href="https://pip.pypa.io/en/stable/topics/secure-installs/" rel="noreferrer">hash checking</a>. It stops if <code>.venv</code> or <code>.data</code> already exists. If setup fails, keep the old folder intact and use another fresh extraction.</li>
+<li><strong>Restore first</strong> if you have a game backup. Otherwise double-click <code class="filename">Open PlyKeep.cmd</code>. Choose <strong>Explore an example</strong> to check the 13 half-moves. Follow the <a href="#android">Pixel guide</a> for phone recording or <a href="#usb">Windows USB guide</a> for direct capture. A <a href="#pi-5-connect-and-copy-games">configured Pi</a> can also supply games using <code class="filename">Sync Pi Recorder.cmd</code>.</li>
+</ol>
+<h3 id="windows-restore-your-games">Restore your games</h3>
+<p><strong>For current backups</strong>, choose <strong>Activity → Full backup ZIP</strong>, then <strong>Save checksum</strong> on the original PC. Keep both files privately. In a new installation, double-click <code class="filename">Restore PlyKeep Games.cmd</code> <strong>before first launch</strong>. Paste the full local path to your game ZIP and the matching 64-character SHA-256 from the checksum file. Compare the reported counts, open a familiar game and check <strong>Board readings</strong> on an early and a recent wireless recording. Keep the previous installation.</p>
+<p><strong>For a rehearsal</strong>, open PowerShell in the installation folder. The example restores into a new <code>rehearsal</code> folder on the same drive. Verify the saved counts, replay a game, then press <strong>Ctrl+C</strong> to close the extra server. Use a fresh name if the destination exists.</p>
+<pre tabindex="0"><code class="language-powershell">&amp; {
+    $python = if (Test-Path -LiteralPath '.\runtime\python.exe') {
+        '.\runtime\python.exe'
+    } else { '.\.venv\Scripts\python.exe' }
+    $zip = (Read-Host 'Path to the game ZIP').Trim().Trim('"')
+    $digest = (Read-Host 'Saved game ZIP SHA-256').Trim()
+    if ($digest -notmatch '^[A-Fa-f0-9]{64}$') { throw 'Check the saved checksum.' }
+    &amp; $python -B -X utf8 -m dgtledger recover $zip rehearsal --sha256 $digest
+    if ($LASTEXITCODE) { throw 'Recovery stopped. Keep the old installation.' }
+    $db = '.\rehearsal\ledger.sqlite3'
+    &amp; $python -B -X utf8 -m dgtledger --db $db verify
+    if ($LASTEXITCODE) { throw 'Verification failed. Keep the original.' }
+    &amp; $python -B -X utf8 -m dgtledger --db $db serve --open --port 8770
+}
+</code></pre>
+<p><strong>For a legacy desktop SQLite snapshot</strong>, use the following only in a fresh installation. Preserve the matching <code>archives</code> directory separately. A database-only download cannot restore those Pi logs by itself.</p>
+<pre tabindex="0"><code class="language-powershell">&amp; {
+    $python = if (Test-Path -LiteralPath '.\runtime\python.exe') {
+        '.\runtime\python.exe'
+    } else { '.\.venv\Scripts\python.exe' }
+    $backup = (Read-Host 'Path to the desktop SQLite backup').Trim().Trim('"')
+    if (Test-Path -LiteralPath '.data') { throw 'Use a fresh installation folder.' }
+    &amp; $python -B -X utf8 -m dgtledger --db $backup verify
+    if ($LASTEXITCODE) { throw 'Backup verification failed.' }
+    New-Item -ItemType Directory -Path '.data' -ErrorAction Stop | Out-Null
+    &amp; $python -B -X utf8 -m dgtledger --db $backup restore '.data\ledger.sqlite3'
+    if ($LASTEXITCODE) { throw 'Restore failed. Keep the original backup.' }
+    &amp; $python -B -X utf8 -m dgtledger verify
+}
+</code></pre>
+<p>Confirm <code>integrity_check</code> is <code>ok</code>. Before opening this restored desktop, copy the original <code>archives</code> folder into the new <code>.data</code> folder, retaining the original names, bytes and read-only attributes. Keep it beside <code>ledger.sqlite3</code>. Running SQLite restore on individual Pi files can change their bytes and break the verified links. Check the linked games in <strong>Board readings</strong> and save a new full ZIP.</p>
+<p>The backup excludes the receiver identity. When switching to the restored installation, close the old PC app and <a href="#android">pair your phone again</a> with the new receiver. Confirm that a new practice game arrives. Keep the original pairing if you are only rehearsing a restore.</p>
+<h3 id="windows-add-the-optional-engine">Add the optional engine</h3>
+<p>Keep the <a href="https://github.com/official-stockfish/Stockfish/releases/tag/sf_19" rel="noreferrer">official Stockfish 19 universal x64 ZIP</a> separately. Double-click <code class="filename">Add Stockfish.cmd</code> and paste its path, or enter <code>DOWNLOAD</code> for an online install. The helper verifies the archive against a fixed digest without changing Python packages. Restart the recorder after play to enable analysis. <a href="#credits">Credits</a></p>
+<h3 id="windows-build-a-replacement-zip">Build a replacement ZIP</h3>
+<p>From the <strong>Git checkout</strong>, run <code>py -3.13 tools/windows_pack.py --fetch</code>. The first build downloads verified <a href="https://docs.pypi.org/api/json/" rel="noreferrer">PyPI</a> files. It reuses the <a href="#pi-kit-where-the-wheels-come-from">Pi pack’s chess build</a> and platform-independent wheels, selecting the <a href="https://pypi.org/project/pydantic-core/2.50.5/#files" rel="noreferrer">Windows pydantic-core wheel</a> and adding <a href="https://pypi.org/project/colorama/0.4.6/#files" rel="noreferrer">Colorama</a>. The phone receiver adds four pinned dependencies from <code>deploy/requirements-phone.txt</code>. The generated lock is <code>deploy/requirements-windows.lock</code> inside the ZIP.</p>
+<p>Keep the printed commit, SHA-256 and path under <code>dist</code>. Only selected committed files from <code>HEAD</code> enter the ZIP. A second run with <code>py -3.13 tools/windows_pack.py --out dist\check.zip</code> uses the verified <code>.local\windows-wheels</code> cache offline. The same commit and build scripts should produce the same SHA-256. Choose a fresh output path each time.</p>
+</article>
+<article id="parts" aria-labelledby="parts-parts-for-portable-recording"><h2 id="parts-parts-for-portable-recording">Parts for portable recording</h2>
+<h3 id="parts-android-phone">Android phone</h3>
+<p>Start with the board, an Android phone that supports USB host mode and a data cable. A phone can run the recorder without powering every accessory. Check <a href="#android">USB permission, recording and battery use</a> with the hardware you intend to use.</p>
+<h3 id="parts-optional-pi-recorder">Optional Pi recorder</h3>
+<p>The <a href="#pi">Pi setup guide</a> covers a separate recorder that can stay at the table. This design still needs physical verification. Check what you have before buying parts.</p>
+<div class="table-wrap" role="region" aria-label="Part, What to check"><table>
+<thead>
+<tr>
+<th scope="col">Part</th>
+<th scope="col">What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raspberry Pi Zero 2 W</td>
+<td>Use a compatible case. The optional indicator and button need headers and lid clearance.</td>
+</tr>
+<tr>
+<td>microSD card and reader</td>
+<td>Use a reliable card with space for the OS, games, snapshots and updates. Start with a blank card.</td>
+</tr>
+<tr>
+<td>Board cable</td>
+<td>The Zero needs a USB host adapter on its <strong>USB</strong> socket. Use a data lead that fits the board.</td>
+</tr>
+<tr>
+<td>Power supply</td>
+<td>Start with the <a href="https://www.raspberrypi.com/products/micro-usb-power-supply/" rel="noreferrer">recommended mains supply</a> on <strong>PWR IN</strong>. See the <a href="https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/" rel="noreferrer">Zero 2 W specifications</a>.</td>
+</tr>
+<tr>
+<td>Portable power</td>
+<td>Check continuous output at the required voltage under load, idle cutoff and battery reserve. Use a compatible, undamaged supply and follow the manufacturer's safety instructions.</td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>Configure a trusted 2.4 GHz network to retrieve games. Local capture can continue offline.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="parts-power-and-placement">Power and placement</h3>
+<p>Connect the board before starting the Pi. Keep the equipment beside the chessboard and provide slack at the plugs. The <a href="#tray">tray template</a> gives dimensions for one reference case and bank. Measure your parts separately. A Pi 3B+ needs a different case and can take a USB-A lead directly.</p>
+<p>Use the <a href="docs/sidecar.html#runtime">runtime worksheet</a> and the <a href="docs/bench.html">bench sheet</a> to test a long idle interval, recording, battery reserve and clean shutdown. Treat an estimate as a planning aid. Save a backup away from the recorder before relying on a new setup.</p>
+<h3 id="parts-optional-extras">Optional extras</h3>
+<ul>
+<li>For a visible recording light, see the <a href="#indicator">indicator instructions</a>.</li>
+<li>For a clock and shutdown button, see <a href="#controls">offline controls</a>.</li>
+</ul>
+</article>
+<article id="pi" aria-labelledby="pi-a-battery-powered-recorder-for-the-wooden-usb-e-board"><h2 id="pi-a-battery-powered-recorder-for-the-wooden-usb-e-board">A battery-powered recorder for the wooden USB e-Board</h2>
+<p>The Pi powers the DGT board through USB and stores games and USB logs on its microSD card. It records with the PC off and no Wi-Fi. After play, use a private SSH connection to copy games to Windows and review them with Stockfish.</p>
+<p>The systemd unit and two example USB rules passed syntax checks on Debian 13. A separate emulated ARM64 trial installed the application offline, opened the dashboard and checked a backup. An OpenSSH trial kept recording from a simulated serial board through a tunnel outage. Actual Pi boot, battery life, piece detection and Wi-Fi still need a <a href="docs/bench.html">bench trial</a>.</p>
+<h3 id="pi-1-prepare-the-card-and-verify-the-pi">1. Prepare the card and verify the Pi</h3>
+<ol>
+<li>On Windows, check that the <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse" rel="noreferrer">OpenSSH Client</a> optional feature is installed. With no existing SSH key, run <code>ssh-keygen -t ed25519</code> in PowerShell. Choose a passphrase. Keep the default path only if unused. Never overwrite a key. <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_keymanagement" rel="noreferrer">Windows key setup</a></li>
+<li>In <a href="https://www.raspberrypi.com/documentation/computers/imager.html" rel="noreferrer">Raspberry Pi Imager</a>, select <strong>Zero 2 W → Raspberry Pi OS Lite (64-bit)</strong>, <a href="https://www.raspberrypi.com/software/operating-systems/" rel="noreferrer">Debian 13 Trixie</a>. Use a <strong>spare</strong> microSD card. Writing erases it. Set the correct country, time zone and 2.4 GHz Wi-Fi. Leave USB gadget mode off. Set an admin password for local login and <code>sudo</code>. Under <strong>Remote access → Enable SSH → Use public key authentication</strong>, select your Windows <strong>.pub</strong> file, normally <code>%USERPROFILE%\.ssh\id_ed25519.pub</code>.</li>
+<li>Put the PC and Pi on the <a href="https://www.raspberrypi.com/documentation/computers/remote-access.html" rel="noreferrer">same trusted LAN</a> where devices can reach each other. Guest network isolation can block setup. The <a href="#pi-kit">supplied pack</a> needs no internet on a prepared Pi. This transfer still needs a temporary local connection. Once commissioned, recording works without Wi-Fi.</li>
+</ol>
+<p>Use your chosen admin login and a fresh hostname in place of <code>boardadmin@dgt.local</code> throughout. If the name fails, get the Pi's LAN address with <code>hostname -I</code> at its console. Verify each address you use.</p>
+<p><strong>First boot.</strong> The <a href="https://www.raspberrypi.com/documentation/computers/zero.html" rel="noreferrer">Zero 2 W</a> has one USB data socket. With power off, insert the card, connect a mini-HDMI display and put a keyboard in the USB host adapter. Power through <strong>PWR IN</strong> last. After setup finishes, log in locally and get the <a href="https://man.openbsd.org/ssh-keygen.1#l" rel="noreferrer">host fingerprint</a> directly on the Pi.</p>
+<pre tabindex="0"><code class="language-bash">ssh-keygen -l -E sha256 -f /etc/ssh/ssh_host_ed25519_key.pub
+</code></pre>
+<p>In Windows PowerShell, make the first connection <strong>before</strong> any transfer.</p>
+<pre tabindex="0"><code class="language-powershell">&amp; "$env:SystemRoot\System32\OpenSSH\ssh.exe" -F none -a -o HostKeyAlgorithms=ssh-ed25519 -o StrictHostKeyChecking=ask -o UpdateHostKeys=no boardadmin@dgt.local
+</code></pre>
+<p>Accept only if the entire <strong>SHA256</strong> fingerprint matches the Pi display. Stop on a mismatch or changed key and recheck locally. The Pi's host key identifies the recorder. Your Windows key identifies you. These commands <a href="https://man.openbsd.org/ssh.1#F" rel="noreferrer">ignore custom SSH configuration</a> and <a href="https://man.openbsd.org/ssh_config.5#StrictHostKeyChecking" rel="noreferrer">require a verified host</a> for later connections.</p>
+<p>After login, run <code>sudo poweroff</code> on the Pi. Wait for the console to confirm shutdown, then remove power. Swap the keyboard for the DGT data cable using the micro-USB <strong>host</strong> adapter in <strong>USB</strong>. Apply regulated 5 V to <strong>PWR IN</strong> last. <a href="https://www.raspberrypi.com/documentation/computers/getting-started.html#raspberry-pi-zero-usb-devices" rel="noreferrer">Connecting USB after boot can restart a Zero</a>. Follow the <a href="docs/sidecar.html">wiring diagram and power checks</a> and keep the electronics <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/why-does-the-position-of-the-pieces-on-screen-not-match-with-the-actual-position-on-the-board" rel="noreferrer">at least 1 m away on a nonmetal table</a>.</p>
+<h3 id="pi-2-install-the-recorder">2. Install the recorder</h3>
+<p><strong>With the supplied kit</strong>, use the <a href="#pi-kit">offline pack instructions</a>, then go to step 3. The Windows ZIP and Pi archive are separate. Install the Pi software once on a fresh system.</p>
+<p><strong>Only for an online install from a Git checkout</strong>, run this in PowerShell at the repository root. It sends committed files and leaves the desktop database behind.</p>
+<pre tabindex="0"><code class="language-powershell">&amp; {
+  $ErrorActionPreference = 'Stop'
+  $bundle = Join-Path $env:TEMP "dgt-ledger-$([guid]::NewGuid()).tar"
+  git -c core.autocrlf=false archive --format=tar --output="$bundle" HEAD LICENSE NOTICE dgtledger/ deploy/ docs/sidecar.html docs/bench.html docs/table-card.html docs/credits.md requirements.txt
+  if ($LASTEXITCODE -ne 0) { throw "Could not package this revision." }
+  &amp; "$env:SystemRoot\System32\OpenSSH\scp.exe" -F none -o StrictHostKeyChecking=yes -o UpdateHostKeys=no "$bundle" boardadmin@dgt.local:dgt-ledger.tar
+  if ($LASTEXITCODE -ne 0) { throw "Transfer failed." }
+  &amp; "$env:SystemRoot\System32\OpenSSH\ssh.exe" -F none -a -o StrictHostKeyChecking=yes -o UpdateHostKeys=no boardadmin@dgt.local
+}
+</code></pre>
+<p>On the Pi, run this in Bash. The admin owns the application files. The separate service account writes to its own state directory.</p>
+<pre tabindex="0"><code class="language-bash">(
+  set -eu
+  test -r "$HOME/dgt-ledger.tar"
+  test ! -e /opt/dgt-ledger || { echo "Existing installation in /opt/dgt-ledger. Stop here."; exit 1; }
+  sudo apt-get update
+  sudo apt-get install python3-venv iproute2
+  sudo useradd --system --user-group --home-dir /var/lib/dgt-ledger --no-create-home --shell /usr/sbin/nologin dgt-ledger
+  sudo install -d -m 0755 -o "$(id -un)" /opt/dgt-ledger
+  cd /opt/dgt-ledger
+  umask 022
+  tar -xf "$HOME/dgt-ledger.tar"
+  python3 -m venv .venv
+  .venv/bin/python -m pip install --no-cache-dir -r requirements.txt
+  .venv/bin/python -m pip check
+  sudo -u dgt-ledger .venv/bin/python -B -m dgtledger ports
+  echo 'Recorder software verified'
+)
+</code></pre>
+<h3 id="pi-3-give-the-recorder-access-to-one-board">3. Give the recorder access to one board</h3>
+<p>Continue on the Pi after <strong>Recorder software verified</strong>. Use a dedicated Pi with a trusted OS image and verified recorder kit. Run the preview from the ordinary admin login. It reads <a href="https://manpages.debian.org/trixie/udev/udevadm.8.en.html" rel="noreferrer">USB metadata</a>, leaves the board unopened and makes no changes.</p>
+<pre tabindex="0"><code class="language-bash">bash /opt/dgt-ledger/deploy/pin_usb.sh
+</code></pre>
+<p>Select a number to preview a <a href="https://github.com/systemd/systemd/blob/v257/rules.d/60-serial.rules" rel="noreferrer">stable link</a>. Press Enter to cancel. One device can appear more than once. Keep the list private because links can include serial numbers.</p>
+<ul>
+<li>Prefer <code>by-id</code> when the board has a unique serial number. Otherwise use <code>by-path</code> and reserve that physical socket for the board. Another adapter with the same USB IDs at that socket could match.</li>
+<li>Confirm the device, USB IDs and full link against the board you connected. IDs alone cannot identify a board. If uncertain, compare cold boots with and without the board, powering down between changes. If no usable links appear, check the host adapter, data cable, USB mode and serial driver.</li>
+</ul>
+<p>To install, run the next command. <strong>Check the displayed link again</strong> because numbers can change. Type <code>PIN</code> only when the rule names your board. This changes its serial device group to <code>dgt-ledger</code> and reloads <a href="https://manpages.debian.org/trixie/udev/udev.7.en.html" rel="noreferrer">udev rules</a>. The service stays out of the broader <code>dialout</code> group.</p>
+<pre tabindex="0"><code class="language-bash">bash /opt/dgt-ledger/deploy/pin_usb.sh --apply
+</code></pre>
+<p>Proceed only after <strong>Board permissions verified</strong>. An interrupted setup can reuse its exact rule at <code>/etc/udev/rules.d/99-dgt-ledger.rules</code>. Resolve the reported problem and retry with the same link. The helper refuses to replace a different rule or an existing <code>/etc/dgt-ledger.env</code>. Stop and inspect those files if present.</p>
+<h3 id="pi-4-start-on-boot">4. Start on boot</h3>
+<pre tabindex="0"><code class="language-bash">(
+  set -eu
+  cd /opt/dgt-ledger
+  sudo install -m 0644 deploy/dgt-ledger.service /etc/systemd/system/dgt-ledger.service
+  sudo systemd-analyze verify /etc/systemd/system/dgt-ledger.service
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now dgt-ledger.service
+)
+</code></pre>
+<p>Set the pieces in their starting position. Allow a few seconds for startup. As the normal <code>boardadmin</code> login, run this read-only check without <code>sudo</code>. It checks the service, a single <strong>127.0.0.1:8765</strong> listener and the recorder's latest reading. It never opens the USB port.</p>
+<pre tabindex="0"><code class="language-bash">python3 -I -B /opt/dgt-ledger/deploy/check_pi.py
+printf 'Check result %d\n' "$?"
+</code></pre>
+<ul>
+<li><strong>0</strong> means ready or recording with a matching position. For a new installation, look for <strong>Ready to play</strong>. Compare the displayed date and time with an independent clock.</li>
+<li><strong>1</strong> means attention needed. Follow the message about the board, storage or startup, then repeat the check.</li>
+<li><strong>2</strong> means the check could not confirm a working recorder. Check the installation and inspect <code>sudo journalctl -u dgt-ledger.service -n 25 --no-pager</code> locally.</li>
+</ul>
+<p>The app reconnects to the selected USB port. <a href="https://manpages.debian.org/trixie/systemd/systemd.service.5.en.html" rel="noreferrer">Systemd</a> restarts a failed process after 10 seconds. The private database is <code>/var/lib/dgt-ledger/board.sqlite3</code> in a <a href="https://manpages.debian.org/trixie/systemd/systemd.exec.5.en.html" rel="noreferrer">mode 0700 directory</a>.</p>
+<p>For games with the PC off, fit the <a href="#indicator">optional status light</a> to a header-equipped Pi. One short green pulse means ready. Two blue pulses mean a game is open and the position matches the saved score. One long red pulse means check the recorder. A dark or steady light gives no confirmation. Check the dashboard after any interruption.</p>
+<h3 id="pi-5-connect-and-copy-games">5. Connect and copy games</h3>
+<p>For play away from your router, see <a href="#away">offline play and optional hotspot setup</a>. Keep the <a href="docs/table-card.html">folding table card</a> with the board.</p>
+<p><strong>For the initial test and live view</strong>, keep this <a href="https://man.openbsd.org/ssh.1#L" rel="noreferrer">SSH forward</a> running in desktop PowerShell. Use the same verified address. A key passphrase prompt is normal. If SSH exits or reports an error, stop and check the connection.</p>
+<pre tabindex="0"><code class="language-powershell">&amp; "$env:SystemRoot\System32\OpenSSH\ssh.exe" -F none -a -N -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=2 -L 127.0.0.1:8766:127.0.0.1:8765 boardadmin@dgt.local
+</code></pre>
+<p>Open <a href="http://127.0.0.1:8766/" rel="noreferrer">the Pi recorder</a> on the desktop. For transfers, extract the <a href="#portable">portable Windows kit</a> or use the <a href="#windows">Windows installer</a> and run <code class="filename">Open PlyKeep.cmd</code>. After play, choose <strong>Games → Pull from board → Pull archive</strong> in the <a href="http://127.0.0.1:8765/" rel="noreferrer">Windows app</a>. Use trusted machines. Keep both HTTP ports off the LAN and internet. Press <strong>Ctrl+C</strong> in the tunnel window to close it. If Wi-Fi drops, reopen the tunnel once connected.</p>
+<p><strong>For a quick copy after play</strong>, close the manual tunnel first. Double-click <code class="filename">Sync Pi Recorder.cmd</code>, enter the verified login and host, and wait for the archive confirmation. It uses port 22, ignores custom SSH configuration and refuses unknown or changed hosts. <a href="https://man.openbsd.org/ssh_config.5#BatchMode" rel="noreferrer">Batch mode</a> needs a default key usable without prompting or a key already loaded in the <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_keymanagement" rel="noreferrer">Windows SSH agent</a>. If the key requires a prompt or <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1" rel="noreferrer">PowerShell blocks scripts</a>, use the interactive tunnel and <strong>Pull from board</strong> above. Leave execution policy unchanged.</p>
+<p>For a command-line pull over the open tunnel, run this in the desktop app folder in another window. Each pull archives a snapshot and imports only closed games. Replay the imported game and keep the original on the Pi. Avoid copying a live SQLite file directly. In the portable kit, substitute <code>.\runtime\python.exe</code> for <code>.\.venv\Scripts\python.exe</code>.</p>
+<pre tabindex="0"><code class="language-powershell">.\.venv\Scripts\python.exe -m dgtledger pull --port 8766
+</code></pre>
+<p><strong>Archive management.</strong> Pull once after a playing session. Each changed snapshot retains the full Pi history. Confirm finished scores and their <strong>Board readings</strong> on Windows. Keep the Pi’s originals and a private <strong>Activity → Full backup ZIP</strong> on the PC. A difference in the receipt can be a local edit. Both versions survive in the library and archived snapshot respectively.</p>
+<p>The desktop warns on successful pulls at 75% of any limit. The limits are a 2 GiB snapshot, 10,000 games, 64 MiB of stored game data and 500,000 half-moves in closed scores. Slow storage or inadequate free space can prevent a transfer sooner. If warned, finish any live game, save a verified Pi backup, pull once more and rehearse the desktop restore. Retain the card intact and provision a fresh card for the next session.</p>
+<h3 id="pi-6-prove-the-recorder-works-at-the-board">6. Prove the recorder works at the board</h3>
+<ol>
+<li>Set up the initial position and compare every piece with the live view. Play <code>1. e4 e5 2. Nf3 Nc6</code>. Confirm four half-moves.</li>
+<li>Close the tunnel and take the desktop offline. Play <code>3. Bb5 a6</code>, reconnect and verify all six half-moves. Choose <strong>Finish game → Draw → Finish and review</strong> in the Pi view. Pull the game, then <strong>Export PGN</strong> in Windows and compare it with your scoresheet.</li>
+<li>Shut down cleanly, then try a cold boot with the Pi's Wi-Fi unavailable. Allow time for startup, play a short practice game and restore Wi-Fi. Compare the saved moves and date. The clock can synchronise later and hide a wrong start date. Correct <strong>Game details → Date</strong> (<code>YYYY.MM.DD</code>) and <strong>Save details</strong> on the Pi before pulling. If already imported, edit the Windows copy. Later pulls preserve desktop edits and flag differences. Original sensor times stay unchanged.</li>
+<li>Moves during a USB or power outage may be unrecoverable. Check free space using <code>df -h /var/lib/dgt-ledger</code>. For shutdown, reconnect to the Pi and run <code>sudo poweroff</code>. Confirm shutdown at the console before disconnecting the bank. An SSH drop alone is inconclusive. For fully offline use, fit the <a href="#controls">optional clock and shutdown button</a> or return to Wi-Fi with charge in reserve.</li>
+</ol>
+<p><strong>If recording stops on a full card</strong>, pause play and keep a paper score. The dashboard may still open. Preserve a Pi <strong>Activity → Download backup</strong> if there is room for the temporary copy. Once storage is available, restart with <code>sudo systemctl restart dgt-ledger.service</code>. Wait for a fresh full position and verify the score. A newly blue light cannot prove that all intervening moves were captured.</p>
+</article>
+<article id="pi-kit" aria-labelledby="pi-kit-offline-installation-on-a-fresh-raspberry-pi"><h2 id="pi-kit-offline-installation-on-a-fresh-raspberry-pi">Offline installation on a fresh Raspberry Pi</h2>
+<p>Use the supplied Pi archive for <strong>step 2</strong> of the <a href="#pi">Pi guide</a>. Complete <a href="#pi-1-prepare-the-card-and-verify-the-pi">step 1</a> first, including independent SSH fingerprint verification and booting again with the board connected. Keep these instructions on the PC.</p>
+<p>The <a href="https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-24/2026-12-24-raspios-trixie-arm64-lite.info" rel="noreferrer">24 December 2026 Raspberry Pi OS Lite 64-bit manifest</a> lists Debian 13 Trixie's Python 3.13, <code>python3-venv</code> and <code>iproute2</code>. With these installed, no internet is needed on the Pi. For another Trixie image missing either package, run <code>sudo apt-get update</code> then <code>sudo apt-get install python3-venv iproute2</code> while connected. The archive includes the recorder, web UI, openings, service, diagnostic and 16 wheels. Games, credentials, Stockfish and the OS stay separate.</p>
+<h3 id="pi-kit-copy-the-supplied-kit-from-windows">Copy the supplied kit from Windows</h3>
+<p>Find this matching pair in the supplied <code>dist</code> folder. Windows needs no Git or Python for the transfer.</p>
+<ul>
+<li><code>plykeep-pi-&lt;rev&gt;.tar.gz</code></li>
+<li><code>SHA256SUMS-&lt;rev&gt;.txt</code></li>
+</ul>
+<p>The revision is the same 12 characters in both names. Keep the archive compressed. Use a trusted kit. The <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash?view=powershell-5.1" rel="noreferrer">SHA-256 check</a> detects mismatches. A receipt in the same folder cannot prove who produced the files.</p>
+<p>Run this block in PowerShell. Replace <code>boardadmin@dgt.local</code> throughout with the verified login and host. At the path prompt, right-click the Pi archive in File Explorer, choose <strong>Copy as path</strong> and paste into PowerShell. The block checks the receipt before <a href="https://man.openbsd.org/scp.1" rel="noreferrer">copying</a> on the LAN. Save the displayed SHA-256 for the Pi prompt.</p>
+<pre tabindex="0"><code class="language-powershell">&amp; {
+  $ErrorActionPreference = 'Stop'
+  $path = (Read-Host 'Full path to the Pi .tar.gz').Trim().Trim('"')
+  $pack = Get-Item -LiteralPath $path
+  $name = $pack.Name
+  if ($name -cnotmatch '\Aplykeep-pi-([0-9a-f]{12})\.tar\.gz\z') { throw 'Check the Pi filename.' }
+  $receipt = Join-Path $pack.DirectoryName "SHA256SUMS-$($Matches[1]).txt"
+  $digest = (Get-FileHash -LiteralPath $pack.FullName -Algorithm SHA256).Hash
+  $rows = @(Get-Content -LiteralPath $receipt | Where-Object { $_.EndsWith("  $name") })
+  if ($rows.Count -ne 1 -or $rows[0] -ne "$digest  $name") { throw 'Check the kit and receipt.' }
+  Write-Host 'SHA-256 for the Pi'
+  Write-Host $digest
+  Push-Location -LiteralPath $pack.DirectoryName
+  try {
+    &amp; "$env:SystemRoot\System32\OpenSSH\scp.exe" -F none -o StrictHostKeyChecking=yes -o UpdateHostKeys=no ".\$name" boardadmin@dgt.local:plykeep-pi.tar.gz
+    if ($LASTEXITCODE -ne 0) { throw 'Transfer failed.' }
+  } finally { Pop-Location }
+  Write-Host 'Transfer complete'
+}
+</code></pre>
+<h3 id="pi-kit-install-on-the-pi">Install on the Pi</h3>
+<p>After <strong>Transfer complete</strong>, open a fresh PowerShell window and sign in.</p>
+<pre tabindex="0"><code class="language-powershell">&amp; "$env:SystemRoot\System32\OpenSSH\ssh.exe" -F none -a -o StrictHostKeyChecking=yes -o UpdateHostKeys=no boardadmin@dgt.local
+</code></pre>
+<p>On the Pi, paste this block into Bash. At the prompt paste only the 64-character digest from Windows. The Pi checks prerequisites and the archive before creating the service account or application directory. An existing installation stops the process.</p>
+<pre tabindex="0"><code class="language-bash">(
+  set -eu
+  umask 022
+  python3 -I -B -c 'import ensurepip, platform, sysconfig, venv
+if platform.freedesktop_os_release().get("VERSION_CODENAME") != "trixie":
+    raise SystemExit("Use Raspberry Pi OS based on Debian 13 Trixie.")
+if sysconfig.get_config_var("SOABI") != "cpython-313-aarch64-linux-gnu":
+    raise SystemExit("Use ARM64 and system Python 3.13.")'
+  command -v ss &gt;/dev/null || { echo "Install iproute2 first."; exit 1; }
+  pack="$HOME/plykeep-pi.tar.gz"
+  read -r -p 'SHA-256 from the trusted computer: ' expected
+  [[ "$expected" =~ ^[[:xdigit:]]{64}$ ]] || { echo "Expected 64 hexadecimal characters."; exit 1; }
+  printf '%s  %s\n' "$expected" "$pack" | sha256sum -c -
+  test ! -e /opt/dgt-ledger || { echo "Existing installation in /opt/dgt-ledger. Stop here."; exit 1; }
+  sudo useradd --system --user-group --home-dir /var/lib/dgt-ledger --no-create-home --shell /usr/sbin/nologin dgt-ledger
+  sudo install -d -m 0755 -o "$(id -un)" /opt/dgt-ledger
+  cd /opt/dgt-ledger
+  tar -xzf "$pack"
+  sha256sum -c SHA256SUMS --quiet
+  python3 -m venv .venv
+  .venv/bin/python -m pip --isolated --disable-pip-version-check install \
+    --no-cache-dir --no-index --only-binary=:all: --require-hashes \
+    --find-links wheels -r deploy/requirements-pi.lock
+  .venv/bin/python -m pip --isolated check
+  sudo -u dgt-ledger .venv/bin/python -B -m dgtledger ports
+  echo 'Recorder software verified'
+)
+</code></pre>
+<p>Only after <strong>Recorder software verified</strong>, continue at <a href="#pi-3-give-the-recorder-access-to-one-board">step 3</a> in the same Pi shell. If installation stopped, check the reported error. Leave any existing <code>/opt/dgt-ledger</code> in place. Never unpack another copy over it.</p>
+<h3 id="pi-kit-build-a-replacement-from-source">Build a replacement from source</h3>
+<p>Only use this section if you need to build your own pack. From the Git checkout on Windows, run <code>py -3.13 tools/pi_pack.py --fetch</code>. On Linux use <code>python3.13 tools/pi_pack.py --fetch</code>. The generator packages committed <code>HEAD</code> into <code>dist/plykeep-pi-&lt;12-character-commit&gt;.tar.gz</code>. It prints the commit, SHA-256 and path. Keep those values. A standalone build does not create a separate receipt.</p>
+<p>After <a href="#pi-1-prepare-the-card-and-verify-the-pi">step 1</a>, use the following command from the checkout, substituting the exact filename and verified destination. On successful copy, follow <a href="#pi-kit-install-on-the-pi">Install on the Pi</a> using the digest printed at build time.</p>
+<pre tabindex="0"><code class="language-text">scp -F none -o StrictHostKeyChecking=yes -o UpdateHostKeys=no "dist/plykeep-pi-&lt;rev&gt;.tar.gz" boardadmin@dgt.local:plykeep-pi.tar.gz
+</code></pre>
+<p>The verified wheels remain in <code>.local/pi-wheels</code>. Omit <code>--fetch</code> to rebuild offline. Use a new output path, for example <code>py -3.13 tools/pi_pack.py --out dist/rebuilt.tar.gz</code>, and compare both SHA-256 values. If a cached wheel fails verification, use <code>--wheelhouse</code> with a fresh directory and fetch again.</p>
+<h3 id="pi-kit-where-the-wheels-come-from">Where the wheels come from</h3>
+<p>The lock pins 15 published wheels by filename and SHA-256, checked against <a href="https://docs.pypi.org/api/json/" rel="noreferrer">PyPI release metadata</a>. <a href="https://pypi.org/project/chess/1.11.2/" rel="noreferrer">Chess 1.11.2</a> publishes only source. The generator verifies its source archive and the <a href="https://pypi.org/project/setuptools/84.2.1/" rel="noreferrer">setuptools 84.2.1 wheel</a> against separate fixed hashes before building in a temporary directory. It standardizes ZIP metadata and line endings in the package metadata, regenerates <a href="https://packaging.python.org/en/latest/specifications/binary-distribution-format/" rel="noreferrer">wheel checksums</a> and checks the resulting wheel against the lock. <a href="https://pip.pypa.io/en/stable/topics/secure-installs/" rel="noreferrer">pip hash checking</a> verifies all 16 wheels again on the Pi.</p>
+</article>
+<article id="away" aria-labelledby="away-playing-away-from-home"><h2 id="away-playing-away-from-home">Playing away from home</h2>
+<p><strong>With an <a href="#android">Android phone</a></strong>, charge it, connect the data cable while unlocked and check a game offline before travelling. Keep a paper score, finish and replay each game, and export the full archive to a private location. Sync to Windows at home. The steps below are for a Pi.</p>
+<p><strong>The Pi records offline.</strong> After <a href="#pi">setup</a>, the phone and PC can stay off during play. Before travelling, <a href="docs/bench.html">rehearse</a> a cold start, long pause, clean shutdown and later transfer.</p>
+<h3 id="away-at-the-table">At the table</h3>
+<ol>
+<li>Use a nonmetal table. Keep electronics <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/why-does-the-position-of-the-pieces-on-screen-not-match-with-the-actual-position-on-the-board" rel="noreferrer">at least 1 m away</a>. <a href="docs/sidecar.html">Connect the board before power</a> and set up the pieces.</li>
+<li>Wait for <strong>Ready to play</strong> or a repeating short green pulse on the <a href="#indicator">optional light</a>. Two blue pulses after moving mean the position matches. Persistent red needs attention. Without a light or dashboard you lack confirmation. Keep a paper score.</li>
+<li>Let the last move settle. For agreed results, use <a href="#guide-recording-at-the-board">king signals</a> or <strong>Finish game</strong> before resetting. Hold the result position still for at least five seconds and check the saved result. A dark indicator alone cannot confirm the save. <a href="docs/table-card.html">Print the table card</a>.</li>
+<li>Press the tested <a href="#controls">shutdown button</a> once or run <a href="https://www.raspberrypi.com/documentation/computers/getting-started.html#shutdown-options-from-the-command-line" rel="noreferrer"><code>sudo poweroff</code></a> at the Pi shell. Reserve enough charge to regain console access. Wait for confirmed shutdown before unplugging. A dark indicator or lost SSH connection cannot confirm it.</li>
+</ol>
+<h3 id="away-optional-hotspot-for-setup-or-transfer">Optional hotspot for setup or transfer</h3>
+<p>Use your own password-protected <a href="https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/" rel="noreferrer">2.4 GHz hotspot</a>. Mobile data charges may apply.</p>
+<ul>
+<li><strong>iPhone 12 or newer</strong> · Enable <a href="https://support.apple.com/en-us/119837" rel="noreferrer">Allow Others to Join</a> and keep Personal Hotspot visible while connecting. <a href="https://support.apple.com/guide/security/wi-fi-security-with-apple-devices-secfd166f620/web" rel="noreferrer">Maximize Compatibility</a> selects 2.4 GHz and WPA2 Personal.</li>
+<li><strong>Android</strong> · On <a href="https://www.samsung.com/us/support/answer/ANS10002918/" rel="noreferrer">Galaxy</a> choose 2.4 GHz. Check the idle timeout on Galaxy and <a href="https://support.google.com/pixelphone/answer/2812516?hl=en" rel="noreferrer">Pixel</a>. Menus vary.</li>
+</ul>
+<p><strong>At home</strong>, run <a href="https://manpages.debian.org/trixie/network-manager/nmtui.1.en.html" rel="noreferrer"><code>sudo nmtui</code></a> in the Pi SSH session. Select <strong>Edit a connection → Add → Wi-Fi</strong>. Use Client mode, the phone’s exact network name, matching security and password. Enable <strong>Automatically connect</strong> and <strong>Available to all users</strong> on this dedicated Pi. Save and quit without activating. <a href="https://manpages.debian.org/trixie/network-manager/nm-settings-nmcli.5.en.html" rel="noreferrer">NetworkManager</a> can then join before login without displacing the active connection.</p>
+<p><strong>Test beyond home Wi-Fi range.</strong> Join the laptop and Pi to the hotspot. Try the <a href="#pi-5-connect-and-copy-games">usual tunnel</a>. If <code>.local</code> fails, replace <code>192.0.2.40</code> with the Pi’s IPv4 address from the hotspot if shown. In PowerShell use your original Windows account and Pi login. Set <a href="https://man.openbsd.org/ssh_config.5#HostKeyAlias" rel="noreferrer">HostKeyAlias</a> to the exact name verified at home. Stop on unknown or changed keys.</p>
+<pre tabindex="0"><code class="language-powershell">ssh -F none -a -o StrictHostKeyChecking=yes -o HostKeyAlias=dgt.local -o ExitOnForwardFailure=yes -o UpdateHostKeys=no -o ServerAliveInterval=30 -o ConnectTimeout=10 -L 127.0.0.1:8766:127.0.0.1:8765 boardadmin@192.0.2.40
+</code></pre>
+<p>Leave this Pi shell open. The <a href="https://man.openbsd.org/ssh.1#L" rel="noreferrer">tunnel</a> keeps both web endpoints on loopback. Check the <a href="http://127.0.0.1:8766/" rel="noreferrer">Pi dashboard</a>, then choose <strong>Games → Pull from board</strong> on the <a href="http://127.0.0.1:8765/" rel="noreferrer">PC</a>. If the phone blocks communication, transfer at home. Keep both web ports private. Compare with paper and correct the date in <strong>Game details</strong> if needed. The <a href="#controls">optional clock</a> helps preserve dates across offline boots.</p>
+<p>Windows SSH settings were checked locally. Verify hotspot access, battery life, light and shutdown on your hardware.</p>
+</article>
+<article id="tray" aria-labelledby="tray-open-recorder-tray"><h2 id="tray-open-recorder-tray">Open recorder tray</h2>
+<p><a href="hardware/tray.pdf">Print the full-size A4 sheet</a> · <a href="hardware/tray.svg">Editable SVG</a> · <a href="docs/sidecar.html">Wiring and runtime</a> · <a href="#parts">Parts</a></p>
+<p>This <strong>184 × 196 mm tabletop tray</strong> keeps the recorder, battery and USB joints together without modifying the chessboard. The cables lift out when you undo the ties. Both devices lift straight off, so remove them before moving the tray.</p>
+<p><img src="hardware/tray.svg" alt="Plan with the battery on the left, Pi on the right and two cable routes between them" /></p><p class="caption">Preview only. Use the PDF at actual size for cutting.</p>
+<h3 id="tray-check-the-actual-fit-first">Check the actual fit first</h3>
+<p>Print at <strong>Actual size / 100%</strong> on A4 portrait. Measure the 100 mm bar and both sides of the 25 mm square between line centres. If any measurement differs by more than 0.5 mm, check printer scaling. With the battery disconnected, try everything on paper.</p>
+<div class="table-wrap stacked" role="region" aria-label="Device, Published outer dimensions, Placement"><table>
+<thead>
+<tr>
+<th scope="col">Device</th>
+<th scope="col">Published outer dimensions</th>
+<th scope="col">Placement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span aria-hidden="true" class="field">Device</span><a href="https://hocotech.com/product/power/portable-chargers/power-banks/power-bank-j102-cool-figure-pd20w-qc3-0-10000mah/" rel="noreferrer">HOCO J102</a> or <a href="https://hocotech.com/product/power/portable-chargers/power-banks/power-bank-j102a-cool-figure-pd20w-qc3-0-20000mah/" rel="noreferrer">J102A</a></td>
+<td><span aria-hidden="true" class="field">Published outer dimensions</span>149 × 70 × 17 mm or 149 × 71 × 28 mm</td>
+<td><span aria-hidden="true" class="field">Placement</span>Left, display up, USB-A end down</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Device</span><a href="https://www.raspberrypi.com/products/raspberry-pi-zero-case/" rel="noreferrer">Pi Zero 2 W in the official Zero Case</a></td>
+<td><span aria-hidden="true" class="field">Published outer dimensions</span><a href="https://datasheets.raspberrypi.com/case/raspberry-pi-zero-case-with-gpio-mechanical-drawing.pdf" rel="noreferrer">78.8 × 37.17 × 15.07 mm</a></td>
+<td><span aria-hidden="true" class="field">Placement</span>Right, lid up, ports facing left</td>
+</tr>
+</tbody>
+</table></div>
+<p>The devices have 61 mm between them. Try both micro-USB plugs side by side. The <a href="https://pip.raspberrypi.com/documents/RP-008358-DS" rel="noreferrer">two socket centres</a> are only 12.6 mm apart. Check that both plugs seat fully without touching or levering a socket. Leave a loose power loop on the table below the tray. The plug locations and cable curves on the sheet are illustrative. If the leads resist the bends, leave them free.</p>
+<h3 id="tray-make-and-use-it">Make and use it</h3>
+<ol>
+<li>Use a 3 mm polycarbonate sheet with four non-slip feet at least 5 mm high, two soft reusable ties about 10 × 150 mm, and optional adhesive rubber stops. Allow space under the tray for the ties. Mark <strong>A or B</strong> on a straight section of the board lead and <strong>C</strong> on the power lead. Skip a pair if it falls under a plug, moulded boot or bend.</li>
+<li>Remove all devices. Cut the outline with 6 mm corner radii. For each selected slot, the two 4 mm holes have centres 12 mm apart. Join them into a 4 × 16 mm opening and smooth the edges. A plastics shop can cut these from the paper plan. All dashed shapes are guides. The SVG includes text and placement marks, so use it as a hand template.</li>
+<li>Place the stops on the tray, leaving space around buttons, vents, the microSD card and connectors. Pass each tie up one slot, over a straight cable and down the other slot. Close underneath. Allow slack by the Pi, avoid pinching the leads and keep the bank free of pressure. Check that moving the loose lead gently leaves the Pi plugs still.</li>
+<li>Keep the tray <strong>at least 1 m from the board</strong> on a stable nonmetal surface. Follow the <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/why-does-the-position-of-the-pieces-on-screen-not-match-with-the-actual-position-on-the-board" rel="noreferrer">DGT placement advice</a>. Connect the DGT cable through the <a href="https://www.raspberrypi.com/products/micro-usb-male-to-usb-a-female-cable/" rel="noreferrer">OTG adapter</a> to <strong>USB</strong> before supplying power through <strong>PWR IN</strong>. <a href="https://www.raspberrypi.com/documentation/computers/getting-started.html#raspberry-pi-zero-usb-devices" rel="noreferrer">Pi connection order</a></li>
+<li>Test a short game, then a full session including a long idle spell. Check connectors and temperature. Shut down the Pi before unplugging. Let the bank cool and recharge it separately on a nonflammable surface. Retire a damaged, swollen, leaking or overheating bank. <a href="https://www.productsafety.gov.au/consumers/be-safe-around-the-home/safely-use-batteries-and-technology/power-banks-guide" rel="noreferrer">Power bank safety</a></li>
+</ol>
+<p>The SVG and one-page PDF agree on the footprints, six optional slots, twelve drill centres and both scale marks. Physical fit, cable retention, cooling, runtime and sensor performance remain untested. Check the exact devices before cutting.</p>
+</article>
+<article id="indicator" aria-labelledby="indicator-optional-offline-recording-light"><h2 id="indicator-optional-offline-recording-light">Optional offline recording light</h2>
+<p>Add one <a href="https://monkmakes.com/squid-single" rel="noreferrer">MonkMakes Raspberry Squid RGB</a> to a <a href="https://www.raspberrypi.com/documentation/computers/zero.html" rel="noreferrer">Zero 2 W with headers</a>, sometimes sold as Zero 2 WH. The Pi Hut listed <a href="https://thepihut.com/products/squid-rgb" rel="noreferrer">MNK00044B</a> at £4.30 on 26 December 2026, excluding delivery. Its <a href="https://monkmakes.com/downloads/datasheet_squid.pdf" rel="noreferrer">470 Ω resistors</a> limit each colour to 1.6–3.0 mA at 3.3 V. Physical operation still needs a bench test.</p>
+<p>Watch for a repeating pattern about every two seconds. Short pulses last 0.12 seconds and long ones last 0.48 seconds.</p>
+<div class="table-wrap stacked" role="region" aria-label="Squid light, Meaning, Action"><table>
+<thead>
+<tr>
+<th scope="col">Squid light</th>
+<th scope="col">Meaning</th>
+<th scope="col">Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span aria-hidden="true" class="field">Squid light</span>One short green pulse</td>
+<td><span aria-hidden="true" class="field">Meaning</span>The starting position matches.</td>
+<td><span aria-hidden="true" class="field">Action</span>Start the game.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Squid light</span>Two short blue pulses</td>
+<td><span aria-hidden="true" class="field">Meaning</span>A game is open and the pieces match the saved score.</td>
+<td><span aria-hidden="true" class="field">Action</span>Continue playing.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Squid light</span>One long red pulse</td>
+<td><span aria-hidden="true" class="field">Meaning</span>The service is starting, needs attention or has lost fresh data.</td>
+<td><span aria-hidden="true" class="field">Action</span>If it persists, check the dashboard and keep a written score.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Squid light</span>Dark or steady</td>
+<td><span aria-hidden="true" class="field">Meaning</span>No confirmation. Darkness is normal during moves, before setup or after finishing.</td>
+<td><span aria-hidden="true" class="field">Action</span>Wait for the next pattern. Check the recorder if uncertain.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Green can return after a reset while the previous game still has a draft to review. Blue describes the current position. Earlier gaps may remain. Check the dashboard after an interruption. The light cannot confirm shutdown or battery charge. Keep the Pi’s <a href="https://www.raspberrypi.com/documentation/computers/configuration.html#raspberry-pi-zero-leds" rel="noreferrer">own green light</a> available for power and microSD activity.</p>
+<h3 id="indicator-connect-with-power-removed">Connect with power removed</h3>
+<p>First shut down Linux, confirm it has halted, then disconnect power and peripherals. Use the <a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#pin-functions" rel="noreferrer">last two pairs of physical header pins</a>, at the far end from pin 1.</p>
+<div class="table-wrap stacked" role="region" aria-label="Physical pin, Squid wire, Pi signal"><table>
+<thead>
+<tr>
+<th scope="col">Physical pin</th>
+<th scope="col">Squid wire</th>
+<th scope="col">Pi signal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span aria-hidden="true" class="field">Physical pin</span>37</td>
+<td><span aria-hidden="true" class="field">Squid wire</span>Red</td>
+<td><span aria-hidden="true" class="field">Pi signal</span>GPIO26</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Physical pin</span>38</td>
+<td><span aria-hidden="true" class="field">Squid wire</span>Green</td>
+<td><span aria-hidden="true" class="field">Pi signal</span>GPIO20</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Physical pin</span>39</td>
+<td><span aria-hidden="true" class="field">Squid wire</span>Black</td>
+<td><span aria-hidden="true" class="field">Pi signal</span>Ground</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Physical pin</span>40</td>
+<td><span aria-hidden="true" class="field">Squid wire</span>Blue</td>
+<td><span aria-hidden="true" class="field">Pi signal</span>GPIO21</td>
+</tr>
+</tbody>
+</table></div>
+<p>Check alignment and keep all four leads clear of 5 V. The clock on 1–6 and shutdown button on 13–14 can stay connected. Leave out the Squid if a HAT, SPI1 or audio overlay already uses these signals. Keep the assembly <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/why-does-the-position-of-the-pieces-on-screen-not-match-with-the-actual-position-on-the-board" rel="noreferrer">at least 1 m from the DGT board</a>. Reconnect the DGT to USB before connecting the bank to <strong>PWR IN</strong>.</p>
+<h3 id="indicator-install-and-check">Install and check</h3>
+<p>Use the fixed USB recorder on Raspberry Pi OS Lite (Trixie) with the dashboard at 127.0.0.1 port 8765. A separate <a href="https://manpages.debian.org/trixie/systemd/systemd.exec.5.en.html" rel="noreferrer">unprivileged service</a> reads local status using system Python. It leaves the recorder’s permissions, USB and storage alone. Check that the <code>gpio</code> group can read and write <a href="https://gpiozero.readthedocs.io/en/stable/api_pins.html#lgpio" rel="noreferrer">gpiochip0</a>. Run each command on the Pi and stop at the first error.</p>
+<pre tabindex="0"><code class="language-bash">cd /opt/dgt-ledger/deploy/indicator
+getent group gpio
+ls -l /dev/gpiochip0
+/usr/bin/python3 -I -B -c 'from importlib.util import find_spec; assert find_spec("gpiozero") and find_spec("lgpio")'
+/usr/bin/python3 -I -B -m unittest discover -s .
+</code></pre>
+<p>If packages are missing, run <code>sudo apt-get install python3-gpiozero python3-lgpio</code> <a href="https://gpiozero.readthedocs.io/en/stable/installing.html" rel="noreferrer">while online</a> and repeat the checks. Expect six tests to pass using simulated pins. Then start the lamp.</p>
+<pre tabindex="0"><code class="language-bash">sudo install -m 0644 dgt-ledger-indicator.service /etc/systemd/system/
+sudo systemd-analyze verify /etc/systemd/system/dgt-ledger-indicator.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now dgt-ledger-indicator.service
+systemctl is-active dgt-ledger-indicator.service
+</code></pre>
+<p>Compare pulses with the dashboard. Pause between steps for the two-second polling interval. Set up the starting position, play e4, lift the e7 pawn for five seconds and replace it. Expect green, double blue, long red and double blue again. Finish a practice game with Wi-Fi off, reconnect and verify the PGN.</p>
+<p>Green and blue require a full reading of the current position in the last five seconds and at least 256 MiB free. The light can stay dark after the last piece is placed until the next full reading confirms the position. An active draft or recorder error triggers red.</p>
+<p>Disable only the lamp with <code>sudo systemctl disable --now dgt-ledger-indicator.service</code>. The recorder continues independently. Never unplug power based on this light alone.</p>
+</article>
+<article id="controls" aria-labelledby="controls-offline-clock-and-shutdown-button"><h2 id="controls-offline-clock-and-shutdown-button">Offline clock and shutdown button</h2>
+<p>With the <a href="#pi">Pi recorder</a> already working, add a battery-backed real-time clock (RTC) for dated games away from Wi-Fi and a button to shut down Linux. This combination still needs a physical trial.</p>
+<h3 id="controls-prepare-while-online">Prepare while online</h3>
+<p>Use a <a href="https://www.raspberrypi.com/documentation/computers/zero.html" rel="noreferrer">Zero 2 W with a presoldered 40-pin header</a> (often sold as Zero 2 WH). Check the case leaves room for both plugs and protects the wiring. The <a href="https://www.adafruit.com/product/4282" rel="noreferrer">Adafruit PiRTC DS3231 #4282</a> needs a separate CR1220. Choose the normally open, momentary <a href="https://monkmakes.com/squid-button" rel="noreferrer">MonkMakes Squid Button</a>, SKU00045B.</p>
+<p>On Raspberry Pi OS Lite (Trixie), edit <a href="https://www.raspberrypi.com/documentation/computers/config_txt.html" rel="noreferrer"><code>/boot/firmware/config.txt</code></a> with <code>sudo nano /boot/firmware/config.txt</code>. Ensure these settings appear once under <code>[all]</code>. Replace any existing <code>gpio-shutdown</code> line. The <a href="#parts">button-only option</a> uses GPIO3, which the clock needs.</p>
+<pre tabindex="0"><code class="language-ini">[all]
+dtparam=i2c_arm=on
+dtoverlay=i2c-rtc,ds3231
+dtoverlay=gpio-shutdown,gpio_pin=27
+</code></pre>
+<p>The <a href="https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README" rel="noreferrer">Pi overlays</a> use BCM numbers. The shutdown overlay enables a pull-up. Pressing the button pulls GPIO27 low and sends a power-key event to <a href="https://manpages.debian.org/trixie/systemd/logind.conf.5.en.html" rel="noreferrer">systemd-logind</a>. The settings take effect on the next boot.</p>
+<h3 id="controls-fit-with-power-removed">Fit with power removed</h3>
+<p>Run <a href="https://www.raspberrypi.com/documentation/computers/getting-started.html#shutdown-options-from-the-command-line" rel="noreferrer"><code>sudo poweroff</code></a>, let shutdown finish, then disconnect power and peripherals. Fit the cell following the holder polarity. Keep <a href="https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Button-Cell-Coin-Battery-Information-Center" rel="noreferrer">coin cells</a> inaccessible to children. Align the RTC and Pi mounting holes at the pin 1 end as in <a href="https://learn.adafruit.com/adding-a-real-time-clock-to-raspberry-pi/wiring-the-rtc-2" rel="noreferrer">Adafruit’s photos</a>. An offset plug can damage both boards.</p>
+<div class="table-wrap" role="region" aria-label="Physical header pins, Connection"><table>
+<thead>
+<tr>
+<th scope="col"><a href="https://github.com/gpiozero/gpiozero/blob/master/gpiozero/pins/data.py#L429-L436" rel="noreferrer">Physical header pins</a></th>
+<th scope="col">Connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–6, first three pairs</td>
+<td>PiRTC only. Pin 3 is SDA and 5 is SCL.</td>
+</tr>
+<tr>
+<td>7–12, next three pairs</td>
+<td>Leave clear.</td>
+</tr>
+<tr>
+<td>13 and 14, seventh pair</td>
+<td>One button socket on BCM27 (13), the other on ground (14).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="controls-set-and-prove-the-clock">Set and prove the clock</h3>
+<p>Connect a monitor and the DGT board before power. Boot online and run these checks over SSH.</p>
+<pre tabindex="0"><code class="language-bash">cat /sys/class/rtc/rtc0/device/name
+timedatectl status
+systemctl is-active systemd-logind dgt-ledger.service
+</code></pre>
+<p>Require <code>ds3231</code>, the correct local date and time zone, <a href="https://manpages.debian.org/trixie/systemd/timedatectl.1.en.html" rel="noreferrer">system clock synchronised</a> and both services active. If the RTC is missing, check the overlay and power down before inspecting alignment. Once the checks pass, write the RTC in UTC. <a href="https://manpages.debian.org/trixie/util-linux-extra/hwclock.8.en.html" rel="noreferrer"><code>hwclock</code></a> displays local time. If missing, run <code>sudo apt-get install util-linux-extra</code>.</p>
+<pre tabindex="0"><code class="language-bash">sudo hwclock --rtc=/dev/rtc0 --systohc --utc
+sudo hwclock --rtc=/dev/rtc0 --show --utc
+</code></pre>
+<ol>
+<li>Check the displayed time against an independent clock. Press and release once. Watch the console through the final power-off message. An SSH drop, blank screen or <a href="https://www.raspberrypi.com/documentation/computers/configuration.html#raspberry-pi-zero-leds" rel="noreferrer">Zero activity LED</a> alone cannot confirm a clean halt. If nothing happens, check <code>systemd-inhibit --list</code> and use <code>sudo poweroff</code>. GPIO27 cannot wake the Pi.</li>
+<li>After confirmed halt, unplug the bank overnight. With Wi-Fi unavailable, set up the initial position, reconnect power and note the actual time. Allow startup, play <code>1. f3 e5 2. g4 Qh4#</code> slowly and let the final position settle.</li>
+<li>Restore Wi-Fi without restarting. Check <a href="https://manpages.debian.org/trixie/systemd/journalctl.1.en.html" rel="noreferrer">previous boot logs</a> for a clean recorder stop if retained. Compare the latest <code>first_at</code> (UTC) with the observed boot time. <a href="#pi">Pull the game</a> and check its local PGN date, moves and <code>0-1</code> result. A correct clock after reconnecting can hide a failed cold start.</li>
+</ol>
+<pre tabindex="0"><code class="language-bash">sudo journalctl -b -1 -u dgt-ledger.service -n 12 --no-pager
+cd /opt/dgt-ledger
+sudo -u dgt-ledger .venv/bin/python -B -m dgtledger --db /var/lib/dgt-ledger/board.sqlite3 runs | tail -n 12
+</code></pre>
+<p><strong>In the field</strong>, finish play before pressing the button. It leaves bank power connected. The cell runs only the clock. This wiring gives Linux no low-charge warning or automatic shutdown on battery depletion. <a href="docs/sidecar.html#runtime">Test runtime</a> and reserve enough charge to regain console access if shutdown is uncertain. No fixed delay guarantees a safe unplug.</p>
+</article>
+<article id="research" aria-labelledby="research-a-private-game-recorder-for-the-wooden-dgt-usb-e-board"><h2 id="research-a-private-game-recorder-for-the-wooden-dgt-usb-e-board">A private game recorder for the wooden DGT USB e-Board</h2>
+<p>Checked 26 December 2026. The recommendations below come from manufacturer documentation, tagged releases and authors’ hardware reports. Your board’s firmware, power draw and behaviour after unplugging still need a bench test.</p>
+<p><strong>Start with the <a href="#android">Pixel setup</a> and keep the original USB cable.</strong> Use one short game with a handwritten score to check recording, export and replay. For an independent box, put the same recorder on a battery-powered Raspberry Pi Zero 2 W. Let the Pi keep the game even when the PC is off. Use Wi-Fi to retrieve a verified copy and run Stockfish on the PC after play. This leaves a single cable from the board to a portable box. Nothing needs to be drilled, soldered or glued to the wood.</p>
+<p><strong>Build for recovery.</strong> A move list in Portable Game Notation (PGN) tells you what the software accepted. When a pawn vanishes, the sensor history may help distinguish a slow capture from a dropped update or reconnection. Preserve the incoming data and connection history beside the accepted moves. Mark gaps and keep the original evidence when correcting a game. The cost of building this is maintaining the driver and demonstrating that it works with this particular board.</p>
+<h3 id="research-what-is-worth-trying-first">What is worth trying first</h3>
+<p><strong>Check the underside without opening anything.</strong> DGT’s <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/can-i-convert-a-wired-e-board-into-a-bluetooth-e-board" rel="noreferrer">Bluetooth conversion guidance</a> requires a separate battery-compartment lid on compatible models. Even if you find one, DGT would need to confirm kit availability and compatibility with this unit. The external recorder design works with either case and adds a local archive that can run without a connected phone or PC.</p>
+<p><strong>For a second opinion, try MoveAPiece.</strong> The <a href="https://github.com/egdels/moveapiece/blob/v1.15.0/README.md#L16-L55" rel="noreferrer">offline app</a> supports two people, PGN import and export, and finished-game analysis. Its <a href="https://github.com/egdels/moveapiece/releases/tag/v1.15.0" rel="noreferrer">1.15.0 release on 22 December</a> added support for the Chessconnect Adapter. The authors report real Android tests with an FTDI USB board and with the adapter plus DGT3000. They list desktop support for those connections as awaiting hardware verification. For a ready-made alternative, compare the two-player mode and PGN exports. For a comparison, play the same moves in this app and check them against the handwritten score. Give each program exclusive use of the serial port. <a href="https://github.com/egdels/moveapiece/blob/v1.15.0/README.md#L88-L106" rel="noreferrer">Supported boards and test coverage</a></p>
+<p><strong>Chessconnect is a smaller wireless alternative if a phone will always be present.</strong> Its ESP32-S3 kit connects the DGT to one Bluetooth LE client through a powered USB host adapter. The developer describes the firmware as early and warns about banks switching off at low loads. Its documented role is carrying board traffic to a connected app. I found no promise of a standalone game archive surviving a dropped phone connection. <a href="https://chessconnect.de/chessconnect-adapter/" rel="noreferrer">Adapter setup and limitations</a></p>
+<p><strong>For an existing server, I’d evaluate Alnasl with Arkab first.</strong> Both <a href="https://github.com/teapot-chess/Alnasl/releases/tag/v0.39.2" rel="noreferrer">Alnasl 0.39.2</a> and <a href="https://github.com/teapot-chess/Arkab/releases/tag/v0.7.12" rel="noreferrer">Arkab 0.7.12</a> were published on 25 December. Arkab writes events to storage on a 64-bit Pi before sending them to a server. Alnasl can also take a board directly. It records incoming and outgoing bytes, supports offline replay and <a href="https://github.com/teapot-chess/Alnasl/blob/v0.39.2/README.md#L348-L356" rel="noreferrer">marks uncertain moves</a>. This is the pair to evaluate for a club or multiple rooms. For one private board it adds tournament administration and an extra service if using the bridge. The authors grant free use of published builds for chess events and publish source for reference. Keep this project independent. <a href="https://github.com/teapot-chess/Arkab/blob/v0.7.12/README.md#L5-L20" rel="noreferrer">Bridge</a> · <a href="https://github.com/teapot-chess/Alnasl/blob/v0.39.2/README.md#L744-L757" rel="noreferrer">Recording format</a> · <a href="https://github.com/teapot-chess/Alnasl/blob/v0.39.2/NOTICE#L1-L5" rel="noreferrer">Alnasl notice</a> · <a href="https://github.com/teapot-chess/Arkab/blob/v0.7.12/NOTICE#L1-L4" rel="noreferrer">Arkab notice</a></p>
+<p><strong>Consider PicoChess if playing the computer becomes a priority.</strong> <a href="https://github.com/JohanSjoblom/picochess/releases/tag/v4.4.2" rel="noreferrer">Version 4.4.2, released 25 December</a>, adds an experimental read-only local WebSocket. The feed exposes confirmed moves, takebacks and game snapshots. It could supply moves later when PicoChess owns the USB connection. On reconnect, rebuild from the snapshot. An announced engine move may be cancelled, and IDs are local to the running server. The interface does not document raw sensor packets. The installation guide lists Pi 3, 4 and 5, so Zero 2 W compatibility remains open. <a href="https://github.com/JohanSjoblom/picochess/blob/v4.4.2/event-api.md#L19-L47" rel="noreferrer">Event guide</a> · <a href="https://github.com/JohanSjoblom/picochess/blob/v4.4.2/README.md#L330-L345" rel="noreferrer">Installation</a></p>
+<p><strong>The retail <a href="https://www.digitalgametechnology.com/products/chess-computers/dgt-pi-chess-computer" rel="noreferrer">DGT Pi</a> combines a clock and computer.</strong> Its AA cells power the clock section, and the computer has a separate 5 V input. DGT supports its own <a href="https://www.digitalgametechnology.com/support/software/software-downloads" rel="noreferrer">firmware release</a>. Verify the installed version before relying on the community event feed.</p>
+<p><strong>Two other designs offer useful comparisons.</strong> <a href="https://github.com/windler/chesspal/blob/v0.2.1/README.md#L8-L18" rel="noreferrer">Chesspal</a> already offers Pi recording, rotated play and browser access under an <a href="https://github.com/windler/chesspal/blob/v0.2.1/LICENSE" rel="noreferrer">MIT license</a>. Its <a href="https://github.com/windler/chesspal/releases/tag/v0.2.1" rel="noreferrer">latest tagged release</a> dates to April 2022. Verify current USB-C behaviour before adopting it. <a href="https://github.com/gavinwright-engr/Relay/blob/f378b505d5d4b98195a992643c3a1c52490219d7/README.md" rel="noreferrer">Relay for macOS</a> preserves captures, flags reconstructed scores and pauses engine analysis during recording. Its authors still call for physical board verification.</p>
+<h3 id="research-what-to-do-if-the-recorder-misses-moves">What to do if the recorder misses moves</h3>
+<p><strong>Keep the first recovery export.</strong> DGT’s <a href="https://raw.githubusercontent.com/sakya/corechess/8fe070a1913b4aa0016e7f92b9250940248f7b6c/Documentation/72002%20e-Board%20protocol%20description_P1.0.pdf#page=55" rel="noreferrer">protocol P1.0, section 19.2.1</a> says requesting the onboard move log writes a download marker. <a href="https://raw.githubusercontent.com/sakya/corechess/8fe070a1913b4aa0016e7f92b9250940248f7b6c/Documentation/72002%20e-Board%20protocol%20description_P1.0.pdf#page=33" rel="noreferrer">Section 13.11</a> refers to previously unrequested moves. The result of repeating the request on a particular firmware remains uncertain. PlyKeep never sends this request during connection, polling or recovery. The host USB archive is independent of that onboard log.</p>
+<p><a href="https://s3.eu-central-1.amazonaws.com/digital-game-technology-2021/downloads/Manuals/User-Manual-DGT-USB-e-Board.pdf#page=4" rel="noreferrer">The DGT manual, section 8</a>, describes automatic logging from the starting position, even with just a power bank and no clock. DGT describes <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/how-does-a-dgt-e-board-store-game-information" rel="noreferrer">about 500 moves of circular storage</a>. Older entries get overwritten. Its <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/can-i-use-battery-power-for-the-e-board" rel="noreferrer">battery FAQ</a> says unplugging loses the contents. The <a href="https://download.livechesscloud.com/doc/MAN_71006_Livechess2_v1.0.pdf#page=26" rel="noreferrer">LiveChess manual, printed page 25</a> says existing contents survive, while new moves cannot be sensed without power. Those statements conflict. Neither establishes what this unit will retain.</p>
+<ol>
+<li>Stop moving pieces and keep power connected if possible. Save a separate copy of the host log before attempting repairs.</li>
+<li>Close the recorder’s serial connection. If the board is already attached to the PC, leave its cable in place. If the Pi is powering it, preserve the Pi log and shut down cleanly before switching hosts. Switching may cost the remaining board memory. If power was interrupted, still try recovery.</li>
+<li>Open <a href="https://www.livechesscloud.com/software/" rel="noreferrer">DGT LiveChess</a> only when ready. It <a href="https://download.livechesscloud.com/doc/MAN_71006_Livechess2_v1.0.pdf#page=17" rel="noreferrer">reads board memory at startup</a>. If it finds stored games outside a tournament recording, select <strong>Games</strong>, tick the game, then choose <strong>gear at the bottom right → Export games to PGN</strong>. Give the file a unique name and keep it unchanged. <strong>Remove games</strong> permanently erases the selected records. No tournament setup is needed. <a href="https://download.livechesscloud.com/doc/MAN_71006_Livechess2_v1.0.pdf#page=25" rel="noreferrer">LiveChess controls</a> · <a href="https://www.digitalgametechnology.com/faq/software/how-can-i-retrieve-stored-games-from-the-memory-of-my-board" rel="noreferrer">DGT’s current recovery advice</a></li>
+<li>Import the PGN into PlyKeep. If it has errors, keep the first export and use a copy for repairs. Replay both scores. Find the first difference and compare with the players’ notes. Several move orders can lead to the same position. Leave unresolved stretches flagged. Alnasl’s authors report a <a href="https://github.com/teapot-chess/Alnasl/blob/v0.39.2/docs/board-memory.md#L115-L137" rel="noreferrer">successful memory read on firmware 1.9</a>, useful evidence for investigating recovery separately.</li>
+</ol>
+<h3 id="research-acceptance-before-trusting-a-full-game">Acceptance before trusting a full game</h3>
+<ul>
+<li><strong>Start and reconnect.</strong> A <a href="https://github.com/NSStudent/DGTSwiftSDK/blob/956d0ff500548fff62909af6b36f64c208b53eda/Documentation-en.md#L98-L103" rel="noreferrer">USB firmware 4.2 report</a> found stale updates even after the first position arrived. Confirm a fresh complete position before accepting moves. Test both orientations, a slow capture, castling and a takeback against a known score.</li>
+<li><strong>Placement and power.</strong> DGT’s <a href="https://www.digitalgametechnology.com/products/home-use-e-boards/usb-e-board-walnut-in-gift-box" rel="noreferrer">wooden USB model</a> uses one cable for data and power. Keep the computer and bank <a href="https://www.digitalgametechnology.com/faq/home-use-e-boards/why-does-the-position-of-the-pieces-on-screen-not-match-with-the-actual-position-on-the-board" rel="noreferrer">at least 1 m away</a>. <a href="https://www.raspberrypi.com/documentation/computers/getting-started.html#raspberry-pi-zero-usb-devices" rel="noreferrer">Connect USB before booting the Zero</a> to avoid a possible reboot. Verify prolonged idle and a full session on the intended battery.</li>
+<li><strong>Isolation and recovery.</strong> The <a href="https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/" rel="noreferrer">Zero 2 W</a> has 2.4 GHz Wi-Fi and 512 MB RAM. Complete a test game with Wi-Fi down, restart the recorder and replay a restored copy on the PC. Check every move and result. Run <a href="https://stockfishchess.org/blog/2026/stockfish-19/" rel="noreferrer">Stockfish 19</a> only on the closed game, keeping its annotations separate from the original score. Keeping the engine as a separate installation avoids bundling its binary with the recorder. <a href="https://github.com/official-stockfish/Stockfish/blob/sf_19/README.md#L107-L121" rel="noreferrer">Stockfish distribution terms</a></li>
+</ul>
+</article>
+<article id="verification" aria-labelledby="verification-what-has-been-verified"><h2 id="verification-what-has-been-verified">What has been verified</h2>
+<p><strong>Earlier hardware trials.</strong> An Android phone powered a wooden USB-C e-Board and sent games to Windows. Check your own setup with the <a href="docs/bench.html">bench worksheet</a> and keep a paper score until you can trust it.</p>
+<h3 id="verification-first-plykeep-beta">First PlyKeep beta</h3>
+<p>A disposable Android 17 emulator with 16 KiB memory pages sent a seven-half-move checkmate through the pairing and sync code to a temporary Windows library. The test interrupted live delivery and made the receiver reject the first archive as busy. Live play recovered, the PC saved one game and the full backup restored all eight analysed positions and the matching board readings. The link used the emulator host bridge. No physical board or radio was involved.</p>
+<p>A separate install of the signed beta on the same Android 17 emulator opened the example and found mate in one using the bundled Stockfish engine. The dashboard and the Android licence viewer were exercised with test data in Chrome. The public serial fixtures replayed 199 half-moves at seven read sizes plus three connection traces. The older experiments below describe the project before it was renamed. They provide background and do not certify this build on any phone.</p>
+<h3 id="verification-what-to-prove-at-the-table">What to prove at the table</h3>
+<ol>
+<li>Try the <a href="#usb">Windows connection</a>. Record the firmware string, try the white-pawn square check on an empty board and verify all 32 pieces in both orientations.</li>
+<li>Compare every move, capture, castle and result with your own scoresheet. Check <strong>Board readings</strong> as well as the exported PGN. Confirm the last move before signalling the result. Wait for the saved game.</li>
+<li>Repeat on the <a href="#pi">battery-powered Pi</a>. Observe a cold start, a long pause and a complete session without a Wi-Fi connection. Verify date, charge remaining, safe shutdown, reconnection, transfer and a restored copy.</li>
+<li>A failure of the battery, USB link, storage or host can leave missing moves. The board's own memory after loss of power is uncertain. <a href="#research-what-to-do-if-the-recorder-misses-moves">Recovery options</a></li>
+</ol>
+<h3 id="verification-android-recording-and-review">Android recording and review</h3>
+<p>In an earlier test with a physical board, Windows received a draw signalled with the kings and saved the analysis. Delivery was delayed. The app did not record when the screen was off, so the cause remains unknown.</p>
+<p>On Android 17, a separate emulator build ran the recording service with simulated USB traffic and a disposable Windows receiver. During forced deep idle, 1.2 showed a live draw on the PC and delivered the archive only after wake. The updated app delivered the same draw before wake with normal battery settings. In another trial the test PC was offline for about 27 seconds. With Wi-Fi still connected, the live position returned 0.75 seconds after the receiver restarted and the archive arrived in 1.29 seconds. These timings are individual observations.</p>
+<p>In two trials with the emulator’s Wi-Fi radio disabled and then re-enabled, Android waited to rejoin the network until wake. The PC received each game about four seconds after wake, including the trial with live sharing off. All five trials preserved the six half-moves, the draw and every simulated field change without gaps or duplicate imports. Locked transfers still require a physical trial on this beta.</p>
+<p>The first physical two-pawn reset kept the score but flagged the intermediate layout. In 1.2, a disposable Android 17 test journal reproduced the sensor changes in both pawn orders, started the next game and saved both scores without warnings. The test passed with 4 KB and 16 KB memory pages. Separate recorder tests checked both orientations, restoration of captured pieces, a pawn sliding home via an intermediate square, genuine takebacks, unresolved positions, partial packets, lost connections and drafts. The revised reset logic still needs a physical trial.</p>
+<p>The live-board update was exercised with a simulated seven-half-move game on Android 17 and a temporary Windows receiver. The receiver deliberately missed the first move, recovered automatically and caught up again after sharing was turned off for one move. It received the checkmate and then cleared the display on disconnect. Windows matched all 675 simulated USB bytes, imported the new game once, reviewed eight positions and recovered the saved game and analysis from backup. A separate browser test covered rotation, full screen, stale positions, recovery and expiry. During an earlier physical trial, Windows received live moves and a completed game. The live view briefly went stale. The cause is unknown.</p>
+<p>Use the <a href="docs/bench.html#android">independent Android worksheet</a>. Verify phone power, idle time, locked play, reattachment, battery reserve and a real <a href="#android">Windows receipt</a>. Keep another record until this works with your cable and board.</p>
+<ul>
+<li>The Android 17 software trials used two ordinary x86-64 emulators and a dedicated USB test image. The signed APK installed and ran on Android with 4 KB and 16 KB pages. The 16 KB image reported 16,384 bytes per page. Pixel-sized displays were emulated. ARM64 files were checked for package and native library alignment.</li>
+<li>A separate test build on the 16 KB image reopened a saved analysis after a cold app start in airplane mode without Wi-Fi. A second review and an annotated PGN export completed offline. All eight evaluations reopened on Windows. A running tap clock hid analysis. The signed app also reviewed its example. The three public game scores went through the APK interface and real Lite worker in desktop Chrome with a test bridge to the phone recorder. All 202 positions were annotated. Original scores and PGN agreed on 199 half-moves.</li>
+<li>The camera emulator read a temporary pairing code from a synthetic camera image. A receiver simulated a busy PC and eventually received the games. A separate job exercised immediate retry, incremental snapshots, Stockfish 19 on Windows and backup recovery. Two simulated phones with overlapping game numbers retained 80 distinct scores, a corrected copy, original traces and a review through ZIP recovery.</li>
+<li>A developer-only AOSP image with a temporary USB host declaration and relaxed SELinux enforcement accepted simulated FTDI and CDC ACM devices over loopback. The other emulators used normal enforcement. The test exercised Android USB code and foreground recording. It cannot establish physical power, RF interference, cable compatibility, home-network reachability or behaviour of the actual board firmware.</li>
+<li>In the USB test app, the first three games contained 7, 17 and 99 half-moves. The last game took 72 min 15 s from first to last move. Eleven checks found the screen asleep and the recorder wake lock held. The longest interval between position requests over those 99 half-moves was 3.094 s. The exported archive matched all 104,813 simulated bytes. The deliberate stall and unplug left two gaps in the second game. Windows skipped all three on repeat import and recovered all 100 positions of the long game's analysis from a backup. Interrupting a review on Android left no partial report. A new review saved all 100 positions.</li>
+<li>On the next two games, Android confirmed checkmate and then a draw on a reversed board. The emulator reported deep idle while the fifth game continued to 17 half-moves. The five-game export matched all 109,336 bytes from 1,928 reads and retained the earlier analysis. A separate test simulated a two-second suspension of the recorder, rejected a queued reply before a new handshake and kept the gap in the saved game.</li>
+<li>On the USB test image, an earlier signed build used Android's notification and one-time USB approval prompts. It captured checkmate during screen-off play, alerted at a simulated 19% charge, blocked engine advice during USB capture and saved a local analysis after disconnecting. The Android file picker exported all 1,822 bytes, four power observations and eight reviewed positions. The Windows import, duplicate check, independent analysis and backup recovery passed. Simulated charge levels tell us nothing about actual battery life.</li>
+</ul>
+<h3 id="verification-software-evidence">Software evidence</h3>
+<div class="table-wrap stacked" role="region" aria-label="Question, Observation, Limit"><table>
+<thead>
+<tr>
+<th scope="col">Question</th>
+<th scope="col">Observation</th>
+<th scope="col">Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span aria-hidden="true" class="field">Question</span>Can the port be reused?</td>
+<td><span aria-hidden="true" class="field">Observation</span>In Chrome, six simulated device swaps on the same COM number resulted in zero opens and zero writes to the replacement. The busy-port and unplug trials each recovered four half-moves and five Stockfish evaluations.</td>
+<td><span aria-hidden="true" class="field">Limit</span>Windows may report identical details for two adapters. Confirm the newly appearing port yourself.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Question</span>Can it read DGT byte streams?</td>
+<td><span aria-hidden="true" class="field">Observation</span>Three published games, 199 half-moves and 461 positions at each of seven read sizes. Orientations, results and PGN matched. Three startup files passed.</td>
+<td><span aria-hidden="true" class="field">Limit</span>The captures lack game timing. The test supplies a fresh reply after startup or a held signal.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Question</span>Can it recover interruptions?</td>
+<td><span aria-hidden="true" class="field">Observation</span>222 replay interruptions covered every half-move in those games with a supplied fresh position. Seven deliberately ambiguous longer gaps produced five legal but incomplete scores with warnings and two drafts.</td>
+<td><span aria-hidden="true" class="field">Limit</span>A position cannot prove the route taken to reach it. Check any correction with the players.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Question</span>Can a result signal change?</td>
+<td><span aria-hidden="true" class="field">Observation</span>Split messages, silence and a reply starting before the five-second mark kept the game open. The recorder waits for a fresh full reading and complete input.</td>
+<td><span aria-hidden="true" class="field">Limit</span>A held but mistaken result can still be saved. Verify it.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Question</span>Can it record without Wi-Fi?</td>
+<td><span aria-hidden="true" class="field">Observation</span>A short Linux ARM64 pseudo-terminal trial kept all seven half-moves, five while the SSH tunnel was closed. A repeated pull added no duplicate. A second trial lasting nearly two hours is detailed below.</td>
+<td><span aria-hidden="true" class="field">Limit</span>A closed tunnel simulates loss of access. Actual radio range, cable stability and Pi boot remain open.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Question</span>Can the owner review a session?</td>
+<td><span aria-hidden="true" class="field">Observation</span>Chrome and Edge 159 ran Stockfish 19 for two chosen games, 24 new evaluations, reload, annotated export, cancellation and a simulated first move. A 12-game trial kept all 60 positions and 688 legal suggested half-moves.</td>
+<td><span aria-hidden="true" class="field">Limit</span>Search recommendations vary with time and hardware.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Question</span>Can another PC recover the games?</td>
+<td><span aria-hidden="true" class="field">Observation</span>Windows Python 3.13 → embedded 3.14 → 3.13 preserved three Pi snapshots byte for byte, their read-only flags, 27 linked readings, two reviews and Unicode notes. A mid-review backup retained the completed game and omitted the unfinished analysis.</td>
+<td><span aria-hidden="true" class="field">Limit</span>Keep the original and a separate checksum. Opening a database alone cannot validate external recordings.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Question</span>What happens if the card fills?</td>
+<td><span aria-hidden="true" class="field">Observation</span>Three SQLite quota failures retained the preceding committed moves. The service reported a stopped recorder. A restart with space and a fresh reading recovered the simulated position with a warning.</td>
+<td><span aria-hidden="true" class="field">Limit</span>A failed microSD card can behave differently. Preserve the sources and your manual score.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://github.com/arnsholt/dgtdriver/tree/742c5f28c6377f94a371d2517f5e8b6033943913/src/test/resources" rel="noreferrer">Game captures from dgtdriver</a> · <a href="https://github.com/NSStudent/DGTSwiftSDK/tree/956d0ff500548fff62909af6b36f64c208b53eda/Tests/DGTSwiftSDKTests/Fixtures" rel="noreferrer">Startup captures from DGTSwiftSDK</a> · <a href="https://github.com/official-stockfish/Stockfish/releases/tag/sf_19" rel="noreferrer">Official Stockfish release</a></p>
+<h3 id="verification-two-games-away-from-the-pc">Two games away from the PC</h3>
+<p>In a <strong>116 minute 52 second rehearsal</strong>, a simulated USB device played two known scores into the real recorder, once in each orientation. The Linux ARM64 environment ran under emulation with one CPU and 512 MiB. Its OpenSSH tunnel stayed closed for 80 minutes 44 seconds, then again for 29 minutes 21 seconds.</p>
+<ul>
+<li>The first pull during game two copied the finished game. The five half-moves already played in the second game stayed out of the desktop game list until it was finished. The test supplied a draw gesture in game one and left the second result open.</li>
+<li>Both exported scores matched all <strong>156 half-moves</strong>, including 28 captures, one en passant and four castling moves. The restored archive preserved all 163,328 received and 2,410 transmitted bytes. A repeated pull did not duplicate a game.</li>
+<li>The longest interval between full-board requests was 3.095 seconds. The whole test container peaked at 156.5 MiB. These figures describe this rehearsal. They do not predict battery life, card performance or behaviour on the physical board.</li>
+</ul>
+<h3 id="verification-will-a-long-game-survive">Will a long game survive?</h3>
+<p>A separate simulated game ran for 156 half-moves on a rotated board, including 24 captures, both sides castling, two promotions, a simulated 31-minute pause and checkmate. The backup restored all 502 replay steps, a bilingual bookmark and evaluations of 157 positions. The long ending exposed two review problems. The corrected practice list returns to the decisive swings of 69.5, 29.8 and 11.1 percentage points. Both the app and the annotated PGN recognise the alternative immediate mate without claiming it beats the played checkmate.</p>
+<h3 id="verification-how-long-does-analysis-take">How long does analysis take?</h3>
+<p>On this Windows PC a single 57-half-move game from the published recordings took <strong>8.9 seconds for Quick</strong> and <strong>33.6 seconds for Deeper</strong> in Stockfish 19. Both reached all 58 positions, agreed on the preferred move in 47 of them and chose the same three positions for practice. Every suggested line was legal. This is one run of each mode on one game. Actual time and suggestions vary. Start with Quick, then try Deeper for a game you want to study closely.</p>
+<h3 id="verification-scale-and-limits">Scale and limits</h3>
+<ul>
+<li>The integrated application in a previous test passed 933 tests on Windows plus 27 subtests. The Linux ARM64 suite passed 958 tests plus 27 subtests under emulation with one CPU and 512 MiB, peaking at 325,271,552 bytes for the whole test container. Windows skipped 31 Linux and restricted link cases. Linux skipped five Windows or optional GPIO cases. Both reported a deprecation warning for the development HTTP test client. The GPIO trials used mock pins.</li>
+<li>The 64-square guide observed all placements in both orientations. In one timed simulation it paused at g8 with 57 confirmed squares. The cause was not established. An instrumented replay passed. A deliberately disconnected browser reproduced the pause. The revised guide says to hold the pawn on the target and waits for a new full reading. Chrome and Edge both recovered at g8 and reached 64 of 64, including a rotated trial at three-second intervals in 202.2 seconds.</li>
+<li>The worksheet and folding card were checked at phone widths and in A4 print previews. Verify printed dimensions and tray fit yourself.</li>
+<li>A 12-hour simulated idle journal with one poll every three seconds and two reads per reply produced a 5.36 MiB final snapshot. Pulling each hour kept 35.09 MiB in 12 snapshots. Real use depends on firmware, clock traffic and how the OS groups reads. Pull once per session, keep earlier originals and plan for storage growth.</li>
+</ul>
+<h3 id="verification-offline-kits">Offline kits</h3>
+<p>An earlier portable Windows runtime passed a separate test run. A fresh folder recovered a simulated Pi game through <code class="filename">Restore PlyKeep Games.cmd</code>. Its 49 replay steps, a bilingual note and the original archive survived a second restore to Python 3.13. The separate Windows installer tested all 17 packages and Stockfish setup without internet access. The Linux ARM64 trial installed 16 wheels offline and exercised the server, transfer, PGN and recovery.</p>
+<p>The subsequent square-guide change only affects the prompt when a reported pawn is waiting for confirmation. The browser checks cover that case. These trials used disposable data and simulated board traffic.</p>
+<h3 id="verification-repeating-the-checks">Repeating the checks</h3>
+<p>The source checkout includes <code>tools/check_recordings.py --fetch</code> for hash-pinned public captures, <code>tools/endurance.py</code> for synthetic long trials, <code>tools/arm_check.py</code> for isolated ARM64 checks, and browser exercises. These are development tools. No private recording or board is required.</p>
+<p>From a prepared checkout in PowerShell with development dependencies, Chrome and a verified local engine, run these separately. Only the public recording check needs external access.</p>
+<pre tabindex="0"><code class="language-powershell">.\.venv\Scripts\python.exe -m pytest -q tests deploy/indicator/test_indicator.py
+.\.venv\Scripts\python.exe tools\check_recordings.py --fetch
+.\.venv\Scripts\python.exe -m tools.browser_check --engine
+.\.venv\Scripts\python.exe -m tools.square_check --rotated
+.\.venv\Scripts\python.exe -m tools.multi_review_check
+</code></pre>
+</article>
+<article id="openings" aria-labelledby="openings-offline-opening-names"><h2 id="openings-offline-opening-names">Offline opening names</h2>
+<p>The <a href="https://github.com/lichess-org/chess-openings/tree/48a8c0e733facfdc9a3723fe882e51ec28014074" rel="noreferrer">Lichess chess-openings contributors</a> publish their collection under <a href="https://github.com/lichess-org/chess-openings/blob/48a8c0e733facfdc9a3723fe882e51ec28014074/COPYING.txt" rel="noreferrer">CC0 1.0</a>. Revision <code>48a8c0e733facfdc9a3723fe882e51ec28014074</code> was checked on 26 December 2026.</p>
+<p>The bundled UTF-8 TSV contains 3,865 distinct named positions. Each row pairs the EPD position after a source line with its ECO code and English name. PlyKeep labels a saved game by the last matching position, with the side to move, castling rights and legal en passant captures included. Move orders can transpose. An opening label describes the position reached and says nothing about the quality of play.</p>
+<p>The app reads the file locally. To verify the data independently, run <code>python tools/build_openings.py --fetch</code> from the repository with the project environment active. This maintenance command checks SHA-256 digests of the five pinned source files and replays every line. Alternatively use <code>--source-dir PATH</code> with the original files. Add <code>--write</code> to regenerate the bundled file.</p>
+</article>
+<article id="privacy" aria-labelledby="privacy-privacy-and-data-flow"><h2 id="privacy-privacy-and-data-flow">Privacy and data flow</h2>
+<p>PlyKeep can record and review games without an account or an internet connection. You choose whether to share a live board or transfer games to a PC. There is no hosted PlyKeep service, advertising or analytics SDK.</p>
+<h3 id="privacy-what-stays-on-each-device">What stays on each device</h3>
+<ul>
+<li>The phone keeps an app-private database with games, player details you enter, saved analyses, board readings, USB traffic and connection history. It records while connected, including during screen-off play. Android cloud backup is disabled for the app. Clearing storage or uninstalling it can erase this copy.</li>
+<li>The desktop uses <code>.data/</code> inside the source or portable folder by default. The Pi service uses <code>/var/lib/dgt-ledger/</code>. These locations can contain scores, edits, PGNs, notes, original recordings and received snapshots. A full backup can contain multiple versions of the same game.</li>
+<li>Software downloads, optional engine installation and external links contact third-party sites. Gameplay and analysis run locally. Android asks for USB access to talk to the board, camera access to scan a pairing QR, notifications for capture status and network access for pairing and transfers.</li>
+</ul>
+<h3 id="privacy-before-you-pair">Before you pair</h3>
+<p>Pair only with a computer you trust. Open <strong>Sync an Android phone</strong> on the Windows PC and scan the single-use invitation from the phone. Keep it out of photos and screen shares. The phone checks the paired receiver certificate when transferring data over TLS. Windows stores the receiver identity separately from exported games.</p>
+<p><strong>Pairing can transfer earlier games and raw board history</strong>, including names and timestamps. The temporary live view sends positions and confirmed moves to the paired PC. Switching <strong>Share live board</strong> off leaves automatic archive transfers enabled. There is no spectator chat, cloud broadcast or public game URL.</p>
+<p>Choose <strong>Forget PC</strong> on the phone to end the pairing. On Windows, <strong>Pause receiver</strong> stops listening and keeps the pairing. <strong>Revoke all phones</strong> cancels all existing phone pairings. These controls do not remove previously transferred data from the other device.</p>
+<h3 id="privacy-exports-and-support">Exports and support</h3>
+<p>PGN files, SQLite exports, diagnostic timelines and backup ZIPs are unencrypted. Keep them out of public folders, synchronized source checkouts and Git. Choose a private folder for each installation and confirm that a backup can be read before changing devices. Windows can import the phone archive. The app cannot restore an archive onto a phone.</p>
+<p>For bug reports, recreate the problem using a short example game. Share only the moves, the observed behaviour, the board model, the Android version and the app version. Do not attach your original session, pairing information or screenshots containing player details.</p>
+</article>
+<article id="security" aria-labelledby="security-reporting-security-concerns"><h2 id="security-reporting-security-concerns">Reporting security concerns</h2>
+<p>Please keep security-sensitive details out of public issues. Use <strong>Security → Report a vulnerability</strong> on the project's repository if private reporting is enabled. If it is unavailable, request a private contact route from the maintainer without describing the vulnerability in public.</p>
+<p>Include the affected version, device type, expected behaviour, impact and a minimal reproduction using a disposable game. Remove device serials, usernames, network addresses and folder paths. Never send passwords, private keys, QR codes, application databases, original logs or backups.</p>
+<h3 id="security-operating-boundaries">Operating boundaries</h3>
+<ul>
+<li>Keep the dashboard on loopback. Pair only on a trusted network with a PC you control. The optional Windows phone receiver uses a separate listener on TCP 8767. Leave it off on public networks and avoid router port forwarding.</li>
+<li>Keep game backups private and separate from installers. An archive can hold other people's names and the entire raw session. Import only files you trust.</li>
+<li>Check package hashes against an independently trusted release record. A checksum next to a download establishes file integrity but cannot establish who published it. Stop if Android reports a signer mismatch.</li>
+<li>Use the latest reviewed beta available to you. The project has no guaranteed support window or response time. Hardware coverage and remaining limitations are in <a href="#verification">verification</a>.</li>
+</ul>
+</article>
+<article id="credits" aria-labelledby="credits-credits-and-third-party-notices"><h2 id="credits-credits-and-third-party-notices">Credits and third-party notices</h2>
+<p>PlyKeep’s own code and documentation are licensed under the <a href="LICENSE">GNU General Public License version 3 only</a>. The <a href="NOTICE">project notice</a> covers copyright, warranty and independence from the hardware manufacturer. Third-party code and data keep their upstream terms.</p>
+<ul>
+<li><p><strong>Chess rules, PGN and engine communication.</strong> Niklas Fiekas and contributors publish <a href="https://pypi.org/project/chess/1.11.2/" rel="noreferrer">python-chess 1.11.2</a> as <code>chess</code> under GPL version 3 or later.</p>
+</li>
+<li><p><strong>Chess pieces.</strong> Colin M. L. Burnett drew the pieces. The dashboard renders them locally with <code>chess.svg.piece</code>. The <a href="https://python-chess.readthedocs.io/en/v1.11.2/svg.html" rel="noreferrer">versioned artwork credits</a> list GFDL, BSD and GPL as alternatives. The project uses the GPL option.</p>
+</li>
+<li><p><strong>Openings.</strong> The Lichess chess-openings contributors released their data under <a href="https://github.com/lichess-org/chess-openings/blob/48a8c0e733facfdc9a3723fe882e51ec28014074/COPYING.txt" rel="noreferrer">CC0 1.0</a>. The <a href="#openings">data notes</a> identify the source and how to rebuild the 3,865-position index.</p>
+</li>
+<li><p><strong>USB and dashboard.</strong> <a href="https://github.com/pyserial/pyserial/blob/v3.5/LICENSE.txt" rel="noreferrer">pySerial 3.5</a> by Chris Liechti uses BSD-3-Clause. Its wheel omits the full notice, so the project includes the <a href="deploy/notices/pyserial-3.5.txt">original notice from the source archive</a>. <a href="https://github.com/fastapi/fastapi/blob/0.168.5/LICENSE" rel="noreferrer">FastAPI 0.168.5</a> uses MIT and <a href="https://github.com/Kludex/uvicorn/blob/0.58.0/LICENSE.md" rel="noreferrer">Uvicorn 0.58.0</a> uses BSD-3-Clause.</p>
+</li>
+<li><p><strong>Optional engine.</strong> The Windows installer can fetch <a href="https://github.com/official-stockfish/Stockfish/releases/tag/sf_19" rel="noreferrer">Stockfish 19</a> separately. It preserves the upstream archive contents, including <code>AUTHORS</code>, <code>Copying.txt</code> and <code>src/</code>. The <a href="https://github.com/official-stockfish/Stockfish/blob/sf_19/src/main.cpp#L1-L16" rel="noreferrer">source header</a> specifies GPL version 3 or later. The Pi bundle omits the engine.</p>
+</li>
+<li><p><strong>Android Python and USB.</strong> The companion uses python-chess and Burnett's pieces credited above. <a href="https://github.com/chaquo/chaquopy/blob/17.2.0/LICENSE.txt" rel="noreferrer">Chaquopy 17.2.0</a> by Chaquo Ltd and contributors uses MIT and embeds Python 3.13 with its <a href="https://github.com/python/cpython/blob/v3.13.16/LICENSE" rel="noreferrer">own licence and notices</a>. <a href="https://github.com/mik3y/usb-serial-for-android/blob/3.12.0/LICENSE.txt" rel="noreferrer">usb-serial-for-android 3.12.0</a>, credited to Google Inc. and Mike Wakerly, uses MIT.</p>
+</li>
+<li><p><strong>Android interface and scanning.</strong> AndroidX <a href="https://dl.google.com/dl/android/maven2/androidx/webkit/webkit/1.18.0/webkit-1.18.0.pom" rel="noreferrer">WebKit 1.18.0</a> and <a href="https://dl.google.com/dl/android/maven2/androidx/activity/activity/1.13.1/activity-1.13.1.pom" rel="noreferrer">Activity 1.13.1</a> list Apache-2.0 in their published metadata. JourneyApps' <a href="https://github.com/journeyapps/zxing-android-embedded/blob/v4.3.0/COPYING" rel="noreferrer">ZXing Android Embedded 4.3.0</a> and <a href="https://github.com/zxing/zxing/blob/zxing-3.6.0/LICENSE" rel="noreferrer">ZXing core 3.6.0</a> use Apache-2.0 for QR scanning.</p>
+</li>
+<li><p><strong>Windows phone receiver.</strong> <a href="https://github.com/pyca/cryptography/blob/51.0.1/LICENSE" rel="noreferrer">cryptography 51.0.1</a> by the Python Cryptographic Authority and contributors offers Apache-2.0 or BSD-3-Clause. Lars Heuer's <a href="https://github.com/heuer/segno/blob/1.6.6/LICENSE" rel="noreferrer">Segno 1.6.6</a> generates pairing QR images under BSD-3-Clause. The receiver's pinned dependencies also include <a href="https://github.com/python-cffi/cffi/blob/v2.1.1/LICENSE" rel="noreferrer">CFFI 2.1.1</a> under MIT-0, with exceptions identified upstream, and Eli Bendersky's <a href="https://github.com/eliben/pycparser/blob/release_v3.12/LICENSE" rel="noreferrer">pycparser 3.12</a> under BSD-3-Clause. Exact Windows wheels and hashes are in <code>deploy/requirements-phone.txt</code>.</p>
+</li>
+<li><p><strong>Android analysis.</strong> The APK includes the single-thread Lite WebAssembly build from <a href="https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2" rel="noreferrer">Stockfish.js 19.0.2</a> under GPLv3. <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2" rel="noreferrer">Corresponding source and build files</a> credit the engine, network and port contributors. The APK contains the upstream licence and links in <code>assets/notices/stockfish.txt</code>.</p>
+</li>
+</ul>
+<h3 id="credits-sources-and-redistribution">Sources and redistribution</h3>
+<p>PlyKeep uses python-chess directly. Each binary release should offer the matching PlyKeep source ZIP and the companion third-party source ZIP together. The latter provides the unmodified python-chess 1.11.2 source, Stockfish.js 19.0.2 build scripts and sources, the Lite evaluation network and instructions for rebuilding. The source package includes the Python, Java, JavaScript and build files. See <a href="https://github.com/niklasf/python-chess/blob/v1.11.2/LICENSE.txt" rel="noreferrer">GPL sections 4–6</a> and <a href="https://github.com/official-stockfish/Stockfish#terms-of-use" rel="noreferrer">Stockfish distribution instructions</a>.</p>
+<p>The Android app includes project and third-party licences under assets/notices. Open <strong>Sync → Recorder information → Open-source licences</strong> on the phone. On the desktop, open <strong>Activity → About PlyKeep</strong>. The Windows kits retain wheel licence texts and a separate pySerial notice. Keep the embedded runtime licence, the opening data dedication, the Android third-party texts and all supplied library notices when repackaging.</p>
+<p>For the exact tested versions, see the dependency files in the matching source package and the release archive manifest. Update notices and matching sources whenever a dependency changes. Keep private archives and signing material outside all distributions.</p>
+</article>
+<article id="contribute" aria-labelledby="contribute-contributing-to-plykeep"><h2 id="contribute-contributing-to-plykeep">Contributing to PlyKeep</h2>
+<p>The most useful first contribution is a short, reproducible recording from another board and phone combination. You can also test the desktop without owning a board.</p>
+<h3 id="contribute-report-a-hardware-trial">Report a hardware trial</h3>
+<ol>
+<li>Use a practice game with no real names. Start from the normal position and wait for <strong>Ready to play</strong>.</li>
+<li>Play <code>1. e4 e5 2. Nf3 Nc6</code>. Signal a draw with the kings on d4 and d5. Wait for the result. Compare all four half-moves and the result with the PGN.</li>
+<li>Reset, play one move, then return the pieces one at a time. Verify that the reset preserves the move with an unknown result and a new game can start.</li>
+<li>If using Wi-Fi, lock the phone during a separate game. Check when moves and the finished archive appear. Confirm one game on the PC. Compare the USB and delivery information in <strong>Sync → Play with the screen off</strong> after waking.</li>
+<li>Report the app version, board model, phone and OS, cable or adapter, the steps tried, what happened and what you expected. Mark untested steps. See the <a href="docs/bench.html#android">full checklist</a>.</li>
+</ol>
+<p>Keep reports free of player information, account names, serial numbers, network details and pairing codes. Share a made-up move sequence instead of a database. Follow the <a href="#privacy">privacy guide</a> and <a href="#security">security reporting instructions</a>.</p>
+<h3 id="contribute-set-up-a-development-checkout">Set up a development checkout</h3>
+<p>Use CPython 3.13 with pip 25.1 or newer. Run commands in the repository root. Windows can use <code>py -3.13 -m venv .venv</code> followed by <code>.venv\Scripts\Activate.ps1</code>. On Linux or macOS use <code>python3.13 -m venv .venv</code> and <code>. .venv/bin/activate</code>.</p>
+<pre tabindex="0"><code class="language-sh">python -m pip install -r requirements.txt --group dev
+python -m pip check
+python -m pytest -q -rs tests deploy/indicator/test_indicator.py
+python -m ruff check .
+</code></pre>
+<p>The main suite uses temporary databases, synthetic boards and loopback servers. Platform-dependent checks can skip. The following browser checks use an installed Chrome with a disposable profile and local fixtures. No phone or production archive is needed.</p>
+<pre tabindex="0"><code class="language-sh">python -m tools.check_live_board
+python -m tools.browser_check
+</code></pre>
+<p>For optional hardware captures, <code>python tools/check_recordings.py --fetch</code> fetches the public files described in <a href="#verification">verification</a>. For Android builds and tests, use the <a href="#build">Android guide</a>. Raspberry Pi contributors can run <code>python tools/arm_check.py --fetch</code> with the specified Linux ARM64 Docker image already present. The container receives a fixture from the committed revision, with no host mounts or external networking.</p>
+<h3 id="contribute-make-a-focused-change">Make a focused change</h3>
+<ul>
+<li><code>dgtledger/</code> contains the rules, recorder, SQLite store, archive transfer and web dashboard. Keep the original readings when correcting a score. Flag uncertain histories and preserve unfinished games.</li>
+<li><code>android/</code> owns the USB host, foreground service and phone UI. <code>tools/prepare_android.py</code> selects shared Python files. Do not hand-edit generated assets.</li>
+<li><code>docs/</code> contains user guides. Rebuild <code>Start here.html</code> with <code>pwsh -NoProfile -File tools/build_handbook.ps1</code> on PowerShell 7.7 after changing a chapter. Run the same command with <code>-Check</code> to verify it.</li>
+<li>Include a test or a short verification procedure. For hardware reports, distinguish physical trials from emulators and replays. Include only material you have the right to contribute under the <a href="LICENSE">project licence</a>. Preserve upstream attribution and identify changes to third-party code.</li>
+</ul>
+<h3 id="contribute-prepare-a-release">Prepare a release</h3>
+<p>Use a clean Git checkout, never a working installation. The kit builders read committed inputs. Run the checks above, inspect <code>git status --short</code> and review the <a href="#credits">third-party notices</a>. Test a fresh Windows install and restore using a synthetic game. Run the Android smoke test on a disposable emulator.</p>
+<pre tabindex="0"><code class="language-sh">python tools/portable_pack.py --fetch
+python tools/windows_pack.py --fetch
+python tools/pi_pack.py --fetch
+python tools/third_party_sources.py --fetch
+</code></pre>
+<p>The first command creates the Windows x64 portable ZIP. The second creates the separate Python 3.13 recovery kit. The last two prepare the Pi kit and matching third-party source. See <a href="#build-signed-releases">Android signing</a> for the APK.</p>
+<p>Make a source archive from the exact release commit. Include all build scripts and notices. Offer the source ZIP and companion source alongside the binaries from the same release. Check the Stockfish network and python-chess source digests, the Android signer, the installer contents and the SHA-256 list. Include the build ID, supported hardware, manual checks and limitations in release notes. Do not publish any local worktree, private history, build cache, key, QR image, real game, log or backup.</p>
+</article>
+<article id="build" aria-labelledby="build-building-plykeep-for-android"><h2 id="build-building-plykeep-for-android">Building PlyKeep for Android</h2>
+<p>The Android client and desktop recorder share a Python rules engine. The Java package namespace and Python module retain their historical names. The installable Android ID is <code>org.plykeep.mobile</code>. The debug ID adds <code>.bench</code> so you can try a build without replacing a release.</p>
+<h3 id="build-build-from-a-clean-checkout">Build from a clean checkout</h3>
+<p>Use a standard CPython 3.13, JDK 17, Gradle 9.6.0 and the <a href="https://developer.android.com/tools" rel="noreferrer">Android SDK</a>. Accept the SDK terms yourself and install platform 37, build-tools 36.0.0 and platform-tools. Set <code>JAVA_HOME</code> and <code>ANDROID_HOME</code> for your tools and put Gradle on the path. The first build needs internet access to fetch dependencies.</p>
+<p>On Windows with PowerShell, from the repository root, run the following commands. The desktop installer also prepares the dependencies for the optional receiver tests.</p>
+<pre tabindex="0"><code class="language-powershell">py -3.13 -m venv .venv
+.\tools\setup_windows.ps1
+$env:DGT_PYTHON = (Resolve-Path '.venv\Scripts\python.exe').Path
+&amp; $env:DGT_PYTHON -B tools/prepare_android.py --fetch
+gradle -p android --console=plain app:assembleDebug host:test app:testDebugUnitTest
+</code></pre>
+<p>On Linux or macOS with the same SDK, try the following from the checkout.</p>
+<pre tabindex="0"><code class="language-sh">python3.13 -m venv .venv
+export DGT_PYTHON="$PWD/.venv/bin/python"
+"$DGT_PYTHON" -m pip install -r requirements.txt
+"$DGT_PYTHON" -B tools/prepare_android.py --fetch
+gradle -p android --console=plain app:assembleDebug host:test app:testDebugUnitTest
+</code></pre>
+<p>The result is <code>android/app/build/outputs/apk/debug/app-debug.apk</code>. Use a disposable device or emulator. The minimum is Android 9 (API 28) on ARM64 or x86-64. A physical board needs USB host mode, adequate power and a working data cable. The <a href="docs/bench.html#android">hardware checklist</a> is separate from the emulator tests.</p>
+<p><code>tools/prepare_android.py</code> checks pinned hashes for the USB driver, chess package, Lite engine and licence before adding them to <code>android/generated/</code>. It renders the pieces from the verified chess wheel. A second run can omit <code>--fetch</code>, and Gradle can use <code>--offline</code> once its dependencies are cached.</p>
+<h3 id="build-signed-releases">Signed releases</h3>
+<p>The Windows release helper uses PowerShell 7.4 or newer, a clean Git checkout and the virtual environment above. It expects a toolchain folder containing <code>jdk/bin/java.exe</code>, <code>gradle/bin/gradle.bat</code> and <code>sdk/</code>. The default is <code>.local/droid</code> in the checkout. Use <code>-ToolchainPath</code> for another location. It keeps Gradle and Android caches in that folder. For an unsigned build on any supported development OS use <code>gradle -p android app:assembleRelease app:lintRelease</code>.</p>
+<p>Only for the <strong>first</strong> signed release of your own distribution, run</p>
+<pre tabindex="0"><code class="language-powershell">pwsh -NoProfile -File tools/build_android.ps1 -FirstSigningKey -Fetch
+</code></pre>
+<p>For updates, omit <code>-FirstSigningKey</code> and keep the same signer. The default identity folder is <code>%LOCALAPPDATA%\PlyKeep\signing</code>. A release maintainer can select an existing location with <code>-SigningDirectory</code>. The password is protected by Windows for the originating user. Keep recovery material private and outside the project. Never attach signing files to an issue or put them in a release.</p>
+<p>The helper builds and lints the release, runs the host and Android unit tests, checks the packaged assets and both ABIs, verifies alignment and signs the APK. The file in <code>dist/</code> includes the Git revision. Use <code>-Candidate</code> for a separate output in the toolchain's <code>candidates/</code> folder. Review <a href="#contribute-prepare-a-release">release instructions</a> before distributing any package.</p>
+<p>Release 1.4.0-beta1 uses version code 5. A build with a different application ID installs separately and has a separate archive and pairing. Android requires a matching signer for updates. Back up before updating and stop on a signing error. Removing the app or clearing storage can erase the only copy of a game.</p>
+<h3 id="build-locked-play">Locked play</h3>
+<p>The connected-device service owns the USB session and a renewable partial wake lock. The archive queue records each new finish before scheduling a background retry. During USB capture the file worker attempts delivery immediately, including when live sharing is off. An acknowledged cursor, pairing and retry window protect the queue against duplicates and stale completions. The live sender observes Wi-Fi availability, idle exit and screen wake. It still requires a fresh recorder state and a pinned PC connection.</p>
+<p>The last screen-off report contains elapsed timings, counters and a Wi-Fi restriction indicator. It stays in process memory. The settings link opens the app details page and requests no new permission. See <a href="#android-check-a-delay-while-locked">the locked trial</a>.</p>
+<h3 id="build-disposable-emulator-bench">Disposable emulator bench</h3>
+<p>The debug app uses <code>org.plykeep.mobile.bench</code> and the instrumentation package uses <code>org.plykeep.mobile.bench.test</code>. The signed release uses <code>org.plykeep.mobile</code>. Bench tests create synthetic scores in the bench app. Use a dedicated disposable emulator with no personal games, pairing or physical USB board.</p>
+<p>For the Windows layout under .local/droid, build the test APKs from the checkout. Use the SDK and Gradle paths from your setup if they differ. Allow an online dependency fetch on the first run. Keep <code>x86_64</code> enabled for the normal emulator workflow.</p>
+<pre tabindex="0"><code class="language-powershell">$root = (Get-Location).Path
+$env:JAVA_HOME = Join-Path $root '.local/droid/jdk'
+$env:ANDROID_HOME = Join-Path $root '.local/droid/sdk'
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+$env:ANDROID_USER_HOME = Join-Path $root '.local/droid/home'
+$env:GRADLE_USER_HOME = Join-Path $root '.local/droid/cache'
+$env:DGT_PYTHON = Join-Path $root '.venv/Scripts/python.exe'
+&amp; .\.venv\Scripts\python.exe -B tools/prepare_android.py --fetch
+&amp; .\.local\droid\gradle\bin\gradle.bat -p android --console=plain app:assembleDebug app:assembleDebugAndroidTest host:test app:testDebugUnitTest
+</code></pre>
+<p>Start the dedicated emulator separately. Confirm its serial in the device listing, then set its actual <code>emulator-&lt;number&gt;</code> serial below. These commands install only the bench packages on that selected emulator.</p>
+<pre tabindex="0"><code class="language-powershell">$adb = Join-Path $env:ANDROID_HOME 'platform-tools/adb.exe'
+&amp; $adb devices
+$serial = 'emulator-5582'
+&amp; $adb -s $serial install -r android/app/build/outputs/apk/debug/app-debug.apk
+&amp; $adb -s $serial install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+&amp; $adb -s $serial shell am instrument -w -e class 'org.dgtledger.mobile.LedgerDeviceTest#suspendedPhoneQuarantinesQueuedMovesUntilRenewedHandshake' org.plykeep.mobile.bench.test/androidx.test.runner.AndroidJUnitRunner
+&amp; .\.venv\Scripts\python.exe -B -m tools.check_android --serial $serial
+&amp; .\.venv\Scripts\python.exe -B -m tools.check_android --serial $serial --busy-once
+</code></pre>
+<p>The end-to-end check in the source checkout (<code>tools/check_android.py</code>) rejects physical devices, uses a temporary desktop library and a loopback receiver, pairs through the emulator host bridge, follows a confirmed score through an outage, two missed heartbeats and a mid-game sharing pause, checks exact USB bytes and moves, then verifies backup and recovery. <code>--busy-once</code> adds a busy-receiver response and verifies that <strong>Sync archive now</strong> retries promptly. Optional <code>--engine &lt;path-to-Stockfish&gt;</code> adds eight-position review and recovered-analysis checks. Android SDK 37 and newer receive the bench local-network permission during this check. The check needs no existing desktop library or user pairing.</p>
+<p>For a standalone offline inspection of an APK, use the actual artifact path.</p>
+<pre tabindex="0"><code class="language-powershell">&amp; .\.venv\Scripts\python.exe -B tools/check_apk.py '.\dist\plykeep-android-&lt;revision&gt;.apk'
+</code></pre>
+<p>The APK checker in the source checkout (<code>tools/check_apk.py</code>) verifies packaged modules, assets, both ABIs and 16 KiB native alignment, and checks for common private-data files. It cannot establish signature validity, exhaustive absence of secrets or runtime behavior. The signed builder performs additional manifest and signature checks. <code>-PphoneOnly</code> is available in the Gradle project for an ARM64-only custom build, and <code>check_apk.py --phone-only</code> matches that inspection. The standard signed builder requires both ABIs.</p>
+<p>The following checks use a disposable local Chrome profile, the APK's own assets and a desktop Python environment with Playwright and python-chess. They exercise stale readings and communication loss, then run the actual offline engine worker and validate its lines. The first check substitutes a message bridge. Use Android itself to test the native bridge and file picker.</p>
+<pre tabindex="0"><code class="language-powershell">$apk = Read-Host 'Full local path of signed APK'
+&amp; .\.venv\Scripts\python.exe -B tools/check_phone_ui.py $apk
+&amp; .\.venv\Scripts\python.exe -B tools/check_phone_engine.py $apk
+</code></pre>
+<p>Emulator, packaging and transfer checks establish software evidence. Long locked play, reset behaviour on this version, reconnect recovery and full-session battery life still need <a href="#android">physical acceptance</a>.</p>
+</article>
+    <footer><small>Keep this guide with the extracted files. External references need internet access.</small>
+      <a href="#top">Back to top</a>
+    </footer>
+  </main>
+</div>
+<script>
+"use strict";
+const header = document.querySelector("header");
+const menu = document.querySelector(".menu");
+const printButton = document.querySelector(".current-print");
+const chapters = Array.from(document.querySelectorAll("article"));
+const links = Array.from(document.querySelectorAll(".index a"));
+const targets = Array.from(document.querySelectorAll("article, #guide h3"))
+  .filter(node => links.some(link => link.hash === "#" + node.id));
+let current = chapters[0];
+let selected = "";
+header.classList.add("enhanced");
+function followReading() {
+  const boundary = header.offsetHeight + 50;
+  let target = targets.findLast(node => node.getBoundingClientRect().top < boundary) || targets[0];
+  // Short final chapters cannot always scroll to the top on a tall display.
+  if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+    target = targets.find(node => location.hash === "#" + node.id && node.getBoundingClientRect().top >= 0)
+      || targets.at(-1);
+  }
+  if (selected === target.id) return;
+  selected = target.id;
+  current = target.closest("article");
+  printButton.title = "Print “" + current.querySelector("h2").textContent + "”";
+  links.forEach(link => {
+    if (link.hash === "#" + selected) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  const rail = document.querySelector("aside");
+  const active = rail.querySelector("[aria-current]");
+  if (!active || !rail.offsetHeight || rail.matches(":focus-within, :hover")) return;
+  const area = rail.getBoundingClientRect();
+  const item = active.getBoundingClientRect();
+  if (item.top < area.top) rail.scrollTop += item.top - area.top - 22;
+  if (item.bottom > area.bottom) rail.scrollTop += item.bottom - area.bottom + 12;
+}
+document.addEventListener("scroll", followReading, {passive:true});
+window.addEventListener("resize", followReading);
+window.addEventListener("hashchange", followReading);
+menu.addEventListener("click", event => {
+  if (event.target.closest("a")) menu.open = false;
+});
+function closeMenuOutside(event) {
+  if (!menu.contains(event.target)) menu.open = false;
+}
+document.addEventListener("click", closeMenuOutside);
+document.addEventListener("focusin", closeMenuOutside);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menu.open) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});
+printButton.hidden = false;
+printButton.addEventListener("click", () => {
+  followReading();
+  const chosen = current;
+  document.body.classList.add("print-one");
+  chosen.classList.add("chosen");
+  try { window.print(); }
+  finally {
+    chosen.classList.remove("chosen");
+    document.body.classList.remove("print-one");
+  }
+});
+const labels = {bash:"Bash",powershell:"PowerShell",ini:"Configuration",sh:"Shell"};
+document.querySelectorAll("pre > code").forEach(code => {
+  const panel = code.parentElement;
+  panel.className = "code";
+  const strip = document.createElement("div");
+  strip.className = "snip";
+  const language = code.className.replace(/^language-/, "");
+  const title = document.createElement("span");
+  title.textContent = labels[language] || language || "Text";
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = "Copy";
+  copy.setAttribute("aria-live","polite");
+  let timer;
+  copy.addEventListener("click", async () => {
+    clearTimeout(timer);
+    // Do not include the trailing newline when pasting into a shell.
+    try {
+      await navigator.clipboard.writeText(code.textContent.replace(/\n$/, ""));
+      copy.textContent = "Copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      if (code.lastChild?.nodeType === Node.TEXT_NODE && code.textContent.endsWith("\n")) {
+        range.setEnd(code.lastChild, code.lastChild.length - 1);
+      }
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      copy.textContent = "Use Ctrl+C";
+    }
+    timer = setTimeout(() => { copy.textContent = "Copy"; }, 4000);
+  });
+  strip.append(title, copy);
+  panel.before(strip);
+});
+followReading();
+</script>
+</body>
+</html>

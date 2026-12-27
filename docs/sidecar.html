@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Wireless recorder for the wooden USB e-Board · PlyKeep</title>
+<style>
+  :root {
+    --paper:#faf9f4; --ink:#172f2b; --muted:#52605d; --green:#006654;
+    --line:#cbd3c9; --accent:#914225; --fog:#f0f2ea; --light:#e4f0e9;
+    --mono:"Cascadia Mono",Consolas,monospace; --serif:Georgia,"Times New Roman",serif;
+  }
+  * { box-sizing:border-box }
+  html { background:var(--paper); color:var(--ink); font:16px/1.55 "Segoe UI",system-ui,sans-serif }
+  body,figure,h1,h2,h3,p,ol,ul { margin:0 }
+  body { padding:0 5vw }
+  main { max-width:1120px; margin:auto; padding-bottom:54px }
+  h1,h2 { font:normal clamp(2rem,4.5vw,3.35rem)/1.07 var(--serif); letter-spacing:-.035em; text-wrap:balance }
+  h1 { font-size:clamp(2.6rem,6.7vw,5.8rem) }
+  h3 { font-size:1.08rem }
+  a { color:var(--green); text-underline-offset:.18em; text-decoration-thickness:1px }
+  a:hover { color:var(--accent) }
+  button,input { font:inherit; color:inherit }
+  button,a,input,label { touch-action:manipulation }
+  button { display:inline-flex; align-items:center; gap:.5rem; border:1px solid var(--line);
+           border-radius:5px; background:transparent; font-weight:600; font-size:.9rem; padding:.55rem 1rem; cursor:pointer }
+  button:hover { background:var(--light); border-color:var(--green) }
+  :focus-visible { outline:3px solid #a7461e; outline-offset:4px }
+  .mast,.brand,.row,nav,footer { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; justify-content:space-between }
+  .mast { border-bottom:1px solid var(--line); min-height:82px; padding:14px 0 }
+  .brand { font:600 1.12rem "Segoe UI",system-ui,sans-serif; gap:.6rem; letter-spacing:-.02em }
+  nav { gap:clamp(1rem,3vw,2.7rem); font-size:.93rem }
+  nav a { color:var(--ink); text-decoration:none; font-weight:550 }
+  nav a:hover { text-decoration:underline }
+  .kicker,.tiny { font:600 .8rem/1.4 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--green) }
+  .kicker { display:flex; gap:.75rem; align-items:center }
+  .kicker:before { content:""; width:1.9rem; height:2px; background:currentColor }
+  .lead { padding:clamp(34px,5vw,65px) 0 28px }
+  .lead h1 { margin:15px 0 19px }
+  .lead p,.sub { color:var(--muted); font-size:clamp(1.03rem,1.6vw,1.24rem); max-width:71ch; text-wrap:pretty }
+  .sub { font-size:1.04rem; margin:13px 0 25px; max-width:78ch }
+  .pending { color:var(--accent) }
+  .wiring { border:1px solid #cfd6c9; background:#f3f4ec; border-radius:12px; overflow:hidden }
+  .drawing { width:100%; display:block; font-family:"Segoe UI",sans-serif }
+  .drawing text { fill:var(--ink); font-size:18px; font-weight:650 }
+  .drawing .note { font-size:16px; font-weight:550; fill:#3f5950 }
+  .drawing .measure { font:600 18px var(--mono); fill:#864126 }
+  .drawing .wire,.drawing .power { fill:none; stroke:#13624e; stroke-width:7; stroke-linejoin:round; stroke-linecap:round }
+  .drawing .power { stroke:#a54c29 }
+  .drawing .wifi { fill:none; stroke:#346780; stroke-width:4; stroke-dasharray:1 9; stroke-linecap:round }
+  .small-diagram { display:none }
+  .wiring figcaption { padding:16px 24px; background:#fcfcf8; display:flex; flex-wrap:wrap; justify-content:space-between;
+                       align-items:center; gap:.7rem 1.6rem; border-top:1px solid var(--line); font-size:.91rem; color:var(--muted) }
+  .legend { display:flex; gap:.5rem 1.5rem; flex-wrap:wrap }
+  .legend span { display:inline-flex; align-items:center; gap:8px; font-weight:600; color:var(--ink) }
+  .legend span:before { content:""; display:inline-block; width:28px; border-top:4px solid #13624e }
+  .legend span:nth-child(2):before { border-color:#a54c29 }
+  .legend span:nth-child(3):before { border-top:4px dotted #346780 }
+  .warning { display:grid; grid-template-columns:2fr 5fr; gap:1rem 2.5rem; align-items:baseline;
+             padding:22px 0 24px; border-bottom:1px solid var(--line) }
+  .warning h2 { color:var(--accent); font:700 1.08rem/1.4 "Segoe UI",system-ui,sans-serif; letter-spacing:normal }
+  .warning p,.part p,.steps p,.measurements p,.checks label { color:var(--muted); text-wrap:pretty }
+  .warning strong,.steps b,.checks b { color:var(--ink) }
+  section { padding-top:clamp(32px,5vw,56px) }
+  section h2 { margin:9px 0 22px }
+  .parts { display:grid; grid-template-columns:1fr 1fr; gap:0 clamp(25px,5vw,58px) }
+  .part { display:grid; grid-template-columns:2.55rem 1fr; border-top:1px solid var(--line); padding:17px 0; align-items:baseline }
+  .part p { font-size:.96rem; margin:4px 0 0 }
+  .part .id { font:500 1rem var(--mono); color:var(--accent) }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem 2.5rem; list-style:none; padding:0 }
+  .steps li { position:relative; border-top:2px solid var(--green); padding-top:14px }
+  .steps p { margin-top:5px; font-size:.96rem }
+  code { background:#edece4; font:.95em var(--mono); color:var(--ink); padding:.1em .3em; white-space:nowrap }
+  .memory { margin-top:24px; background:#f3ede0; padding:18px 22px; border-left:4px solid var(--accent); font-size:.96rem }
+  .memory strong { color:#793d23 }
+  .page-two { margin-top:50px; border-top:1px solid var(--line) }
+  .sheet { display:grid; grid-template-columns:1.3fr 1fr; border:1px solid var(--line); border-radius:10px; overflow:hidden }
+  .entry { padding:clamp(20px,3.5vw,40px); background:#fffefa; min-width:0 }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px 26px }
+  .form-grid label { min-width:0; font-size:.95rem; font-weight:600 }
+  .number { margin-top:6px; display:flex; align-items:center; gap:10px; padding:9px 12px;
+            background:var(--paper); border:1px solid #788c81; border-radius:5px; color:var(--muted); font:1rem var(--mono) }
+  .number input { padding:0; background:none; color:var(--ink); width:100%; font:1.35rem var(--mono);
+                  min-width:0; border:none; font-variant-numeric:tabular-nums }
+  .number:focus-within { outline:3px solid #a7461e; outline-offset:3px }
+  .number input:focus { outline:none }
+  .number:has(input:invalid) { background:#fff0ed; border-color:#a02020 }
+  .entry .row { margin-top:24px }
+  .entry .row span { color:var(--muted); font-size:.9rem }
+  .result { display:flex; flex-direction:column; justify-content:center; padding:clamp(20px,3.5vw,40px);
+            background:var(--ink); color:white; gap:14px; min-width:0 }
+  .result .tiny { color:#c8e6d8 }
+  .result output { font:clamp(2.4rem,5.1vw,4.2rem)/1.05 var(--serif); letter-spacing:-.02em; overflow-wrap:anywhere }
+  .result p { color:#e3ebe8; font-size:.96rem; text-wrap:pretty }
+  .result .hint { color:#fdceac }
+  .result p:empty { display:none }
+  .bar { display:flex; gap:0; width:100%; overflow:hidden; height:10px; border-radius:2px; background:#879893 }
+  .bar[hidden] { display:none }
+  .bar span:first-child { background:#9ad4b1 }
+  .bar span:last-child { background:#eaab76 }
+  .measurements { display:grid; grid-template-columns:1fr 1fr; gap:1rem 2.3rem; margin-top:20px; font-size:.95rem }
+  .measurements b { color:var(--ink) }
+  .checks { padding:0; list-style:none; border-bottom:1px solid var(--line) }
+  .checks li { border-top:1px solid var(--line) }
+  .checks label { display:flex; align-items:flex-start; gap:15px; padding:14px 2px; cursor:pointer }
+  .checks label:hover { background:var(--fog) }
+  .checks input { flex:none; margin:3px 0 0; width:20px; height:20px; accent-color:var(--green); cursor:pointer }
+  .checks label:has(:checked) { background:var(--light) }
+  .count { color:var(--green); font:.95rem var(--mono); margin-bottom:12px }
+  .footer-note,footer { color:var(--muted); font-size:.91rem }
+  .footer-note { margin-top:16px }
+  footer { border-top:1px solid var(--line); padding:19px 0; margin-top:40px }
+  .print-only { display:none }
+  @media (max-width:850px) {
+    .steps { grid-template-columns:1fr; gap:1rem }
+    .steps li { border-top:1px solid var(--line) }
+    .sheet { grid-template-columns:1fr }
+    .result { gap:10px }
+    .number input { font-size:1.2rem }
+  }
+  @media screen and (max-width:740px) {
+    body { padding:0 4.6vw }
+    nav { order:3; width:100%; gap:.9rem }
+    .mast { gap:14px }
+    .parts,.measurements,.warning { grid-template-columns:1fr }
+    .warning { gap:.45rem }
+    .lead .row { gap:.45rem }
+    .desktop-diagram { display:none }
+    .small-diagram { display:block; max-width:430px; margin:auto }
+    .wiring figcaption { padding:14px 16px }
+    .legend { gap:.5rem .85rem; font-size:.85rem }
+    .legend span:before { width:21px }
+    .part { grid-template-columns:2.1rem 1fr }
+    .memory { padding:16px 18px }
+    .form-grid { gap:16px 14px }
+    .form-grid label { display:flex; flex-direction:column; justify-content:space-between; font-size:.88rem }
+    .number { padding:9px 7px; gap:1px; font-size:.88rem }
+    .row h2 { margin-bottom:.3rem }
+    .page-two { margin-top:34px }
+  }
+  @media screen and (max-width:365px) {
+    .form-grid { grid-template-columns:1fr }
+    nav { font-size:.8rem }
+    .brand { font-size:1rem }
+    button { padding:.5rem .6rem }
+    .tiny,.kicker { font-size:.74rem }
+  }
+  @media print {
+    @page { size:A4 portrait; margin:11mm }
+    * { print-color-adjust:exact; -webkit-print-color-adjust:exact }
+    html { font-size:9.4pt; background:white; line-height:1.25 }
+    body,main { padding:0 }
+    nav,button,.screen-only,.small-diagram { display:none }
+    .print-only,.desktop-diagram { display:block }
+    .mast { min-height:0; padding:0 0 6px }
+    .lead { padding:9px 0 }
+    .lead h1 { font-size:25pt; margin:5px 0 }
+    .lead p,.sub { font-size:9.5pt; max-width:none }
+    .sub { margin:8px 0 15px }
+    .tiny,.kicker { font-size:8pt }
+    .wiring { border-radius:5px }
+    .desktop-diagram { height:63mm }
+    .wiring figcaption { padding:7px 10px; font-size:8pt }
+    .legend { gap:12px }
+    .legend span:before { width:16px; border-top-width:3px }
+    .warning { gap:12px; padding:7px 0; grid-template-columns:1fr 2.75fr }
+    .warning p,.steps p,.part p,.memory { font-size:9pt }
+    .part p,.steps p { margin-top:3px }
+    h3,.warning h2 { font-size:9.6pt }
+    .part { padding:6px 0; grid-template-columns:19px 1fr }
+    .parts { gap:0 24px }
+    section { padding-top:12px }
+    section h2 { margin:3px 0 8px; font-size:18.5pt }
+    .steps { grid-template-columns:repeat(3,1fr); gap:16px }
+    .steps li { padding-top:6px; border-color:var(--green) }
+    .memory { margin-top:10px; padding:8px }
+    .page-two { break-before:page; margin-top:0; border:0 }
+    .page-two section:first-child { padding-top:0 }
+    .sheet { grid-template-columns:1.1fr 1fr; break-inside:avoid }
+    .entry,.result { padding:18px }
+    .entry .row { margin-top:12px }
+    .form-grid { gap:14px 18px }
+    .number { border:0; border-bottom:1px solid var(--line); border-radius:0; padding:4px 0; background:none }
+    .result output { font-size:29pt }
+    .result { gap:8px }
+    .checks label { padding:9px 0 }
+    .checks input { width:14px; height:14px; margin:2px 0 0 }
+    .footer-note { margin-top:11px }
+    .print-lines { border-bottom:1px solid var(--line); padding:24px 0 4px; font-size:9pt; color:var(--muted) }
+    footer { padding:12px 0; margin-top:18px }
+    a { text-decoration:underline }
+  }
+</style>
+<noscript><style>#print, #count, #calc button, .result, .screen-only { display:none } .sheet { display:block }</style></noscript>
+</head>
+<body id="top">
+<main>
+  <header class="mast">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="6" fill="#173d34"/>
+        <path d="M7 7h4v4h3V7h4v4h3V7h4v8l-3 2v4H10v-4l-3-2zM8 23h16v2H8z" fill="#faf8ec"/>
+      </svg>
+      PlyKeep
+    </div>
+    <nav aria-label="Contents">
+      <a href="#parts">Parts</a>
+      <a href="#setup">Setup</a>
+      <a href="#runtime">Run time</a>
+      <a href="#test">Bench test</a>
+    </nav>
+    <button type="button" id="print">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M5 7V2h10v5M5 15H2V7h16v8h-3M5 12h10v6H5zM14 9.5h2"/>
+      </svg>
+      Print guide
+    </button>
+    <div class="print-only tiny">Hardware guide · 26 Dec 2026</div>
+  </header>
+  <div class="lead">
+    <div class="row">
+      <span class="kicker">Wooden DGT USB-C e-Board</span>
+      <span class="tiny pending">Design pending hardware tests</span>
+    </div>
+    <h1>The wireless recorder</h1>
+    <p>One USB cable powers the board and carries moves to a battery-powered Raspberry Pi. The Pi records locally, so you can leave the PC off during play and connect over Wi-Fi for review afterwards.</p>
+  </div>
+
+  <!-- Reusable schematic symbols. All artwork and labels are rendered locally. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r=".9" fill="#849989" opacity=".28"/>
+      </pattern>
+      <pattern id="grain" width="80" height="36" patternUnits="userSpaceOnUse">
+        <rect width="80" height="36" fill="#8d5537"/>
+        <path d="M0 6Q30 3 50 6T80 6M0 10Q32 6 56 11L80 10M0 17Q55 13 80 17M0 27Q20 26 40 30T80 27M0 32Q30 31 80 32"
+              fill="none" stroke="#512a18" stroke-width="1.3" opacity=".28"/>
+      </pattern>
+      <pattern id="squares" width="52" height="52" patternUnits="userSpaceOnUse" x="17" y="17">
+        <rect width="52" height="52" fill="#edcb9f"/>
+        <path d="M26 0h26v26H26zM0 26h26v26H0z" fill="url(#grain)"/>
+        <path d="M0 16Q19 11 32 15T52 16M0 36Q14 31 30 35T52 36" fill="none" stroke="#704023" opacity=".15"/>
+      </pattern>
+      <g id="pawn">
+        <path d="M5 21v-2l2-1q3-4 2-7a4.6 4.6 0 1 1 6 0q-1 3 2 7l2 1v2z"/>
+        <path d="M7 18h10M9 12h6"/>
+      </g>
+      <path id="rook" d="M4 3h4v4h2V3h4v4h2V3h4v7l-3 2v5l2 2v2H5v-2l2-2v-5l-3-2zM7 12h10M7 17h10"/>
+      <path id="knight" d="M5 21v-3c0-4 8-5 8-8l-5 3-4-2 3-5 4-1 1-3 3 3q5 1 5 13v3zM9 8h1M6 18h14"/>
+      <path id="bishop" d="M4 21v-2l4-2 1-3q-7-5 3-12 10 7 3 12l1 3 4 2v2zM14 5l-3 4M9 14h6M8 17h8"/>
+      <path id="queen" d="M4 5l5 5 3-8 3 8 5-5-3 12 2 2v2H5v-2l2-2zM7 17h10M7 14h10"/>
+      <path id="king" d="M12 1v7M9 4h6M5 21v-2l2-2q-10-12 5-9 15-3 5 9l2 2v2zM7 17h10M6 14h12M12 8v6"/>
+      <g id="rank">
+        <use href="#rook"/><use href="#knight" x="26"/><use href="#bishop" x="52"/><use href="#queen" x="78"/>
+        <use href="#king" x="104"/><use href="#bishop" x="130"/><use href="#knight" x="156"/><use href="#rook" x="182"/>
+      </g>
+      <g id="pawns">
+        <use href="#pawn"/><use href="#pawn" x="26"/><use href="#pawn" x="52"/><use href="#pawn" x="78"/>
+        <use href="#pawn" x="104"/><use href="#pawn" x="130"/><use href="#pawn" x="156"/><use href="#pawn" x="182"/>
+      </g>
+      <g id="board">
+        <rect x="2" y="5" width="242" height="242" rx="6" fill="#27342f" opacity=".13"/>
+        <rect width="242" height="242" rx="4" fill="url(#grain)" stroke="#593321" stroke-width="2"/>
+        <rect x="13" y="13" width="216" height="216" stroke="#d7a473" fill="#553322" stroke-width="1"/>
+        <rect x="17" y="17" width="208" height="208" fill="url(#squares)"/>
+        <g stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+          <g fill="#212e2b" stroke="#152220">
+            <use href="#rank" x="18" y="18"/><use href="#pawns" x="18" y="44"/>
+          </g>
+          <g fill="#fffaf0" stroke="#563a28">
+            <use href="#pawns" x="18" y="174"/><use href="#rank" x="18" y="200"/>
+          </g>
+        </g>
+      </g>
+      <pattern id="gpio" width="9" height="9" patternUnits="userSpaceOnUse">
+        <circle cx="4" cy="4" r="2.8" fill="#243c33" stroke="#edcf81" stroke-width="1.3"/>
+      </pattern>
+      <g id="pi">
+        <rect x="3" y="5" width="220" height="104" rx="12" fill="#163426" opacity=".14"/>
+        <rect width="220" height="104" rx="12" fill="#1f604a" stroke="#153f30" stroke-width="2"/>
+        <g fill="#edd697" stroke="#a3b393" stroke-width="2">
+          <circle cx="13" cy="13" r="5"/><circle cx="207" cy="13" r="5"/>
+          <circle cx="13" cy="91" r="5"/><circle cx="207" cy="91" r="5"/>
+        </g>
+        <rect x="20" y="1" width="180" height="18" fill="url(#gpio)"/>
+        <rect x="-9" y="31" width="42" height="38" rx="2" fill="#2f3834"/>
+        <rect x="1" y="27" width="38" height="46" rx="2" fill="#b7c8c0" stroke="#142a24"/>
+        <path d="M7 32v36M12 32v36M29 32v36" stroke="#849c91" stroke-width="2"/>
+        <path d="M46 46h26M46 51h26M46 56h26M119 38h12l6 6h18M119 44h10l6 6h20M119 50h8l7 7h21M190 52h14v18h-14"
+              fill="none" stroke="#669881" stroke-width="2"/>
+        <rect x="62" y="25" width="56" height="48" rx="3" fill="#172c27" stroke="#426e60"/>
+        <rect x="69" y="31" width="42" height="36" rx="2" fill="#213c35"/>
+        <circle cx="73" cy="35" r="1.5" fill="#e2ce8c"/>
+        <rect x="145" y="29" width="41" height="32" rx="2" fill="#9eb7ac" stroke="#162c23"/>
+        <path d="M151 45l8 8 8-8-8-8z" fill="#839c90"/>
+        <rect x="30" y="80" width="44" height="26" rx="2" fill="#d2d9d4" stroke="#17382e"/>
+        <path d="M34 101h36" stroke="#61796d" stroke-width="4"/>
+        <rect x="101" y="90" width="24" height="17" rx="2" fill="#d9e1db" stroke="#0e2720"/>
+        <rect x="161" y="90" width="24" height="17" rx="2" fill="#d9e1db" stroke="#0e2720"/>
+        <path d="M105 102h16m44 0h16" stroke="#435e53" stroke-width="3"/>
+        <g text-anchor="middle">
+          <text x="113" y="86" style="fill:#fff;font:700 14px Consolas,monospace">USB</text>
+          <text x="173" y="86" style="fill:#fff;font:700 14px Consolas,monospace">PWR IN</text>
+        </g>
+      </g>
+      <g id="bank">
+        <rect x="2" y="5" width="220" height="74" rx="14" fill="#152f2c" opacity=".15"/>
+        <rect width="220" height="74" rx="14" fill="#344745" stroke="#213932" stroke-width="2"/>
+        <rect x="12" y="10" width="194" height="54" rx="8" fill="#283d39"/>
+        <rect x="159" y="-3" width="28" height="7" rx="2" fill="#162822"/>
+        <path d="M170 32v10M177 32v10M184 32v10M191 32v10" stroke="#b1dfbd" stroke-width="4"/>
+        <text x="24" y="33" style="fill:#fff;font-size:17px">Power bank</text>
+        <text x="24" y="53" style="fill:#c8e6d8;font:600 15px Consolas,monospace">5 V · ≥2.5 A</text>
+      </g>
+      <g id="joint">
+        <rect x="-36" y="-6" width="11" height="12" rx="2" fill="#19604a"/>
+        <rect x="-30" y="-11" width="28" height="22" rx="3" fill="#283935"/>
+        <rect x="-3" y="-9" width="8" height="18" fill="#afc1b9"/>
+        <rect x="2" y="-13" width="34" height="26" rx="4" fill="#fffcf4" stroke="#486158" stroke-width="2"/>
+        <path d="M9-8V8M14-8V8" stroke="#91a69d" stroke-width="2"/>
+      </g>
+      <g id="plug">
+        <rect x="-10" width="20" height="20" rx="4" fill="#233934"/>
+        <rect x="-6" y="16" width="12" height="10" rx="2" fill="#233934"/>
+      </g>
+      <g id="laptop">
+        <rect width="168" height="113" rx="7" fill="#263c37" stroke="#152823" stroke-width="2"/>
+        <rect x="7" y="8" width="154" height="98" rx="2" fill="#f8f7ee"/>
+        <rect x="15" y="16" width="138" height="10" rx="2" fill="#c3d9cc"/>
+        <g fill="none" stroke="#b2c5bb">
+          <path d="M15 40h138M15 54h138M15 68h138M15 82h138M70 34v62"/>
+          <path d="M15 92h138" stroke-width="5"/>
+        </g>
+        <path d="M16 66l19 2 13-9 21 6 8-22 17 9 19-8 11 29 15-5 13-9" fill="none" stroke="#147658" stroke-width="3"/>
+        <circle cx="124" cy="73" r="4" fill="#a84b27"/>
+        <path d="M-15 113h198l-12 10H-3z" fill="#a7b7ae" stroke="#3c5449" stroke-width="2"/>
+        <path d="M64 114h40" stroke="#435e51" stroke-width="3"/>
+      </g>
+    </defs>
+  </svg>
+  <figure class="wiring">
+    <svg class="drawing desktop-diagram" viewBox="0 0 1100 396" role="img" aria-labelledby="wire-title wire-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="wire-title">Wiring the recorder to the wooden DGT board</title>
+      <desc id="wire-desc">The board’s USB-C data lead joins the USB-A socket of the OTG adapter. Its micro-USB plug enters the Pi port labelled USB. A power bank runs the Pi through PWR IN. Keep both at least one metre from the board. A PC reaches the Pi over a local Wi-Fi network.</desc>
+      <rect width="1100" height="396" fill="url(#grid)"/>
+      <g text-anchor="middle">
+        <text x="157" y="56">DGT USB e-Board</text>
+        <text x="653" y="39">Raspberry Pi Zero 2 W</text>
+        <text class="note" x="653" y="61">Local log on microSD</text>
+        <text x="950" y="97">Review PC</text>
+        <text class="note" x="950" y="292">Local network</text>
+        <text class="note" x="950" y="315">2.4 GHz Wi-Fi on Pi</text>
+      </g>
+      <use href="#board" x="36" y="86"/>
+      <path d="M286 94v44m243-44v44M287 129h241m-233-5-8 5 8 5m225-10 8 5-8 5" fill="none" stroke="#a77054" stroke-width="1.7"/>
+      <text class="measure" text-anchor="middle" x="407" y="113">≥ 1 m clear</text>
+      <path class="wire" d="M280 207H364Q383 207 383 226T402 245H631Q656 245 656 220V189"/>
+      <use href="#plug" transform="translate(278 207) rotate(-90)"/>
+      <use href="#joint" transform="translate(456 245)"/>
+      <path class="power" d="M716 188V298"/>
+      <use href="#pi" x="543" y="83"/>
+      <use href="#plug" x="656" y="189"/>
+      <use href="#plug" x="716" y="189"/>
+      <use href="#bank" x="543" y="288"/>
+      <use href="#plug" transform="translate(716 287) rotate(180)"/>
+      <path class="wifi" d="M772 133H793Q814 133 814 155V175Q814 195 835 195H856"/>
+      <use href="#laptop" x="866" y="131"/>
+      <text class="note" x="294" y="186">USB-C</text>
+      <text class="note" x="368" y="290">USB-A plug</text>
+      <text class="note" x="368" y="311">into OTG</text>
+      <text class="note" x="493" y="229">OTG adapter</text>
+      <text class="note" x="733" y="243">5 V</text>
+      <path d="M436 261v10h-32v4" stroke="#617a6e" stroke-width="1.5" fill="none"/>
+    </svg>
+    <svg class="drawing small-diagram" viewBox="0 0 360 603" role="img" aria-labelledby="mobile-title mobile-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="mobile-title">DGT board, USB host and battery wiring</title>
+      <desc id="mobile-desc">Plug the board’s data cable into a micro-USB OTG adapter on the Pi USB port. Connect the battery to PWR IN last. Keep the board at least one metre from the Pi and bank. The Pi uses Wi-Fi to connect to the review PC.</desc>
+      <rect width="360" height="603" fill="url(#grid)"/>
+      <text text-anchor="middle" x="183" y="29">Raspberry Pi Zero 2 W</text>
+      <path class="wire" d="M186 155V167Q186 188 166 188H54Q34 188 34 209V443Q34 464 54 464H102"/>
+      <path class="power" d="M246 155V230"/>
+      <use href="#pi" x="73" y="48"/>
+      <use href="#plug" x="186" y="154"/>
+      <use href="#plug" x="246" y="154"/>
+      <use href="#bank" x="73" y="223"/>
+      <use href="#plug" transform="translate(246 222) rotate(180)"/>
+      <use href="#joint" transform="translate(34 258) rotate(-90)"/>
+      <use href="#board" transform="translate(103 373) scale(.75)"/>
+      <use href="#plug" transform="translate(103 464) rotate(90)"/>
+      <path class="wifi" d="M299 79H326V151"/>
+      <text class="note" text-anchor="end" x="342" y="171">Wi-Fi</text>
+      <text class="note" x="50" y="216">OTG adapter</text>
+      <text class="note" x="48" y="314">USB-A</text>
+      <text class="note" x="44" y="439">USB-C</text>
+      <path d="M273 305h34m-34 59h34m-10-58v57m-5-49 5-8 5 8m-10 41 5 8 5-8" fill="none" stroke="#a77054" stroke-width="1.6"/>
+      <text class="measure" x="134" y="343">≥ 1 m clear</text>
+      <text x="193" y="583" text-anchor="middle">DGT USB e-Board</text>
+    </svg>
+    <figcaption>
+      <div class="legend">
+        <span>USB power + data</span><span>Bank to Pi</span><span>Wi-Fi to PC</span>
+      </div>
+      <span>Connection diagram · dimensions illustrative</span>
+    </figcaption>
+  </figure>
+  <aside class="warning">
+    <h2>Allow at least 1 m of clearance</h2>
+    <p>Measure from the nearest board edge to <strong>both the Pi and the bank</strong>. Keep screens and other power supplies equally far away. A non-metal table without metal framing underneath helps prevent false piece readings. <a target="_blank" rel="noopener noreferrer" href="https://www.digitalgametechnology.com/faq/home-use-e-boards/why-does-the-position-of-the-pieces-on-screen-not-match-with-the-actual-position-on-the-board">DGT interference advice</a></p>
+  </aside>
+
+  <section id="parts" aria-labelledby="parts-title">
+    <div class="kicker">01 · Parts</div>
+    <h2 id="parts-title">What goes on the table</h2>
+    <div class="parts">
+      <div class="part">
+        <span class="id">A</span>
+        <div><h3>Wooden DGT board &amp; original cable</h3>
+          <p>Use DGT e-Pieces and a USB-C to USB-A <b>data</b> lead. The walnut kit lists 1.8 m. Check the plugs on your cable and leave slack. <a target="_blank" rel="noopener noreferrer" href="https://www.digitalgametechnology.com/products/home-use-e-boards/usb-e-board-walnut-in-gift-box">DGT specifications</a></p>
+        </div>
+      </div>
+      <div class="part">
+        <span class="id">B</span>
+        <div><h3>Raspberry Pi Zero 2 W &amp; case</h3>
+          <p>Use 2.4 GHz Wi-Fi and a vented plastic case with both micro-USB ports accessible. Set the Pi beside the bank. <a target="_blank" rel="noopener noreferrer" href="https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/">Pi specifications</a></p>
+        </div>
+      </div>
+      <div class="part">
+        <span class="id">C</span>
+        <div><h3>microSD card &amp; setup reader</h3>
+          <p>Use a high-endurance 32 GB card with <a target="_blank" rel="noopener noreferrer" href="https://www.raspberrypi.com/software/operating-systems/">Raspberry Pi OS Lite, 64-bit</a>. Log to the card and back up to your PC.</p>
+        </div>
+      </div>
+      <div class="part">
+        <span class="id">D</span>
+        <div><h3>One USB On-The-Go host adapter</h3>
+          <p>Use a <a target="_blank" rel="noopener noreferrer" href="https://www.raspberrypi.com/products/micro-usb-male-to-usb-a-female-cable/">micro-USB plug to USB-A socket OTG adapter</a>. The Pi hosts the board. Leave the clock socket free.</p>
+        </div>
+      </div>
+      <div class="part">
+        <span class="id">E</span>
+        <div><h3>Certified 5 V power bank</h3>
+          <p>Choose regulated <b>5 V at 2.5 A or more on one port</b>. Check the per-port rating, support for long idle periods and a visible charge indicator. <a target="_blank" rel="noopener noreferrer" href="https://pip-assets.raspberrypi.com/categories/584-raspberry-pi-zero-2-w/documents/RP-008359-DS-1-raspberry-pi-zero-2-w-product-brief.pdf#page=3">Pi power specification</a></p>
+        </div>
+      </div>
+      <div class="part">
+        <span class="id">F</span>
+        <div><h3>Short power lead &amp; USB meter</h3>
+          <p>For a USB-A bank, use a USB-A to micro-USB lead. Use one 5 V supply only. Choose a lead and meter rated for its full current. <a href="#runtime">Run-time worksheet</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="setup" aria-labelledby="setup-title">
+    <div class="kicker">02 · Setup</div>
+    <h2 id="setup-title">Connect the board before power</h2>
+    <ol class="steps">
+      <li><h3>1. Wire the data path</h3>
+        <p>With the bank disconnected, insert the prepared card. Plug USB-C into the DGT, USB-A into the adapter and the adapter into the Pi’s <b>USB</b> port. Secure loose leads.</p>
+      </li>
+      <li><h3>2. Start the recorder</h3>
+        <p>Connect the bank to <b>PWR IN</b> last. Check the Pi’s date, selected board and starting position. Connecting a USB device after boot can restart a Zero. <a target="_blank" rel="noopener noreferrer" href="https://www.raspberrypi.com/documentation/computers/getting-started.html#raspberry-pi-zero-usb-devices">Pi USB guidance</a></p>
+      </li>
+      <li><h3>3. Save and shut down</h3>
+        <p>Check the final move and copy the finished game to the PC. Run <code>sudo poweroff</code> on the Pi. Wait for shutdown to finish before unplugging the bank or board. <a target="_blank" rel="noopener noreferrer" href="https://www.raspberrypi.com/documentation/computers/getting-started.html#shutdown-options-from-the-command-line">Pi shutdown</a></p>
+      </li>
+    </ol>
+    <aside class="memory">
+      <strong>Save a separate copy.</strong> DGT describes a <a target="_blank" rel="noopener noreferrer" href="https://www.digitalgametechnology.com/faq/home-use-e-boards/how-does-a-dgt-e-board-store-game-information">circular buffer of about 500 moves</a>. Its <a target="_blank" rel="noopener noreferrer" href="https://www.digitalgametechnology.com/faq/home-use-e-boards/can-i-use-battery-power-for-the-e-board">battery FAQ</a> says power loss erases it. Its <a target="_blank" rel="noopener noreferrer" href="https://download.livechesscloud.com/doc/MAN_71006_Livechess2_v1.0.pdf#page=26">LiveChess 2 manual, p. 25</a> says existing moves survive. Verify the Pi log before power-down. After an outage, check the log first, then try <a target="_blank" rel="noopener noreferrer" href="https://s3.eu-central-1.amazonaws.com/digital-game-technology-2021/downloads/Manuals/User-Manual-DGT-USB-e-Board.pdf#page=4">LiveChess → Games → PGN export</a> on the PC. Recovery is uncertain.
+    </aside>
+  </section>
+  <div class="page-two">
+    <section id="runtime" aria-labelledby="runtime-title">
+      <div class="kicker">03 · Power worksheet</div>
+      <h2 id="runtime-title">How long could it run?</h2>
+      <p class="sub">These are example inputs. The combined load of the Pi and board is unmeasured. Enter your bank’s capacity and a reading from the full setup to plan your session.</p>
+      <div class="sheet">
+        <form id="calc" class="entry" autocomplete="off" aria-label="Battery inputs">
+          <div class="form-grid">
+            <label>Bank capacity
+              <span class="number"><input type="number" inputmode="decimal" id="capacity" value="37" min="0.01" step="any" required aria-describedby="energy-help">Wh</span>
+            </label>
+            <label>Average load
+              <span class="number"><input type="number" inputmode="decimal" id="load" value="2.5" min="0.01" step="any" required aria-describedby="load-help">W</span>
+            </label>
+            <label>Conversion efficiency
+              <span class="number"><input type="number" inputmode="decimal" id="efficiency" value="80" min="0.01" max="100" step="any" required aria-describedby="energy-help">%</span>
+            </label>
+            <label>Reserve for shutdown
+              <span class="number"><input type="number" inputmode="decimal" id="reserve" value="20" min="0" max="99.99" step="any" required>%</span>
+            </label>
+          </div>
+          <div class="row">
+            <span id="input-label">Example values</span>
+            <button type="reset">Reset example</button>
+          </div>
+        </form>
+        <div class="result">
+          <span class="tiny" id="estimate-label">Estimated play time with reserve</span>
+          <output id="hours" for="capacity load efficiency reserve" aria-labelledby="estimate-label">≈ 9.5 h</output>
+          <div class="bar" id="bar" aria-hidden="true">
+            <span id="available-bar" style="width:64%"></span>
+            <span id="reserve-bar" style="width:16%"></span>
+          </div>
+          <p id="breakdown">23.7 Wh for play · 5.9 Wh held back · 7.4 Wh conversion loss</p>
+          <p class="hint" id="tip" role="status"></p>
+        </div>
+      </div>
+      <noscript><p class="footer-note">Enable JavaScript for live estimates. The example uses 37 Wh × 0.80 × 0.80 ÷ 2.5 W ≈ 9.5 h.</p></noscript>
+      <div class="measurements">
+        <p id="load-help"><b>Measure the full load.</b> Before boot, put the meter between the bank and PWR IN. Include idle time, moves and Wi-Fi transfers. Divide delivered Wh by elapsed hours for average W. A bank-side meter cannot show all voltage drops at the Pi. The Zero lacks a low-voltage detector. <a target="_blank" rel="noopener noreferrer" href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#power-supply-warnings">Pi power warnings</a></p>
+        <p id="energy-help"><b>Read the capacity label.</b> Start with the bank’s rated Wh. For example, 10,000 mAh at 3.7 V gives 37 Wh before losses. Use the cell voltage for this calculation. If you have measured USB output Wh, enter that figure with 100% efficiency to count losses once. <a target="_blank" rel="noopener noreferrer" href="https://service.anker.com/eu/article-description/Why-Is-the-Rated-Capacity-Marked-on-a-Power-Bank-Lower-than-Expected">Capacity example</a></p>
+      </div>
+      <p class="footer-note"><b>Calculation</b> &nbsp; Hours ≈ capacity (Wh) × efficiency × (1 − reserve) ÷ average watts. The worksheet divides each percentage by 100.</p>
+      <aside class="memory">
+        <strong>Bank safety.</strong> Use a protected commercial unit with verifiable safety certification. Check model recalls and follow its manual. Keep it uncovered and charge separately on a non-flammable surface. Stop use if it overheats, swells or shows damage. <a target="_blank" rel="noopener noreferrer" href="https://www.productsafety.gov.au/consumers/be-safe-around-the-home/safely-use-batteries-and-technology/power-banks-guide">ACCC power bank advice</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.ul.com/news/setting-standard-ul-introduces-first-dedicated-safety-standard-ul-2056-power-bank-industry">UL 2056</a>
+      </aside>
+    </section>
+    <section id="test" aria-labelledby="test-title">
+      <div class="kicker">04 · Bench test</div>
+      <div class="row">
+        <h2 id="test-title">Before the first real game</h2>
+        <span id="count" class="count" role="status">0 of 5 checked</span>
+      </div>
+      <ul class="checks">
+        <li><label><input type="checkbox"><span><b>Check the board directly.</b> On the PC, confirm all 32 starting pieces. Record <b>1. e4 e5 2. Nf3 Nc6</b> and replay all four half-moves. Stop recording and disconnect before wiring the unpowered Pi.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Repeat on battery.</b> Start with the board connected. Verify the same moves and final position from the Pi’s saved game. Complete three cold boots with clean shutdowns and confirm the earlier game survives.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Check for false readings.</b> In a test session, move an e-Piece across all 64 squares. Compare the raw board readings with the physical squares while Wi-Fi is busy. If pieces appear or vanish, increase clearance and repeat on another table.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Test a Wi-Fi outage.</b> With the recorder already running, switch off a dedicated test hotspot for several moves. Reconnect and verify every move appears exactly once in the exported PGN. Leave the USB leads in place throughout.</span></label></li>
+        <li><label><input type="checkbox"><span><b>Rehearse the full session.</b> After a clean shutdown, remove the meter and start up again. Run for the intended game length, including a long idle stretch. Check for auto-off, resets, gaps or heat. Back up and shut down within the planned reserve.</span></label></li>
+      </ul>
+      <p class="footer-note">Use disposable games for these tests. Keep a manual score if any check fails. <span class="screen-only">Print or save as PDF to keep your entries. This page stores no data. Source links open online in a new tab.</span></p>
+      <div class="print-only print-lines">Test date · Board / firmware · Bank model</div>
+      <div class="print-only print-lines">Elapsed time · Meter reading · Issues observed</div>
+    </section>
+    <footer>
+      <span>PlyKeep · Independent build guide</span>
+      <span>Sources checked 26 Dec 2026</span>
+      <a class="screen-only" href="#top">Back to top ↑</a>
+    </footer>
+  </div>
+</main>
+<script>
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const fields = ["capacity", "load", "efficiency", "reserve"].map(byId);
+  const checks = Array.from(document.querySelectorAll(".checks input"));
+  const oneDecimal = new Intl.NumberFormat("en", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const formatEnergy = value => value > 0 && value < 0.05 ? "<0.1 Wh" : oneDecimal.format(value) + " Wh";
+
+  function estimate() {
+    const [wh, watts, efficiency, reserve] = fields.map(input => input.valueAsNumber);
+    const available = wh * (efficiency / 100);
+    const held = available * (reserve / 100);
+    const hours = (available - held) / watts;
+    const isExample = fields.every(input => input.value === input.defaultValue);
+    byId("input-label").textContent = isExample ? "Example values" : "Edited values";
+    const invalid = fields.some(input => !input.validity.valid) || !Number.isFinite(hours);
+    byId("bar").hidden = invalid;
+    if (invalid) {
+      byId("hours").textContent = "—";
+      byId("breakdown").textContent = "";
+      byId("tip").textContent = "Enter at least 0.01 Wh and 0.01 W, efficiency from 0.01 to 100%, and reserve from 0 to 99.99%.";
+      return;
+    }
+    byId("hours").textContent = hours < 0.05 ? "< 0.1 h" : "≈ " + oneDecimal.format(hours) + " h";
+    byId("available-bar").style.width = (efficiency * (1 - reserve / 100)) + "%";
+    byId("reserve-bar").style.width = (efficiency * reserve / 100) + "%";
+    byId("breakdown").textContent = formatEnergy(available - held) + " for play · " +
+      formatEnergy(held) + " held back · " + formatEnergy(wh - available) + " conversion loss";
+    byId("tip").textContent = wh >= 1000 ? "Check the bank label. This field uses Wh. For example, 10,000 mAh at 3.7 V gives 37 Wh."
+      : watts >= 12.5 ? "At 5 V this averages at least 2.5 A. Check the setup and meter before use."
+      : reserve === 0 ? "Allow time for a clean shutdown." : "";
+  }
+  function countChecked() {
+    const done = checks.filter(box => box.checked).length;
+    byId("count").textContent = done + " of " + checks.length + " checked";
+  }
+
+  byId("print").addEventListener("click", () => window.print());
+  byId("calc").addEventListener("submit", event => event.preventDefault());
+  byId("calc").addEventListener("input", estimate);
+  byId("calc").addEventListener("reset", event => {
+    event.preventDefault();
+    for (const input of fields) input.value = input.defaultValue;
+    estimate();
+  });
+  for (const check of checks) check.addEventListener("change", countChecked);
+  window.addEventListener("pageshow", () => { estimate(); countChecked(); });
+</script>
+</body>
+</html>

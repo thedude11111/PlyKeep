@@ -1,0 +1,13 @@
+// A real loopback HttpsServer tests the sender against the desktop JDK's TLS stack.
+// Android's boot classpath intentionally has no com.sun.net.httpserver package.
+plugins { id 'java' }
+sourceSets {
+    main.java {
+        srcDir '../app/src/main/java'
+        include '**/PhoneClient.java'
+    }
+}
+dependencies {
+    implementation 'org.json:json:20261213'
+    testImplementation 'junit:junit:4.13.2'
+}

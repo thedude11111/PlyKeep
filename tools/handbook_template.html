@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PlyKeep · Owner’s handbook</title>
+<style>
+:root {
+  --ink:#192e28; --green:#234f42; --mint:#e1ede5; --paper:#f6f5f0; --page:#fffefa;
+  --muted:#55665e; --line:#d9ddd4; --gold:#82521b; --serif:Georgia,"Times New Roman",serif;
+  color:var(--ink); background:var(--paper);
+  font:16px/1.64 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  scroll-padding-top:96px;
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,ul,ol,p,pre { margin:0 }
+body { overflow-wrap:anywhere }
+h1,h2,h3,.brand { font-family:var(--serif); line-height:1.14; letter-spacing:-.025em }
+h1,h2,h3 { font-weight:normal }
+h1 { font-size:clamp(2rem,4vw,3.1rem) }
+h2 { font-size:clamp(1.8rem,3vw,2.35rem); margin-bottom:1.1rem }
+h3 { font-size:1.48rem; margin:1.8em 0 .75em }
+a { color:var(--green); text-underline-offset:.18em; text-decoration-thickness:.07em }
+a:hover { color:var(--gold) }
+button,summary { font:inherit; cursor:pointer; color:inherit }
+button { border:1px solid var(--line); border-radius:8px; background:var(--page); padding:.42em .8em }
+button:hover,summary:hover { background:var(--mint); color:var(--ink) }
+:focus-visible { outline:3px solid #aa6200; outline-offset:3px }
+.wrap { width:min(1160px,92%); margin:auto }
+.skip {
+  position:fixed; z-index:9; top:-160px; left:12px; background:white;
+  padding:12px; border-radius:6px;
+}
+.skip:focus { top:10px }
+header {
+  background:var(--page); border-bottom:1px solid var(--line);
+  position:sticky; top:0; z-index:5;
+}
+.bar,.brand,.bar-group,.actions,.snip,.tool-links a { display:flex; align-items:center }
+.bar { justify-content:space-between; min-height:72px; gap:8px }
+.brand { gap:10px; font-size:1.6rem; color:var(--ink); font-weight:bold; text-decoration:none }
+.brand svg { width:36px; height:36px; flex-shrink:0 }
+.bar-group { gap:20px }
+.bar-group span { font-size:.9rem; color:var(--muted); border-left:1px solid var(--line); padding-left:20px }
+.mobile { display:none }
+.menu summary { padding:7px 10px; border-radius:7px; font-weight:600; font-size:.92rem }
+small,.caption { font-size:.86rem; color:var(--muted) }
+.current-print { font-size:.9rem; font-weight:600 }
+.layout {
+  display:grid; grid-template-columns:236px minmax(0,1fr);
+  gap:clamp(24px,4.5vw,70px); align-items:start; margin:32px auto 72px;
+}
+aside { position:sticky; top:100px; max-height:calc(100svh - 118px); overflow:auto; scrollbar-width:thin }
+.index { padding:4px 12px 6px 5px }
+.index p,.eyebrow,.snip span {
+  font-size:.7rem; font-weight:700; color:var(--muted); text-transform:uppercase;
+  letter-spacing:.14em;
+}
+.index p { margin:13px 0 5px 10px }
+.index p:first-child { margin-top:0 }
+.index a {
+  display:block; padding:4px 10px; font-size:.91rem; line-height:1.55; border-radius:7px;
+  text-decoration:none; color:var(--ink);
+}
+.index a:hover { background:#e9eae4 }
+.index a[aria-current] { background:var(--mint); color:#123e32; font-weight:650 }
+article:target > h2, h3:target { text-decoration:underline; text-decoration-color:#b1cbbd; text-underline-offset:.2em }
+.cover {
+  display:grid; grid-template-columns:1fr 142px; align-items:center;
+  gap:14px; background:var(--green); color:white; border-radius:18px;
+  padding:clamp(22px,3.7vw,46px);
+}
+.eyebrow { color:#d0e5d7; margin-bottom:14px }
+.cover p:not(.eyebrow) { font-size:1rem; margin:14px 0 20px; max-width:54ch; color:#eff6f0 }
+.emblem { width:100%; border-radius:15px }
+.actions { gap:12px 22px; flex-wrap:wrap }
+.actions a { color:white; font-size:.95rem; font-weight:600; text-decoration-thickness:1px }
+.actions a:first-child {
+  color:var(--ink); background:#fff8e7; padding:10px 18px; border-radius:9px;
+  text-decoration:none;
+}
+.actions a:hover { color:#f8d89c }
+.actions a:first-child:hover { color:var(--ink); background:#f8d89c }
+.actions a:focus-visible { outline-color:#ffe3a1 }
+.tool-links {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px;
+  margin:14px 0 30px;
+}
+.tool-links a {
+  gap:10px; padding:14px; border-radius:10px; border:1px solid var(--line);
+  background:var(--page); font-weight:600; font-size:.92rem; text-decoration:none;
+}
+.tool-links a:hover { background:var(--mint); color:var(--green) }
+.tool-links svg { width:22px; height:22px; flex-shrink:0 }
+article {
+  margin-bottom:22px; border-radius:16px; background:var(--page);
+  border:1px solid var(--line); padding:clamp(24px,3.8vw,50px);
+}
+article p,article ol,article ul,.table-wrap,article pre { margin:1em 0 }
+article p:last-child,article li>:last-child { margin-bottom:0 }
+article ul,article ol { padding-left:1.55em }
+li+li { margin-top:.82em }
+li::marker { color:var(--green); font-weight:650; font-variant-numeric:tabular-nums }
+li>p:first-child { margin-top:0 }
+article strong { font-weight:650; color:#162a23 }
+.setup { background:#f8f0dd; padding:12px 16px; border-left:3px solid #af7634; border-radius:0 8px 8px 0 }
+article img { display:block; max-width:min(100%,530px); height:auto; margin:1em auto 0 }
+.caption { text-align:center; margin-top:0 }
+.table-wrap { border:1px solid var(--line); border-radius:9px; overflow:hidden }
+.field { display:none }
+table { border-collapse:collapse; width:100%; font-size:.92rem; line-height:1.5 }
+th,td { padding:.8rem; border-bottom:1px solid var(--line); vertical-align:top; text-align:left }
+th { background:#edf2ed; font-weight:650 }
+td { min-width:8rem }
+tr:last-child td { border:0 }
+tr:nth-child(even) { background:#faf9f5 }
+code { font: .88em/1.55 Consolas,"SFMono-Regular",monospace }
+:not(pre)>code {
+  padding:.13em .32em; border-radius:5px; background:#efefea;
+  box-decoration-break:clone; -webkit-box-decoration-break:clone;
+}
+code.filename { background:var(--mint); color:#143c31; font-weight:bold }
+pre {
+  overflow:auto; padding:16px; border-radius:10px; color:#f5f8ef;
+  background:#192e28; white-space:pre; overflow-wrap:normal;
+}
+pre:focus-visible { outline-offset:2px }
+.snip {
+  justify-content:space-between; flex-wrap:wrap; gap:8px; background:#264338;
+  padding:8px 14px; margin-top:1rem; border-radius:10px 10px 0 0;
+}
+.snip span { color:#e8efe8 }
+.snip+.code { margin-top:0; border-top-left-radius:0; border-top-right-radius:0 }
+.snip button { padding:5px 12px; color:white; border-color:#88a899; background:transparent; font-size:.86rem }
+.snip button:hover { background:white; color:var(--ink) }
+.snip button:focus-visible { outline-color:#ffe3a1 }
+footer { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-block:28px; flex-wrap:wrap }
+[hidden] { display:none!important }
+@media (min-width:961px) and (max-height:850px) {
+  .index a { line-height:1.4; padding-block:3px }
+  .index p { margin-block:10px 3px }
+}
+@media (max-width:1100px) {
+  .layout { grid-template-columns:205px minmax(0,1fr); gap:24px }
+  .tool-links a { padding:12px 8px; gap:7px; font-size:.86rem }
+  .cover { grid-template-columns:1fr 108px }
+}
+@media (max-width:960px) {
+  .layout { display:block; width:min(760px,92%); margin:22px auto 46px }
+  aside,.bar-group span { display:none }
+  .mobile { display:block }
+  header:not(.enhanced) { position:static }
+  .enhanced .menu nav {
+    position:absolute; inset:100% 0 auto;
+    background:var(--page); max-height:calc(100svh - 86px); overflow:auto;
+    padding:15px max(14px,4%); box-shadow:0 13px 15px #192e2820; border-top:1px solid var(--line);
+  }
+  .menu:not([open]) nav { display:none }
+  header:not(.enhanced) .bar:has(details[open]) { display:block; padding-block:10px }
+  .index a { padding-block:10px }
+  .bar { min-height:60px }
+  .current-print { display:none }
+  .brand { font-size:1.35rem }
+  .brand svg { width:32px; height:32px }
+  :root { scroll-padding-top:76px }
+}
+@media (max-width:700px) {
+  .cover { grid-template-columns:1fr }
+  .emblem { display:none }
+  .tool-links { grid-template-columns:1fr 1fr; margin-bottom:18px; gap:8px }
+  .tool-links a { padding:12px; font-size:.92rem }
+  .layout { margin-top:15px }
+  article { padding:20px }
+  td { min-width:0 }
+  th,td { padding:.55rem }
+  article p, article li { font-size:.98rem }
+}
+@media screen and (max-width:620px) {
+  .stacked thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .stacked table,.stacked tbody,.stacked tr,.stacked td { display:block }
+  .stacked td { border:none; padding:9px 12px; font-size:.96rem }
+  .stacked tr+tr { border-top:1px solid var(--line) }
+  .stacked td:first-child { background:var(--mint); font-weight:600 }
+  .field { display:block; font-size:.8rem; font-weight:600; color:#475950; margin-bottom:3px }
+}
+@media (max-width:440px) {
+  .brand { gap:7px; font-size:1.23rem }
+  .brand svg { width:28px; height:28px }
+  .menu summary { padding:7px 5px }
+  .actions { display:grid; align-items:start; justify-items:start }
+  .eyebrow { letter-spacing:.1em; font-size:.69rem }
+  .tool-links a { padding:11px 9px; font-size:.83rem }
+  .tool-links svg { width:18px; height:18px }
+  article { padding:16px }
+  article ol,article ul { padding-left:1.25rem }
+  article pre { padding:12px }
+  .snip { padding:9px 11px }
+}
+@page { size:A4; margin:15mm 14mm }
+@media print {
+  :root { font:10pt/1.42 "Segoe UI",Arial,sans-serif; color:black; background:white }
+  header,.skip,.cover,.tool-links,aside,footer,.snip { display:none!important }
+  .layout,main,.wrap { width:100%; margin:0; display:block }
+  article { border:0; margin:0; padding:0; break-before:page }
+  article::before { content:"PlyKeep  /  Owner’s handbook"; display:block; margin-bottom:5mm;
+    padding-bottom:2mm; border-bottom:1px solid #777; font-size:9pt; color:#35463a }
+  h2,h3,h4,.caption { break-after:avoid }
+  article .caption { break-before:avoid }
+  h2 { font-size:20pt }
+  h3 { font-size:14pt; margin:1em 0 .4em }
+  article p,article ol,article ul,.table-wrap,article pre { margin-block:.7em }
+  li+li { margin-top:.55em }
+  article:target > h2,h3:target { text-decoration:none }
+  .setup { break-inside:avoid; padding:2mm 3mm }
+  a { color:black; text-underline-offset:1px }
+  article p,article li { font-size:10pt; orphans:2; widows:2 }
+  article img { max-height:115mm; max-width:100%; object-fit:contain; break-inside:avoid }
+  .table-wrap { border:none; border-radius:0; overflow:visible }
+  .table-wrap table,td { min-width:0; font-size:9pt }
+  th,td,tr:last-child td { border:1px solid #bbb; padding:2mm }
+  tr,li { break-inside:avoid }
+  pre,pre code {
+    background:white; color:black; white-space:pre-wrap; overflow-wrap:anywhere;
+    font:8pt/1.35 Consolas,monospace; overflow:visible;
+  }
+  pre { padding:2.5mm; border:1px solid #aaa; break-inside:avoid }
+  .print-one article:not(.chosen) { display:none }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#guide">Skip to the instructions</a>
+<header>
+  <div class="wrap bar">
+    <div class="bar-group">
+      <a class="brand" href="#top"><!--ICON--> PlyKeep</a>
+      <span>Owner’s handbook</span>
+    </div>
+    <button class="current-print" type="button" hidden>Print chapter</button>
+    <details class="menu mobile">
+      <summary>Contents</summary>
+      <nav class="index" aria-label="Chapters"><!--INDEX--></nav>
+    </details>
+  </div>
+</header>
+<div class="wrap layout">
+  <aside><nav class="index" aria-label="Chapters"><!--INDEX--></nav></aside>
+  <main>
+    <section class="cover" aria-labelledby="welcome">
+      <div>
+        <p class="eyebrow">Wooden DGT USB e-Board</p>
+        <h1 id="welcome">Record your first game</h1>
+        <p>Connect the board to your Android phone to record and analyse games offline. Keep a Windows library over home Wi-Fi.</p>
+        <div class="actions">
+          <a href="#android">Start on Android</a>
+          <a href="#guide-start-on-this-pc">Start on Windows</a>
+          <a href="#pi">Build the Wi-Fi recorder</a>
+        </div>
+      </div>
+      <svg class="emblem" aria-hidden="true" viewBox="0 0 144 144">
+        <defs>
+          <pattern id="checkers" width="72" height="72" patternUnits="userSpaceOnUse">
+            <path d="M0 0h36v36H0zm36 36h36v36H36z" fill="#e7efe3" opacity=".14"/>
+          </pattern>
+        </defs>
+        <rect width="144" height="144" fill="#183e33"/>
+        <rect width="144" height="144" fill="url(#checkers)"/>
+        <g transform="translate(10 9) scale(2.2)">
+          <path fill="#f8f2de" d="M13 12h7v7h5v-7h6v7h5v-7h7v12l-5 4 2 10H16l2-10-5-4zM13 41h30v4H13z"/>
+          <path fill="none" stroke="#224b3f" stroke-width="2.3" d="M17 26h22"/>
+        </g>
+      </svg>
+    </section>
+    <nav class="tool-links" aria-label="Worksheets and plans">
+      <a href="docs/bench.html">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 5H4v16h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6"/>
+        </svg>Board test
+      </a>
+      <a href="docs/table-card.html">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 4 9 2 9-2v15l-9 2-9-2zM12 6v15M6 9l3 .6M15 10l3-.6M6 13l3 .6M15 14l3-.6"/>
+        </svg>Table card
+      </a>
+      <a href="docs/sidecar.html" title="Wiring diagram and battery runtime calculator">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 3v5M13 3v5M4 8h12v2a6 6 0 0 1-12 0zM10 16v2a3 3 0 0 0 3 3h3a4 4 0 0 0 4-4v-1"/>
+        </svg>Wiring &amp; power
+      </a>
+      <a href="hardware/tray.pdf">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16v16H4zM8 4v4M12 4v2M16 4v4M4 12h4M4 16h2m10-3v4h-4"/>
+        </svg>Tray PDF
+      </a>
+    </nav>
+    <!--CHAPTERS-->
+    <footer><small>Keep this guide with the extracted files. External references need internet access.</small>
+      <a href="#top">Back to top</a>
+    </footer>
+  </main>
+</div>
+<script>
+"use strict";
+const header = document.querySelector("header");
+const menu = document.querySelector(".menu");
+const printButton = document.querySelector(".current-print");
+const chapters = Array.from(document.querySelectorAll("article"));
+const links = Array.from(document.querySelectorAll(".index a"));
+const targets = Array.from(document.querySelectorAll("article, #guide h3"))
+  .filter(node => links.some(link => link.hash === "#" + node.id));
+let current = chapters[0];
+let selected = "";
+header.classList.add("enhanced");
+function followReading() {
+  const boundary = header.offsetHeight + 50;
+  let target = targets.findLast(node => node.getBoundingClientRect().top < boundary) || targets[0];
+  // Short final chapters cannot always scroll to the top on a tall display.
+  if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+    target = targets.find(node => location.hash === "#" + node.id && node.getBoundingClientRect().top >= 0)
+      || targets.at(-1);
+  }
+  if (selected === target.id) return;
+  selected = target.id;
+  current = target.closest("article");
+  printButton.title = "Print “" + current.querySelector("h2").textContent + "”";
+  links.forEach(link => {
+    if (link.hash === "#" + selected) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  const rail = document.querySelector("aside");
+  const active = rail.querySelector("[aria-current]");
+  if (!active || !rail.offsetHeight || rail.matches(":focus-within, :hover")) return;
+  const area = rail.getBoundingClientRect();
+  const item = active.getBoundingClientRect();
+  if (item.top < area.top) rail.scrollTop += item.top - area.top - 22;
+  if (item.bottom > area.bottom) rail.scrollTop += item.bottom - area.bottom + 12;
+}
+document.addEventListener("scroll", followReading, {passive:true});
+window.addEventListener("resize", followReading);
+window.addEventListener("hashchange", followReading);
+menu.addEventListener("click", event => {
+  if (event.target.closest("a")) menu.open = false;
+});
+function closeMenuOutside(event) {
+  if (!menu.contains(event.target)) menu.open = false;
+}
+document.addEventListener("click", closeMenuOutside);
+document.addEventListener("focusin", closeMenuOutside);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menu.open) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});
+printButton.hidden = false;
+printButton.addEventListener("click", () => {
+  followReading();
+  const chosen = current;
+  document.body.classList.add("print-one");
+  chosen.classList.add("chosen");
+  try { window.print(); }
+  finally {
+    chosen.classList.remove("chosen");
+    document.body.classList.remove("print-one");
+  }
+});
+const labels = {bash:"Bash",powershell:"PowerShell",ini:"Configuration",sh:"Shell"};
+document.querySelectorAll("pre > code").forEach(code => {
+  const panel = code.parentElement;
+  panel.className = "code";
+  const strip = document.createElement("div");
+  strip.className = "snip";
+  const language = code.className.replace(/^language-/, "");
+  const title = document.createElement("span");
+  title.textContent = labels[language] || language || "Text";
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = "Copy";
+  copy.setAttribute("aria-live","polite");
+  let timer;
+  copy.addEventListener("click", async () => {
+    clearTimeout(timer);
+    // Do not include the trailing newline when pasting into a shell.
+    try {
+      await navigator.clipboard.writeText(code.textContent.replace(/\n$/, ""));
+      copy.textContent = "Copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      if (code.lastChild?.nodeType === Node.TEXT_NODE && code.textContent.endsWith("\n")) {
+        range.setEnd(code.lastChild, code.lastChild.length - 1);
+      }
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      copy.textContent = "Use Ctrl+C";
+    }
+    timer = setTimeout(() => { copy.textContent = "Copy"; }, 4000);
+  });
+  strip.append(title, copy);
+  panel.before(strip);
+});
+followReading();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+PlyKeep
+Copyright (C) 2026 PlyKeep contributors
+
+PlyKeep is free software. You can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, version 3 only (SPDX-License-Identifier: GPL-3.0-only).
+
+PlyKeep is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY, including the implied warranties of MERCHANTABILITY and
+FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for the full terms.
+
+Third-party material retains its own copyright and licence. This project
+is independent of Digital Game Technology. DGT is used to describe
+compatible hardware. No endorsement by any manufacturer is implied.
+
+Chess rules and notation use python-chess 1.11.2, copyright Niklas Fiekas
+and contributors, under the GPL version 3 or later. The piece designs
+are by Colin M. L. Burnett, distributed here under the GPL option
+offered by python-chess. Their SVG definitions are in chess/svg.py.
+The desktop opening index is derived from lichess-org/chess-openings
+under CC0 1.0. See dgtledger/data/openings.md for its data provenance.
+
+Android packages include the Stockfish.js 19.0.2 Lite single-thread
+engine under GPLv3. Stockfish and Stockfish.js retain their upstream
+copyrights. Windows can install the upstream engine separately.
+
+See docs/credits.md in the source package for components and terms.
+The Android app includes licence texts in assets/notices. The matching
+PlyKeep source and third-party source archives belong alongside each
+binary release. The latter contains the python-chess distribution,
+the Stockfish.js build sources and the exact Lite evaluation network.
+If you distribute a build, preserve these notices and provide recipients
+with the corresponding source for that build, including any changes.

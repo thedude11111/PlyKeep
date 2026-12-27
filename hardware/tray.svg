@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"
+     role="img" aria-labelledby="title description">
+  <title id="title">PlyKeep open recorder tray • A4 full-size hand template</title>
+  <desc id="description">184 by 196 millimetre tray. The power bank sits on the left and
+    a cased Pi on the right. Optional tie slots anchor the cables between them.
+    Cut only the perimeter and selected rounded slots. Check the printed scales first.</desc>
+  <style>
+    text {font-family:Helvetica,Arial,sans-serif; font-size:3.35px; font-weight:normal; fill:#18342f}
+    .serif {font-family:Times New Roman,serif; font-size:6px; font-weight:bold}
+    .meta {font-family:Courier New,monospace; font-size:3.4px; font-weight:bold; fill:#146550}
+    .strong {font-weight:bold}
+    .copper {fill:#934621}
+    .minor {font-size:3.05px; fill:#405c52}
+    .cut {fill:none; stroke:#091613; stroke-width:0.38}
+    .slot {fill:#f2f5f0; stroke:#091613; stroke-width:0.38}
+    .centre {fill:none; stroke:#091613; stroke-width:0.15}
+    .guide {fill:#f4f8f4; stroke:#397c65; stroke-width:0.3; stroke-dasharray:2 1.4}
+    .pad {fill:#bdcfc3; stroke:#577366; stroke-width:0.15}
+    .dim {fill:none; stroke:#587266; stroke-width:0.24}
+    .rule {fill:none; stroke:#17362c; stroke-width:0.33}
+    .lead {fill:none; stroke-width:1.1; stroke-dasharray:2.4 1.55}
+  </style>
+  <g id="heading">
+    <text class="meta" x="13" y="14">PLYKEEP  /  FIELD KIT</text>
+    <text class="meta" x="197" y="14" text-anchor="end">01   /   1:1</text>
+    <text x="13" y="27" style="font-family:Times New Roman,serif;font-size:10px;font-weight:bold">Open recorder tray</text>
+    <text class="strong" x="197" y="22" text-anchor="end">A4 portrait   /   Actual size</text>
+    <text x="197" y="27" text-anchor="end">100% scale. Disable Fit to page.</text>
+    <path class="dim" d="M13 43V35 M197 43V35 M13 38H94 M116 38H197 M13 38l3 -1 M13 38l3 1 M197 38l-3 -1 M197 38l-3 1"/>
+    <text class="strong" x="105" y="39.2" text-anchor="middle">184 mm</text>
+    <path class="dim" d="M10 46H16 M10 242H16 M10.5 46V133 M10.5 155V242 M10.5 46l-1 3 M10.5 46l1 3 M10.5 242l-1 -3 M10.5 242l1 -3"/>
+    <text class="strong" transform="translate(11.5 144) rotate(-90)" text-anchor="middle">196 mm</text>
+  </g>
+
+  <!-- The origin below is the top left of the rounded blank's bounding box.
+       All local coordinates are millimetres. Guides are for hand placement. -->
+  <g id="tray" transform="translate(13 46)">
+    <rect id="outline" class="cut" width="184" height="196" rx="6" ry="6"/>
+    <g id="placement">
+      <rect id="bank" class="guide" x="7" y="17" width="71" height="149" rx="6" ry="6"/>
+      <rect id="case" class="guide" x="139" y="88" width="37.17" height="78.8" rx="6" ry="6"/>
+      <g id="pads">
+        <rect class="pad" x="35" y="11" width="15" height="5" rx="1"/>
+        <rect class="pad" x="1" y="38" width="5" height="12" rx="1"/>
+        <rect class="pad" x="79" y="38" width="5" height="12" rx="1"/>
+        <rect class="pad" x="1" y="115" width="5" height="12" rx="1"/>
+        <rect class="pad" x="79" y="115" width="5" height="12" rx="1"/>
+        <rect class="pad" x="150" y="82" width="15" height="5" rx="1"/>
+        <rect class="pad" x="150" y="168" width="15" height="5" rx="1"/>
+        <rect class="pad" x="177.2" y="117" width="5" height="12" rx="1"/>
+      </g>
+      <g id="bank-label" text-anchor="middle">
+        <text class="meta" x="42.5" y="33">01   /   LOOSE FIT</text>
+        <text class="serif" x="42.5" y="66">Power bank</text>
+        <text x="42.5" y="73">149 × 71 mm footprint</text>
+        <path class="dim" d="M24 83H61"/>
+        <text x="42.5" y="93">J102   /   17 mm thick</text>
+        <text x="42.5" y="99">J102A   /   28 mm thick</text>
+        <text class="minor" x="42.5" y="123">Leave the top open.</text>
+        <text class="minor" x="42.5" y="128">Keep buttons clear.</text>
+        <text class="strong copper" x="42.5" y="154">USB-A edge</text>
+        <path fill="none" stroke="#934621" stroke-width="0.45" d="M42.5 156v6m-2.5 -2.5l2.5 2.5 2.5 -2.5"/>
+      </g>
+      <g id="case-label" text-anchor="middle">
+        <text class="meta" x="157.585" y="98">02 / CASE</text>
+        <text class="serif" x="157.585" y="111" style="font-size:5px">Pi Zero 2 W</text>
+        <text class="minor" x="157.585" y="118">78.8 × 37.17 mm</text>
+        <text class="strong" x="144" y="136.2" text-anchor="start">USB</text>
+        <text class="strong copper" x="144" y="148.8" text-anchor="start">PWR IN</text>
+        <text class="minor" x="157.585" y="161">Ports face left.</text>
+      </g>
+      <g id="spacing">
+        <path class="dim" d="M78 105H91 M100 105H139 M78 105l3 -1 M78 105l3 1 M139 105l-3 -1 M139 105l-3 1"/>
+        <text class="minor" x="119.5" y="103" text-anchor="middle">61 mm clear</text>
+      </g>
+    </g>
+
+    <!-- Cable centre lines are schematic. Plug sizes and bend radii vary. -->
+    <g id="wiring">
+      <path class="lead" stroke="#146550" d="M95 1V115A20 20 0 0 0 115 135H139"/>
+      <path class="lead" stroke="#a5532b" d="M139 147.6H115A20 20 0 0 0 95 167.6V195M25 166V195"/>
+      <path fill="none" stroke="#146550" stroke-width="0.55" d="M92.5 5l2.5 -3 2.5 3"/>
+      <path fill="none" stroke="#934621" stroke-width="0.55" d="M135 145.1l3 2.5 -3 2.5"/>
+      <rect fill="#ffffff" x="86" y="32.7" width="18" height="7"/>
+      <text class="meta" x="95" y="37" text-anchor="middle">DGT</text>
+      <text class="minor" x="114" y="127">OTG</text>
+      <text class="minor" x="113" y="154">Power</text>
+      <text class="strong copper" x="52.5" y="180" text-anchor="middle">Loose power loop</text>
+      <text class="minor" x="52.5" y="185" text-anchor="middle">Allow room beyond this edge.</text>
+    </g>
+
+    <g id="strap-slots">
+      <g id="A">
+        <rect class="slot" x="80" y="8" width="4" height="16" rx="2" ry="2"/>
+        <rect class="slot" x="106" y="8" width="4" height="16" rx="2" ry="2"/>
+        <path class="centre" d="M81 10h2M82 9v2 M81 22h2M82 21v2 M107 10h2M108 9v2 M107 22h2M108 21v2"/>
+        <text class="meta" x="113" y="17.2">A</text>
+      </g>
+      <g id="B">
+        <rect class="slot" x="80" y="67" width="4" height="16" rx="2" ry="2"/>
+        <rect class="slot" x="106" y="67" width="4" height="16" rx="2" ry="2"/>
+        <path class="centre" d="M81 69h2M82 68v2 M81 81h2M82 80v2 M107 69h2M108 68v2 M107 81h2M108 80v2"/>
+        <text class="meta" x="113" y="76.2">B</text>
+      </g>
+      <g id="C">
+        <rect class="slot" x="80" y="172" width="4" height="16" rx="2" ry="2"/>
+        <rect class="slot" x="106" y="172" width="4" height="16" rx="2" ry="2"/>
+        <path class="centre" d="M81 174h2M82 173v2 M81 186h2M82 185v2 M107 174h2M108 173v2 M107 186h2M108 185v2"/>
+        <text class="meta copper" x="113" y="181.2">C</text>
+      </g>
+    </g>
+    <g id="notes">
+      <text class="meta" x="120" y="13">A OR B   /   BOARD LEAD</text>
+      <text x="120" y="20">Tie a straight section of cable.</text>
+      <text x="120" y="25">Leave plugs and bends free.</text>
+      <text class="meta copper" x="120" y="36">C   /   POWER LEAD</text>
+      <text x="120" y="43">Allow slack at both ends.</text>
+      <path class="dim" d="M120 50H175"/>
+      <text class="strong" x="120" y="58">Slots   /   4 × 16 mm</text>
+      <text x="120" y="65">Ø4 mm ends. Drill centres</text>
+      <text x="120" y="70">are 12 mm apart.</text>
+      <text class="minor" x="176" y="189" text-anchor="end">Keep at least 1 m from the e-Board.</text>
+    </g>
+  </g>
+
+  <g id="key">
+    <path class="cut" d="M13 251H22"/>
+    <text x="25" y="252">Cut outline and chosen slots</text>
+    <path class="guide" d="M82 251H91"/>
+    <text x="94" y="252">Placement only</text>
+    <rect class="pad" x="134" y="249.5" width="8" height="3" rx="0.6"/>
+    <text x="145" y="252">Optional soft stops</text>
+    <text class="meta" x="13" y="265">CHECK BEFORE CUTTING</text>
+    <text x="13" y="271">Measure both scales. Test the fit on paper with the power disconnected.</text>
+    <path id="scale-x" class="rule" d="M13 282H113"/>
+    <path class="rule" d="M13 278V283 M23 280V282 M33 280V282 M43 280V282 M53 280V282 M63 278V283 M73 280V282 M83 280V282 M93 280V282 M103 280V282 M113 278V283"/>
+    <text class="strong" x="117" y="283">100 mm</text>
+    <rect id="scale-xy" class="rule" x="172" y="260" width="25" height="25"/>
+    <text class="strong" x="184.5" y="271.5" text-anchor="middle">25 mm</text>
+    <text class="minor" x="184.5" y="276.5" text-anchor="middle">square</text>
+  </g>
+</svg>

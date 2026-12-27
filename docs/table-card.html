@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>Table card for the wooden USB e-Board · PlyKeep</title>
+<style>
+  :root {
+    --ink:#172f2b; --pine:#006654; --muted:#4e605b; --rule:#bdccc3; --accent:#914225;
+    --paper:#faf9f4; --serif:Georgia,"Times New Roman",serif; --mono:"Cascadia Mono",Consolas,monospace;
+  }
+  * { box-sizing:border-box }
+  html { background:#e7ece6; color:var(--ink); font:16px/1.44 "Segoe UI",system-ui,sans-serif }
+  body { margin:auto; padding:2rem 3vw 3rem; max-width:1240px }
+  h1,h2,h3,p,ol,dl,dd,figure { margin:0 }
+  h1,h2 { font:normal 2.6rem/1.09 var(--serif); letter-spacing:-.035em }
+  h1 { font-size:2rem }
+  h3 { font-size:1.08em; line-height:1.25 }
+  p { text-wrap:pretty }
+  a { color:var(--pine); text-underline-offset:.21em }
+  a:hover { color:var(--accent) }
+  a:focus-visible { outline:3px solid var(--accent); outline-offset:4px }
+  code { font:.95em var(--mono) }
+  code,.shortcut { display:inline-block; max-width:100%; overflow-wrap:anywhere }
+  strong { font-weight:650 }
+  .symbols { position:absolute; width:0; height:0 }
+  .tools,.brand,nav,.legend { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.5rem 1rem }
+  .tools { margin-bottom:1.25rem }
+  .tools p { margin-top:.42rem; color:var(--muted); font-size:.95rem }
+  nav { justify-content:start; font-weight:600; font-size:.95rem }
+  nav a { padding:.5rem 0 }
+  .jump { display:none }
+  .sheet { position:relative; display:grid; grid-template-columns:1fr 1fr; background:var(--paper);
+           border:1px solid var(--rule); box-shadow:0 4px 20px #172f2b0d }
+  .sheet::before { content:""; position:absolute; top:0; bottom:0; left:50%; border-left:1px dashed #71847c }
+  .face { display:flex; flex-direction:column; justify-content:space-between; min-width:0; gap:1.15rem;
+          padding:clamp(1.5rem,3vw,2.6rem); scroll-margin-top:.5rem }
+  .brand { color:var(--pine); border-bottom:2px solid currentColor; padding-bottom:.72rem; margin-bottom:1rem }
+  .brand span { display:flex; align-items:center; gap:.5em; font-size:1.15rem; font-weight:650; letter-spacing:-.025em }
+  .brand svg { width:1.42em; height:1.42em; fill:currentColor }
+  .brand b,.legend { font:600 .82rem/1.35 var(--mono); color:var(--pine); letter-spacing:.065em; text-transform:uppercase }
+  ol { list-style:none; padding:0; display:grid; gap:.96rem; counter-reset:steps }
+  li { display:grid; grid-template-columns:1.7em 1fr; gap:.7rem; counter-increment:steps }
+  li::before { content:counter(steps); display:grid; place-content:center; width:1.6em; height:1.6em;
+               font:600 1em/1 var(--mono); color:var(--pine); border:1.5px solid currentColor; border-radius:50% }
+  li p { margin-top:.2rem }
+  .legend { margin-bottom:.58rem }
+  dl { display:grid; grid-template-columns:max-content 1fr; align-items:baseline; font-size:.94em; border-bottom:1px solid var(--rule) }
+  dt,dd { padding:.49rem 0; border-top:1px solid var(--rule); align-self:stretch }
+  dt { display:flex; gap:.4rem; align-items:baseline; padding-right:1.05rem; font-weight:650 }
+  dt svg { width:2.3em; height:.85em; flex:none; align-self:center }
+  .green { fill:var(--pine) }
+  .blue { fill:#28538b }
+  .red { fill:var(--accent) }
+  .aside { margin-top:.55rem; font-size:.93em; color:var(--muted) }
+  .pause { padding:.8rem 1rem; border-left:4px solid var(--accent); background:#f5ede2 }
+  .pause h3 { color:#78351a; margin-bottom:.18rem }
+  .signals { border-block:1px solid var(--rule); padding:.92rem 0 }
+  .pairs { display:grid; grid-template-columns:repeat(4,1fr); gap:.45rem; margin:.8rem 0 }
+  .pairs svg { display:block; width:94%; max-width:7rem; margin:0 auto .25rem }
+  .squares { fill:#e0e8df }
+  .grid { fill:none; stroke:var(--ink); stroke-width:1.75 }
+  .king { fill:var(--ink) }
+  .coords { font:600 15px var(--mono); text-anchor:middle; fill:var(--ink) }
+  figcaption { display:grid; gap:.16rem; text-align:center; font-size:.95em }
+  figcaption span { color:var(--pine); font:600 .97em/1.25 var(--mono); white-space:nowrap }
+  .check { padding-top:.78rem; border-top:1px solid var(--rule) }
+  .close p { margin-top:.2rem }
+  @media screen and (max-width:1020px) {
+    body { max-width:680px; padding:1.2rem 3vw }
+    .sheet { grid-template-columns:1fr }
+    .sheet::before { display:none }
+    .face { padding:clamp(1rem,5vw,2rem) }
+    .face + .face { border-top:1px dashed #71847c }
+    .jump { display:inline }
+  }
+  @media screen and (max-width:470px) {
+    .brand { gap:.5rem }
+    .brand b { font-size:.75rem }
+    h2 { font-size:2.2rem }
+    .signals { padding:.5rem 0 }
+    .pairs { grid-template-columns:1fr 1fr; row-gap:.7rem; margin:.5rem 0 }
+    .pairs svg { width:clamp(5rem,24vw,6.5rem) }
+    .check { padding-top:.4rem }
+    dl { display:block; font-size:1em }
+    dt { padding:.52rem 0 .1rem }
+    dd { padding:0 0 .52rem 2.7em; border:0 }
+    .pause { padding:.68rem .8rem }
+  }
+  @page { size:A4 landscape; margin:0 }
+  @media print {
+    :root { --ink:#111; --pine:#111; --muted:#222; --rule:#8c8c8c; --accent:#111 }
+    html { background:white; font-size:10.75pt; line-height:1.32 }
+    body { max-width:none; padding:0 }
+    .tools { display:none }
+    .sheet { background:white; border:0; box-shadow:none; height:209mm; break-inside:avoid }
+    .sheet::before { top:7mm; bottom:6mm; border-left:.3mm dashed #777 }
+    .face { gap:2.5mm; padding:10mm 11mm 9mm }
+    .brand { margin-bottom:3.5mm; padding-bottom:2.5mm }
+    .brand b,.legend { font-size:9pt }
+    h2 { font-size:26pt }
+    ol { gap:3.8mm }
+    dt,dd { padding-block:2.2mm }
+    .pause { padding:1mm 0 1mm 3.2mm }
+    .pause h3 { color:var(--ink) }
+    .face dt svg { fill:var(--ink) }
+    .squares { fill:#e4e4e4 }
+    .signals { padding:3mm 0 }
+    .pairs { margin:2.2mm 0 3.5mm }
+    .pairs svg { width:24mm }
+    .check { padding-top:3mm }
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="rook" d="M2 2h6v5h5V2h6v5h5V2h6v10l-4 3H6l-4-3zM7 17h18l2 8H5zM3 27h26v3H3z"/>
+    <!-- White's view. On each axis the two square centres are 36/78 and 24/66. -->
+    <g id="centre">
+      <path class="squares" d="M15 3h42v42H15zM57 45h42v42H57z"/>
+      <path class="grid" d="M15 3h84v84H15zM57 3v84M15 45h84"/>
+      <g class="coords"><text x="6" y="29">5</text><text x="6" y="71">4</text>
+        <text x="36" y="103">d</text><text x="78" y="103">e</text>
+      </g>
+    </g>
+    <path id="king" class="king" d="M-1.8-17h3.6v3.5h3.6v3.2H1.8v3.7H-1.8v-3.7h-3.6v-3.2h3.6z
+      M0-5C-8-12-19-6-13 3l4 6H9l4-6C19-6 8-12 0-5zM-10 11h20l2 5h-24z"/>
+  </defs>
+</svg>
+<header class="tools">
+  <div>
+    <h1>Table card</h1>
+    <p>Print on one side of A4 in landscape at 100%. Fold down the centre with the blank sides together.</p>
+  </div>
+  <nav aria-label="Quick links">
+    <a class="jump" href="#signals">King signals</a>
+    <a href="sidecar.html">Wiring guide</a>
+    <a href="bench.html">Test run</a>
+  </nav>
+</header>
+<main class="sheet">
+  <section class="face" aria-labelledby="play-title">
+    <header>
+      <div class="brand"><span><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#rook"/></svg>PlyKeep</span><b>01 / Pi Zero 2 W</b></div>
+      <h2 id="play-title">Set up &amp; play</h2>
+    </header>
+    <p>The Pi records without Wi-Fi. Keep a paper score so you can check for missed moves.</p>
+    <ol role="list">
+      <li><div><h3>Give the board space</h3>
+        <p>Use a non-metal table. Keep the Pi, power bank and other electronics <strong>at least 1&nbsp;m from the board</strong>. Set up the standard starting position.</p>
+      </div></li>
+      <li><div><h3>Board first, power last</h3>
+        <p>Connect the DGT USB-C data cable through the OTG adapter to the Pi port marked <strong>USB</strong>. Plug the bank into <strong>PWR&nbsp;IN</strong> last. Use one regulated 5&nbsp;V output rated for at least 2.5&nbsp;A.</p>
+      </div></li>
+      <li><div><h3>Check the start</h3>
+        <p>Wait for <strong>Ready to play</strong> or one short green pulse. After the first move, look for <strong>Recording</strong> or two blue pulses.</p>
+      </div></li>
+    </ol>
+    <div>
+      <h3 class="legend">Optional recorder light</h3>
+      <dl>
+        <dt><svg class="green" viewBox="0 0 40 14" aria-hidden="true"><circle cx="8" cy="7" r="6"/></svg>1 short green</dt>
+        <dd>Starting position recognised.</dd>
+        <dt><svg class="blue" viewBox="0 0 40 14" aria-hidden="true"><circle cx="8" cy="7" r="6"/><circle cx="26" cy="7" r="6"/></svg>2 short blue</dt>
+        <dd>Current position matches the score.</dd>
+        <dt><svg class="red" viewBox="0 0 40 14" aria-hidden="true"><rect x="2" y="1" width="32" height="12" rx="6"/></svg>1 long red</dt>
+        <dd>If it persists, check the dashboard.</dd>
+        <dt><svg viewBox="0 0 40 14" aria-hidden="true"><circle cx="8" cy="7" r="5" stroke="currentColor" stroke-width="2" fill="none"/></svg>Dark or steady</dt>
+        <dd>No confirmation. Wait and check.</dd>
+      </dl>
+      <p class="aside">Blue can’t rule out earlier gaps. The Pi’s built-in light cannot confirm recording.</p>
+    </div>
+    <div class="pause">
+      <h3>Pause on USB or power loss</h3>
+      <p>Leave the pieces still. Note the last move on paper and check the recorder before continuing.</p>
+    </div>
+  </section>
+  <section class="face" aria-labelledby="finish-title">
+    <header>
+      <div class="brand"><span><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#rook"/></svg>PlyKeep</span><b>02 / Result</b></div>
+      <h2 id="finish-title">Finish &amp; pack</h2>
+    </header>
+    <p>Check whether the game ended automatically. If it’s still open, choose <strong>Finish game</strong> on the dashboard or signal the agreed result with the kings.</p>
+    <div class="signals" id="signals">
+      <h3 class="legend">Choose one pair · White’s view</h3>
+      <p>Once the last move settles, <strong>lift both kings together.</strong> Clear the chosen centre squares. Put one king on each within 10 seconds, either way round.</p>
+      <div class="pairs">
+        <figure>
+          <svg viewBox="0 0 104 108" aria-hidden="true"><use href="#centre"/><use href="#king" x="36" y="24"/><use href="#king" x="78" y="66"/></svg>
+          <figcaption><strong>White wins</strong><span>d5 + e4</span></figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 104 108" aria-hidden="true"><use href="#centre"/><use href="#king" x="36" y="66"/><use href="#king" x="78" y="24"/></svg>
+          <figcaption><strong>Black wins</strong><span>d4 + e5</span></figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 104 108" aria-hidden="true"><use href="#centre"/><use href="#king" x="36" y="66"/><use href="#king" x="36" y="24"/></svg>
+          <figcaption><strong>Draw</strong><span>d4 + d5</span></figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 104 108" aria-hidden="true"><use href="#centre"/><use href="#king" x="78" y="66"/><use href="#king" x="78" y="24"/></svg>
+          <figcaption><strong>Draw</strong><span>e4 + e5</span></figcaption>
+        </figure>
+      </div>
+      <p class="check"><strong>Hold the position for at least 5 seconds.</strong> Wait for <strong>Games</strong> to confirm the last move and result before resetting. Without the dashboard, write both down and verify later.</p>
+    </div>
+    <div class="close">
+      <h3>Shut down before unplugging</h3>
+      <p>Press the tested shutdown button once or run <code>sudo poweroff</code> on the Pi. Wait for the console’s final power-off message. A dark LED or lost SSH session alone cannot confirm shutdown.</p>
+    </div>
+    <div class="close">
+      <h3>Copy to Windows</h3>
+      <p>With the Pi running on Wi-Fi, run <strong class="shortcut">Sync Pi Recorder.cmd</strong>. Wait for archive confirmation. Compare <strong>Games</strong> with your paper score. Save <strong>Activity → Full backup ZIP</strong> separately.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

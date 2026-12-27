@@ -1,0 +1,33 @@
+[Unit]
+Description=Optional PlyKeep recorder status lamp
+After=dgt-ledger.service
+
+[Service]
+Type=exec
+DynamicUser=yes
+SupplementaryGroups=gpio
+RuntimeDirectory=dgt-ledger-indicator
+RuntimeDirectoryMode=0700
+WorkingDirectory=/run/dgt-ledger-indicator
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B /opt/dgt-ledger/deploy/indicator/indicator.py
+Restart=on-failure
+RestartSec=15s
+TimeoutStopSec=5s
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+DevicePolicy=closed
+DeviceAllow=/dev/gpiochip0 rw
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target
