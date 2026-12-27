@@ -54,8 +54,11 @@ public final class ClockActivity extends Activity {
     private final Runnable redraw = this::redraw;
 
     static boolean running(Context context) {
-        return RUNNING.name().equals(context.getSharedPreferences("table-clock-v1", MODE_PRIVATE)
-                .getString("phase", "READY"));
+        SharedPreferences state = context.getSharedPreferences("table-clock-v1", MODE_PRIVATE);
+        // Off screen there is no redraw to save a flag. Check the same deadline as
+        // onResume without rewriting the players' checkpoint on every status poll.
+        return RUNNING.name().equals(state.getString("phase", "READY"))
+                && restoreClock(state, bootId(context), SystemClock.elapsedRealtime()).phase() == RUNNING;
     }
 
     @Override protected void onCreate(Bundle saved) {
@@ -63,7 +66,7 @@ public final class ClockActivity extends Activity {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setTitle("Manual clock");
         state = getSharedPreferences("table-clock-v1", MODE_PRIVATE);
-        boot = bootId();
+        boot = bootId(this);
         if (saved != null) pendingInputs = saved.getStringArray("inputs");
 
         table = new LinearLayout(this);
@@ -110,10 +113,10 @@ public final class ClockActivity extends Activity {
         fitTable();
     }
 
-    private String bootId() {
+    private static String bootId(Context context) {
         // If a device restricts BOOT_COUNT, resume automatically only inside this process.
         try {
-            int n = Settings.Global.getInt(getContentResolver(), Settings.Global.BOOT_COUNT, -1);
+            int n = Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
             if (n >= 0) return "boot-" + n;
         } catch (SecurityException ignored) { }
         return "process-" + android.os.Process.getStartElapsedRealtime();
@@ -127,17 +130,21 @@ public final class ClockActivity extends Activity {
                 .putLong("at", clock.measuredAt()).putBoolean("interrupted", clock.interrupted()).apply();
     }
 
+    static ChessClock restoreClock(SharedPreferences state, String boot, long now) {
+        int base = state.getInt("base", 600), increment = state.getInt("increment", 5);
+        return ChessClock.restore(base, increment,
+                state.getLong("whiteMs", base * 1000L), state.getLong("blackMs", base * 1000L),
+                state.getInt("presses", 0), ChessClock.Phase.valueOf(state.getString("phase", "READY")),
+                state.getLong("at", 0), state.getBoolean("interrupted", false),
+                boot.equals(state.getString("boot", "")), now);
+    }
+
     @Override protected void onResume() {
         super.onResume();
         // A notification can open a new copy of the app above this activity.
         // Always resume from the most recent transition, even when returning via Back.
         whiteAtTop = state.getBoolean("whiteAtTop", false);
-        int base = state.getInt("base", 600), increment = state.getInt("increment", 5);
-        clock = ChessClock.restore(base, increment,
-                state.getLong("whiteMs", base * 1000L), state.getLong("blackMs", base * 1000L),
-                state.getInt("presses", 0), ChessClock.Phase.valueOf(state.getString("phase", "READY")),
-                state.getLong("at", 0), state.getBoolean("interrupted", false),
-                boot.equals(state.getString("boot", "")), SystemClock.elapsedRealtime());
+        clock = restoreClock(state, boot, SystemClock.elapsedRealtime());
         changed();
         if (pendingInputs != null) {
             settings(pendingInputs);
