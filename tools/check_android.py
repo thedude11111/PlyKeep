@@ -45,7 +45,7 @@ def check(condition, error):
         raise ValueError(error)
 
 
-def expected_bytes(*, refresh=False, idle=False):
+def expected_bytes(*, refresh=False, idle=False, long_outage=False):
     board = chess.Board()
 
     def dump():
@@ -59,6 +59,8 @@ def expected_bytes(*, refresh=False, idle=False):
             raw += dump()
         if idle and move == LINE[1]:
             raw += dump() * 3
+        if long_outage and move == LINE[3]:
+            raw += dump() * 6
     return raw
 
 
@@ -71,6 +73,9 @@ class _BenchInbox(phone._Inbox):
         self.busy_at = 0 if busy == "yes" else None
         self.attempts = []
         self.live_outage = threading.Event()
+        self.rejected_count = 0
+        self.receiver_returned = None
+        self.recovery_seconds = None
         self.live_rejected = threading.Event()
         self.live_checks = []
         self.idle_attempts = []
@@ -80,6 +85,7 @@ class _BenchInbox(phone._Inbox):
         # A temporary outage inside this disposable loopback fixture. Successful
         # requests still traverse the real TLS, authorization and validation path.
         if request.url.path == "/v1/live" and self.live_outage.is_set():
+            self.rejected_count += 1
             self.live_rejected.set()
             return 503, {}
         return await super()._handle(request)
@@ -124,8 +130,16 @@ class _BenchInbox(phone._Inbox):
             self.live_checks.append(action)
             return
         if action == "outage":
+            self.rejected_count = 0
             self.live_rejected.clear()
             self.live_outage.set()
+            return
+        if action == "resume-view":
+            check(self.rejected_count >= 5, "Live sender did not enter prolonged backoff")
+            old = self.runtime.phone_live.snapshot()
+            check(old and old["stale"] and old["moves"] == LINE[:3], "Expected stale score")
+            self.receiver_returned = time.monotonic()
+            self.live_outage.clear()
             return
         if action == "rejected":
             deadline = time.monotonic() + 10
@@ -165,6 +179,9 @@ class _BenchInbox(phone._Inbox):
         check(current["cells"] == cells_for(board), "PC live board mismatch")
         check(current["result"] == ("1-0" if phase == "saved" else "*"), "PC live result")
         check(current["stale"] is False, "PC live reading was already stale")
+        if plies == 5 and self.receiver_returned is not None:
+            self.recovery_seconds = round(time.monotonic() - self.receiver_returned, 3)
+            check(self.recovery_seconds < 8, "New move waited for the long idle retry")
         self.live_checks.append(f"{phase}:{plies}")
 
     def _receive(self, stream, size, digest):
@@ -188,7 +205,7 @@ def test_bridge(adb, inbox):
         stopping = threading.Event()
 
         def accept():
-            deadline = time.monotonic() + 150
+            deadline = time.monotonic() + 220
             while not stopping.is_set() and time.monotonic() < deadline:
                 try:
                     return qr.accept()[0]
@@ -247,11 +264,12 @@ def test_bridge(adb, inbox):
         check("idle-recovered" in inbox.live_checks, "Emulator skipped idle recovery")
         if inbox.busy == "auto":
             check("auto-receipt" in inbox.live_checks, "Emulator skipped automatic archive retry")
+            check(inbox.recovery_seconds is not None, "Emulator skipped prolonged live outage")
         check(not worker.is_alive(), "Live fixture did not stop")
         check(not errors, "Desktop live fixture failed")
 
 
-def verify(store, root, engine):
+def verify(store, root, engine, *, long_outage=False):
     ids = [g["id"] for g in store.listing()]
     check(bool(ids), "No imported games")
     game = store.get(ids[0])
@@ -286,10 +304,13 @@ def verify(store, root, engine):
     version = b"\x93\x00\x05\x04\x02"
     sessions = raw.split(version)
     check(sessions[0] == b"" and len(sessions) == len(ids) + 1, "Unexpected USB sessions")
-    # Existing emulator history can contain either earlier transcript. The latest
-    # game must include one fresh e4 reading and three more while holding e5.
+    # Earlier runs may use any bench transcript. The newest game must match
+    # the chosen run, including the duplicate readings that kept USB fresh.
     current = expected_bytes(refresh=True, idle=True)
-    valid = {wire, expected_bytes(refresh=True), current}
+    extended = expected_bytes(refresh=True, idle=True, long_outage=True)
+    valid = {wire, expected_bytes(refresh=True), current, extended}
+    if long_outage:
+        current = extended
     check(all(version + session in valid for session in sessions[1:]), "USB byte mismatch")
     check(version + sessions[-1] == current, "Missing fresh retry readings")
     summary = {
@@ -347,7 +368,7 @@ def main():
         dest="busy",
         action="store_const",
         const="auto",
-        help="Require an automatic archive retry during capture after HTTP 409",
+        help="Exercise a prolonged live outage and hands-off archive retry during capture",
     )
     parser.set_defaults(busy="no")
     args = parser.parse_args()
@@ -391,7 +412,9 @@ def main():
                 server.should_exit = True
                 thread.join(10)
                 check(not thread.is_alive(), "Receiver did not stop")
-            result = verify(store, root, args.engine)
+            result = verify(store, root, args.engine, long_outage=args.busy == "auto")
+            if args.busy == "auto":
+                result["live_recovery_seconds"] = inbox.recovery_seconds
             statuses = [code for code, _ in inbox.attempts]
             expected = [200] * result["archives_verified"]
             if inbox.busy_at is not None:

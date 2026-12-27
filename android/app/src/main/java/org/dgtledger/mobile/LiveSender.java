@@ -133,11 +133,20 @@ final class LiveSender {
         boolean changed = !latest.equals(snapshot);
         latest = snapshot;
         projected = SystemClock.elapsedRealtime();
+        if (changed) advanceAfterChange();
         if (blocked && "permission".equals(status) && UploadJob.permitted(app)) {
             blocked = false;
             nextAttempt = 0;
         }
         if (changed || scheduled == null) schedule();
+    }
+
+    // After a long outage the PC may be back before our next idle retry.
+    // A changed score can bring that retry forward to one heartbeat after
+    // the last attempt. Keep busy, upgrade, permission and pairing limits.
+    private void advanceAfterChange() {
+        if ("offline".equals(status))
+            nextAttempt = Math.min(nextAttempt, attempted + HEARTBEAT);
     }
 
     // Journal/UI safe: only in-memory invalidation; one bounded stop attempt runs on our worker.
@@ -318,6 +327,7 @@ final class LiveSender {
                                 : "busy".equals(outcome) ? HEARTBEAT
                                 : Math.min(30_000, 1_000L << (failures - 1));
                         nextAttempt = SystemClock.elapsedRealtime() + delay;
+                        if (!latest.equals(snapshot)) advanceAfterChange();
                         if (connectionFailed && retryOnFailure)
                             nextAttempt = Math.min(nextAttempt, attempted + 1_000);
                     }

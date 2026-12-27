@@ -484,6 +484,7 @@ public class LedgerDeviceTest {
             liveControl(controlPort, "outage", null, 0);
             String cells = START;
             for (int i = 0; i < LINE.length; i++) {
+                if (automatic && i == 3) liveControl(controlPort, "outage", null, 0);
                 if (automatic && i == LINE.length - 1) {
                     liveControl(controlPort, "arm-auto", null, 0);
                 }
@@ -520,6 +521,11 @@ public class LedgerDeviceTest {
                     InstrumentationRegistry.getInstrumentation().runOnMainSync(
                             () -> UploadJob.setLive(app, true));
                     liveControl(controlPort, "expect", "recording", 3);
+                } else if (automatic && i == 3) {
+                    // Maintain a healthy USB stream until the receiver has been
+                    // unavailable for longer than the PC's stale threshold.
+                    for (int n = 0; n < 6; n++) refreshBoard(session.get(), reading, 3_000);
+                    liveControl(controlPort, "resume-view", null, 0);
                 } else {
                     liveControl(controlPort, "expect", i == LINE.length - 1 ? "saved" : "recording", i + 1);
                 }
