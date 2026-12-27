@@ -359,10 +359,13 @@ public class LedgerDeviceTest {
         assertEquals(wifi, UploadJob.connectedWifi(cm, cell));
     }
 
-    private void awaitUpload() throws Exception {
-        boolean simulateTap = "yes".equals(InstrumentationRegistry.getArguments().getString("busy"));
-        long deadline = SystemClock.elapsedRealtime() + 45_000;
+    private void awaitUpload(String busy) throws Exception {
+        boolean simulateTap = "yes".equals(busy);
+        boolean automatic = "auto".equals(busy);
+        // Allow the one-minute capture retry plus scheduling and transfer time.
+        long deadline = SystemClock.elapsedRealtime() + (automatic ? 90_000 : 45_000);
         while (SystemClock.elapsedRealtime() < deadline) {
+            if (automatic) assertEquals("bench-live", app.selected);
             JSONObject s = UploadJob.status(app);
             if (!s.getBoolean("pending") && s.getLong("last") > 0) {
                 assertTrue(s.getString("message"), s.getString("message").contains("new"));
@@ -426,6 +429,8 @@ public class LedgerDeviceTest {
 
     @Test public void pairAndSyncOverVirtualWifi() throws Exception {
         String port = InstrumentationRegistry.getArguments().getString("qrport");
+        String busy = InstrumentationRegistry.getArguments().getString("busy", "no");
+        boolean automatic = "auto".equals(busy);
         assumeTrue(port != null);
         assertTrue(Build.HARDWARE.contains("ranchu") || Build.HARDWARE.contains("goldfish"));
         assertTrue("Grant local network permission on this emulator.", UploadJob.permitted(app));
@@ -457,7 +462,7 @@ public class LedgerDeviceTest {
         try {
             if (old.getJSONArray("value").length() > 0) {
                 // Pairing first imports the previous offline games, then a later game is queued.
-                awaitUpload();
+                awaitUpload(automatic ? "no" : busy);
             }
             journal(() -> {
                 PyObject ledger = app.ledger;
@@ -479,6 +484,9 @@ public class LedgerDeviceTest {
             liveControl(controlPort, "outage", null, 0);
             String cells = START;
             for (int i = 0; i < LINE.length; i++) {
+                if (automatic && i == LINE.length - 1) {
+                    liveControl(controlPort, "arm-auto", null, 0);
+                }
                 cells = apply(cells, LINE[i]);
                 final String reading = cells;
                 journal(() -> {
@@ -517,9 +525,15 @@ public class LedgerDeviceTest {
                 }
             }
             assertFalse(new JSONObject(app.state).getString("closed").isEmpty());
+            if (automatic) {
+                // Keep capture running until both sides confirm delivery, before any button press.
+                awaitUpload(busy);
+                liveControl(controlPort, "auto-receipt", null, 0);
+            }
             stopSyntheticSession(session.get(), heartbeat);
             liveControl(controlPort, "expect", "stopped", 0);
-            awaitUpload();
+            if (!automatic) awaitUpload(busy);
+            // An explicit sync after the receipt must not send another copy.
             InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> UploadJob.syncNow(app));
             app.files.submit(() -> {}).get(15, TimeUnit.SECONDS);
             JSONObject done = UploadJob.status(app);

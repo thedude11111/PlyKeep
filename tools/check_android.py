@@ -68,6 +68,7 @@ class _BenchInbox(phone._Inbox):
     def __init__(self, runtime, busy):
         super().__init__(phone.Identity.create(), runtime, threading.Lock())
         self.busy = busy
+        self.busy_at = 0 if busy == "yes" else None
         self.attempts = []
         self.live_outage = threading.Event()
         self.live_rejected = threading.Event()
@@ -111,6 +112,17 @@ class _BenchInbox(phone._Inbox):
 
     def live_check(self, command, stopping):
         action = command["op"]
+        if action == "arm-auto":
+            # Pairing may already have sent games from a previous bench run.
+            check(self.busy == "auto" and self.busy_at is None, "Unexpected retry setup")
+            self.busy_at = len(self.attempts)
+            return
+        if action == "auto-receipt":
+            check(self.busy == "auto" and self.busy_at is not None, "Retry was not armed")
+            statuses = [code for code, _ in self.attempts[self.busy_at :]]
+            check(statuses == [409, 200], f"Expected automatic archive retry, got {statuses}")
+            self.live_checks.append(action)
+            return
         if action == "outage":
             self.live_rejected.clear()
             self.live_outage.set()
@@ -156,7 +168,7 @@ class _BenchInbox(phone._Inbox):
         self.live_checks.append(f"{phase}:{plies}")
 
     def _receive(self, stream, size, digest):
-        if self.busy and not self.attempts:
+        if len(self.attempts) == self.busy_at:
             with self.pull_lock:
                 result = super()._receive(stream, size, digest)
         else:
@@ -220,7 +232,7 @@ def test_bridge(adb, inbox):
                 str(port),
                 "-e",
                 "busy",
-                "yes" if inbox.busy else "no",
+                inbox.busy,
                 RUNNER,
             )
         finally:
@@ -233,6 +245,8 @@ def test_bridge(adb, inbox):
         check(inbox.state()["paired"], "No QR confirmation")
         check(finished.is_set(), "Emulator did not finish live assertions")
         check("idle-recovered" in inbox.live_checks, "Emulator skipped idle recovery")
+        if inbox.busy == "auto":
+            check("auto-receipt" in inbox.live_checks, "Emulator skipped automatic archive retry")
         check(not worker.is_alive(), "Live fixture did not stop")
         check(not errors, "Desktop live fixture failed")
 
@@ -320,7 +334,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", required=True, help="Dedicated emulator, e.g. emulator-5582")
     parser.add_argument("--engine", type=Path)
-    parser.add_argument("--busy-once", action="store_true", help="Exercise Sync now after HTTP 409")
+    busy = parser.add_mutually_exclusive_group()
+    busy.add_argument(
+        "--busy-once",
+        dest="busy",
+        action="store_const",
+        const="yes",
+        help="Exercise Sync now after HTTP 409",
+    )
+    busy.add_argument(
+        "--busy-auto",
+        dest="busy",
+        action="store_const",
+        const="auto",
+        help="Require an automatic archive retry during capture after HTTP 409",
+    )
+    parser.set_defaults(busy="no")
     args = parser.parse_args()
     if args.engine:
         check(args.engine.is_file(), "Choose an installed Stockfish executable.")
@@ -353,7 +382,7 @@ def main():
         root = Path(name)
         with closing(Store(root / "desktop" / "ledger.sqlite3")) as store:
             rt = Runtime(store)
-            inbox = _BenchInbox(rt, args.busy_once)
+            inbox = _BenchInbox(rt, args.busy)
             server, thread, _ = phone._serve(inbox, "127.0.0.1")
             try:
                 test_bridge(adb, inbox)
@@ -364,7 +393,9 @@ def main():
                 check(not thread.is_alive(), "Receiver did not stop")
             result = verify(store, root, args.engine)
             statuses = [code for code, _ in inbox.attempts]
-            expected = ([409] if args.busy_once else []) + [200] * result["archives_verified"]
+            expected = [200] * result["archives_verified"]
+            if inbox.busy_at is not None:
+                expected.insert(inbox.busy_at, 409)
             check(statuses == expected, f"Unexpected transfer sequence {statuses}")
             result["transfer_statuses"] = statuses
             result["live_checks"] = inbox.live_checks
@@ -372,9 +403,13 @@ def main():
                 {"status": status, "seconds": round(at - inbox.idle_attempts[0][0], 3)}
                 for at, status, _, _ in inbox.idle_attempts
             ]
-            if args.busy_once:
-                wait = inbox.attempts[1][1] - inbox.attempts[0][1]
-                check(wait < 20, "Sync now waited for the background job")
+            if inbox.busy_at is not None:
+                rejected, received = inbox.attempts[inbox.busy_at : inbox.busy_at + 2]
+                wait = received[1] - rejected[1]
+                if args.busy == "auto":
+                    check(wait < 90, "Automatic archive retry missed the 90-second deadline")
+                else:
+                    check(wait < 20, "Sync now waited for the background job")
                 result["retry_seconds"] = round(wait, 3)
             print(json.dumps(result, ensure_ascii=True, indent=2))
 
