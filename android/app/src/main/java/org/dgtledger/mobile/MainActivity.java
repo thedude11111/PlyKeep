@@ -16,6 +16,7 @@ import android.hardware.usb.UsbManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.ParcelFileDescriptor;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -45,7 +46,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.OutputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.UUID;
@@ -500,15 +501,18 @@ public final class MainActivity extends ComponentActivity {
             File source = app.destination();
             try {
                 if (data == null) app.snapshot(source, false, "");
-                try (OutputStream out = getContentResolver().openOutputStream(target, "wt")) {
-                    if (out == null) throw new IOException();
-                    if (data != null) out.write(data);
-                    else try (FileInputStream file = new FileInputStream(source)) {
-                        byte[] buffer = new byte[65536];
-                        for (int n; (n = file.read(buffer)) >= 0;) out.write(buffer, 0, n);
-                    }
+                // Pin the verified cache file before a slow document provider opens.
+                long size = data == null ? source.length() : data.length;
+                if (size < (data == null ? 512 : 1)) throw new IOException();
+                boolean checked;
+                try (InputStream in = data == null ? new FileInputStream(source) : new ByteArrayInputStream(data);
+                     ParcelFileDescriptor file = getContentResolver().openFileDescriptor(target, "wt")) {
+                    if (file == null) throw new IOException();
+                    checked = ManualExport.write(in, size,
+                            new ParcelFileDescriptor.AutoCloseOutputStream(file), file::getStatSize);
                 }
-                tell(data == null ? "Full archive saved." : "PGN saved.");
+                if (checked) tell(data == null ? "Full archive saved." : "PGN saved.");
+                else tell("Export sent. Check the saved file before relying on it.");
             } catch (IOException | RuntimeException | InterruptedException e) {
                 if (e instanceof InterruptedException) Thread.currentThread().interrupt();
                 tell("Export failed. The phone still has the original. Check storage and try again.");
