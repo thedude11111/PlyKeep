@@ -111,10 +111,14 @@ def _incremental(db, destination, boundary):
 def snapshot(source, destination, automatic=False, previous=""):
     """Verify a standalone archive before Java opens it. Return its own exact cursor."""
     destination = Path(destination)
-    if automatic and isinstance(previous, str) and previous:
+    if automatic:
         # The cursor, eligibility and every copied row share one committed read view.
         with backup._reader(Path(source)) as db:
-            boundary = None if _pending(db) else _boundary(db, previous)
+            # A queued retry can run while the next game is still being recorded.
+            # Do not allocate a full scratch copy just to discover it must wait.
+            if _pending(db):
+                return ""
+            boundary = _boundary(db, previous) if isinstance(previous, str) and previous else None
             if boundary is not None:
                 result = cursor(db)
                 _incremental(db, destination, boundary)
