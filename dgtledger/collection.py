@@ -375,7 +375,7 @@ def recover(source: Path, destination: Path, *, sha256: str | None = None) -> di
     ):
         raise ValueError("Expected the 64 hexadecimal digits of the backup SHA-256.")
     with (
-        source.open("rb") as raw,
+        source.open("rb", buffering=0) as raw,
         tempfile.TemporaryDirectory(prefix=".recover-", dir=target.parent) as tmp,
     ):
         if not os.path.samestat(before, os.fstat(raw.fileno())):
@@ -399,9 +399,16 @@ def recover(source: Path, destination: Path, *, sha256: str | None = None) -> di
             NotImplementedError,
         ) as exc:
             raise ValueError("ZIP verification failed. Check the original file.") from exc
+        # A copy can overwrite the same inode, retain its size and restore its
+        # timestamp. Recheck the bytes too, before publishing a recovered ledger
+        # under a checksum that may describe the previous file contents. The
+        # unbuffered handle ensures this reads the file again, not cached ZIP data.
+        raw.seek(0)
+        final_digest = hashlib.file_digest(raw, "sha256").hexdigest()
         after = _unlinked(source)
         if (
-            not os.path.samestat(before, after)
+            final_digest != digest
+            or not os.path.samestat(before, after)
             or after.st_nlink != 1
             or before.st_mtime_ns != after.st_mtime_ns
             or before.st_size != after.st_size
