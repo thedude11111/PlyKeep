@@ -415,6 +415,16 @@ function elapsedLabel(ms) {
   if (seconds < 1) return "<1 s";
   return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
+function archiveCheck(r) {
+  if (!r.queued) return "";
+  if (r.confirmedIn >= 0)
+    return `The PC confirmed the last queued game in ${elapsedLabel(r.confirmedIn)} while the screen was off.`;
+  if (r.caughtUpAfter >= 0) {
+    const end = r.stopped ? "recording stopped" : "the screen came on";
+    return `The PC confirmed the last queued game ${elapsedLabel(r.caughtUpAfter)} after ${end}.`;
+  }
+  return "No matching receipt yet for the last game queued in this period. Check Games on the PC.";
+}
 function screenCheck(s) {
   const r = s.screenCheck;
   if (!r) return "";
@@ -424,10 +434,15 @@ function screenCheck(s) {
    <div class="between"><span>Live PC replies</span><strong>${r.sharing ? `${r.replies} · ${esc(elapsedLabel(r.liveGap))} max gap` : "Sharing off"}</strong></div>
    ${r.queued || r.receipts ? `<div class="between"><span>Games queued</span><strong>${r.queued}</strong></div>
    <div class="between"><span>Archive receipts</span><strong>${r.receipts}</strong></div>` : ""}
-   ${r.queued && !r.receipts ? '<p class="caption">The PC hadn’t confirmed a transfer when the screen came back on. Check the latest receipt above.</p>' : ""}
+   ${r.queued ? `<p class="sub">${esc(archiveCheck(r))}</p>` : ""}
+   ${r.stopped ? '<p class="caption">Recording stopped before the screen came on.</p>' : ""}
+   ${r.batterySaver ? '<p class="caption">Battery Saver was on during this period.</p>' : ""}
+   ${r.meteredSaver ? '<p class="caption">Data Saver was on and Android marked the active Wi-Fi network as metered.</p>' : ""}
    ${r.blocked ? trouble("Android reported a Wi-Fi restriction during this period.") : ""}
    ${r.usbGap >= 10000 ? trouble("USB readings paused. Check the saved moves.") : ""}
    ${r.sharing && r.liveGap >= 15000 ? trouble("The live board fell behind. Check the archive receipt separately.") : ""}
+   ${link("copyCheck", "Copy test summary")}
+   <p class="caption">Copies counts, elapsed times and power settings. No moves, player names or network addresses.</p>
   </section>`;
 }
 function lockedPlay(s) {
@@ -913,6 +928,7 @@ async function act(what) {
     case "alerts":
       if (sheet.open) sheet.close(); // falls through
     case "clear":
+    case "copyCheck":
     case "clock":
     case "pair":
     case "sync":

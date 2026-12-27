@@ -229,7 +229,7 @@ public final class UploadJob extends JobService {
             retryLater(app);
             return false;
         }
-        if (trigger == Trigger.FINISH && newer) app.screen.queued();
+        if (trigger == Trigger.FINISH && newer) app.screen.queued(uid, SystemClock.elapsedRealtime());
         if (!permitted(app)) {
             p.edit().putString("status", "Allow local network access, then tap Sync archive now.").apply();
             return true;
@@ -492,7 +492,7 @@ public final class UploadJob extends JobService {
                     synchronized (UploadJob.class) {
                         if (stopped || !peer.equals(p.getString("peer", ""))) return false;
                         boolean newer = !cursor.equals(p.getString("pending", ""));
-                        app.screen.receipt();
+                        app.screen.receipt(cursor, SystemClock.elapsedRealtime());
                         SharedPreferences.Editor edit = p.edit().putString("ack", cursor)
                                 .putLong("when", System.currentTimeMillis()).putString("status", receipt);
                         retries.clear();

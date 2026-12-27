@@ -5,6 +5,8 @@ import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -300,6 +302,9 @@ public final class MainActivity extends ComponentActivity {
                     .put("usbGap", check.usbGap()).put("sharing", check.sharing())
                     .put("replies", check.replies()).put("liveGap", check.liveGap())
                     .put("queued", check.queued()).put("receipts", check.receipts())
+                    .put("confirmedIn", check.confirmedIn()).put("caughtUpAfter", check.caughtUpAfter())
+                    .put("stopped", check.stopped()).put("batterySaver", check.batterySaver())
+                    .put("meteredSaver", check.meteredSaver())
                     .put("blocked", check.blocked()));
         }
         return s.put("devices", devices).put("unsupported", unsupported).put("canReview", reviewAllowed())
@@ -331,6 +336,17 @@ public final class MainActivity extends ComponentActivity {
                 case "disconnect" -> stopService(new Intent(this, CaptureService.class));
                 case "clock" -> startActivity(new Intent(this, ClockActivity.class));
                 case "clear" -> app.notice = "";
+                case "copyCheck" -> {
+                    ScreenCheck.Report check = app.screen.last();
+                    if (!visible || check == null) {
+                        response.put("error", "No completed screen-off check is available.");
+                        break;
+                    }
+                    // Do not accept arbitrary WebView text or copy the recorder status.
+                    getSystemService(ClipboardManager.class).setPrimaryClip(
+                            ClipData.newPlainText("PlyKeep screen-off check", check.summary()));
+                    if (Build.VERSION.SDK_INT < 33) tell("Screen-off summary copied.");
+                }
                 case "keep" -> {
                     keepScreen = !keepScreen;
                     if (keepScreen) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

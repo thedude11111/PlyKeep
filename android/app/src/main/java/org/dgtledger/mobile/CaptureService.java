@@ -16,6 +16,7 @@ import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.IBinder;
@@ -64,6 +65,8 @@ public final class CaptureService extends Service {
         filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
         filter.addAction(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_SCREEN_ON);
+        filter.addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
+        filter.addAction(ConnectivityManager.ACTION_RESTRICT_BACKGROUND_CHANGED);
         filter.addAction(PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED);
         if (Build.VERSION.SDK_INT >= 33)
             filter.addAction(PowerManager.ACTION_DEVICE_LIGHT_IDLE_MODE_CHANGED);
@@ -140,6 +143,30 @@ public final class CaptureService extends Service {
         UploadJob.resumePending(app);
     }
 
+    private void startScreenCheck(long now) {
+        app.screen.begin(now, app.live.wantsSnapshot());
+        // Never put extra network queries in the USB journal's critical path.
+        app.main.post(this::sampleRestrictions);
+    }
+
+    private void sampleRestrictions() {
+        if (stopping) return;
+        try {
+            boolean saver = getSystemService(PowerManager.class).isPowerSaveMode();
+            app.screen.observePower(saver, false);
+            ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+            if (cm.getRestrictBackgroundStatus() != ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED)
+                return;
+            Network active = cm.getActiveNetwork();
+            NetworkCapabilities caps = active == null ? null : cm.getNetworkCapabilities(active);
+            if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                    && !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
+                app.screen.observePower(false, true);
+        } catch (RuntimeException unavailable) {
+            // These are contextual hints. A failed query must never stop capture.
+        }
+    }
+
     private void begin() {
         if (stopping) return;
         if (!app.fault.isEmpty()) { terminate(app.fault); return; }
@@ -153,7 +180,7 @@ public final class CaptureService extends Service {
             app.sessionStarted = SystemClock.elapsedRealtime();
             app.live.connected();
             if (!getSystemService(PowerManager.class).isInteractive())
-                app.screen.begin(app.sessionStarted, app.live.wantsSnapshot());
+                startScreenCheck(app.sessionStarted);
             logPower("start", app.sessionStarted);
             tick.run();
         } catch (IOException e) {
@@ -296,7 +323,7 @@ public final class CaptureService extends Service {
     }
 
     private void release(String reason) {
-        app.screen.end(SystemClock.elapsedRealtime());
+        app.screen.end(SystemClock.elapsedRealtime(), true);
         app.live.disconnected();
         app.journal.removeCallbacks(tick);
         app.setHalt(null);
@@ -358,7 +385,10 @@ public final class CaptureService extends Service {
                 }
             } else if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
                 if (!stopping && app.sessionStarted > 0)
-                    app.screen.begin(SystemClock.elapsedRealtime(), app.live.wantsSnapshot());
+                    startScreenCheck(SystemClock.elapsedRealtime());
+            } else if (PowerManager.ACTION_POWER_SAVE_MODE_CHANGED.equals(intent.getAction())
+                    || ConnectivityManager.ACTION_RESTRICT_BACKGROUND_CHANGED.equals(intent.getAction())) {
+                sampleRestrictions();
             } else if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
                 app.screen.end(SystemClock.elapsedRealtime());
                 checkTransfers();

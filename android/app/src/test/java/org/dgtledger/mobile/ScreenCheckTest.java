@@ -58,24 +58,89 @@ public final class ScreenCheckTest {
         check.end(46_000);
         assertEquals(1, check.last().reads());
         assertFalse(check.last().sharing());
-        assertFalse(check.last().blocked());
+        assertTrue(check.last().blocked());
         assertEquals(0, check.last().replies());
     }
 
     @Test public void receiptsAreSeparateFromLiveSharingAndMayArriveAfterWake() {
         ScreenCheck check = new ScreenCheck();
         check.begin(1_000, false);
-        check.queued();
+        check.queued("first", 4_000);
         check.end(14_000);
-        check.receipt();
+        check.receipt("first", 15_500);
         assertEquals(1, check.last().queued());
         assertEquals(0, check.last().receipts());
+        assertEquals(-1, check.last().confirmedIn());
+        assertEquals(1_500, check.last().caughtUpAfter());
         check.begin(17_000, false);
-        check.queued();
-        check.receipt();
+        check.queued("second", 19_000);
+        check.receipt("second", 20_200);
         check.end(24_000);
         assertEquals(1, check.last().queued());
         assertEquals(1, check.last().receipts());
         assertEquals(0, check.last().replies());
+        assertEquals(1_200, check.last().confirmedIn());
+        assertEquals(-1, check.last().caughtUpAfter());
+    }
+
+    @Test public void olderReceiptsCannotConfirmTheLastQueue() {
+        ScreenCheck check = new ScreenCheck();
+        check.begin(1_000, true);
+        check.queued("one", 2_000);
+        check.receipt("one", 3_000);
+        check.queued("two", 5_000);
+        check.queued("two", 5_100);
+        check.receipt("one", 6_000);
+        check.end(8_000);
+        assertEquals(2, check.last().queued());
+        assertEquals(2, check.last().receipts());
+        assertEquals(-1, check.last().confirmedIn());
+        check.receipt("one", 10_000);
+        assertEquals(-1, check.last().caughtUpAfter());
+        check.begin(11_000, false);
+        check.receipt("two", 12_000);
+        check.end(12_500);
+        check.receipt("two", 13_000);
+        assertEquals(4_000, check.last().caughtUpAfter());
+        assertEquals(2, check.last().receipts());
+    }
+
+    @Test public void aNewReportReplacesTheWaitingCursor() {
+        ScreenCheck check = new ScreenCheck();
+        check.begin(1_000, true);
+        check.queued("older", 4_000);
+        check.end(6_000);
+        check.begin(8_000, true);
+        check.queued("newer", 9_000);
+        check.end(14_000, true);
+        check.receipt("older", 15_000);
+        assertEquals(-1, check.last().caughtUpAfter());
+        check.receipt("newer", 16_000);
+        assertTrue(check.last().stopped());
+        assertTrue(check.last().summary().contains("2 s after capture stopped"));
+    }
+
+    @Test public void summaryContainsOnlyCountersTimingsAndPowerHints() {
+        ScreenCheck check = new ScreenCheck();
+        check.begin(20_000, false);
+        check.queued("never-include-a-cursor", 22_000);
+        check.observePower(true, false);
+        check.observePower(false, true);
+        check.wifiBlocked();
+        check.usb(24_000);
+        check.end(26_000);
+        String text = check.last().summary();
+        assertEquals("PlyKeep screen-off check · 6 s until the screen came on"
+                + "\nUSB reads 1, longest gap 4 s"
+                + "\nLive sharing off"
+                + "\nGames queued 1, archive receipts while off 0"
+                + "\nLast queued game — no matching receipt observed"
+                + "\nWi-Fi block reported yes, Battery Saver observed yes, Data Saver on metered Wi-Fi observed yes", text);
+        check.begin(50_000, false);
+        check.end(56_000);
+        assertFalse(check.last().blocked());
+        assertFalse(check.last().batterySaver());
+        assertFalse(check.last().meteredSaver());
+        assertFalse(check.last().summary().contains("cursor"));
     }
 }

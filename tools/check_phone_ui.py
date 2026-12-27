@@ -98,14 +98,25 @@ def check_screen_off(page):
     page.evaluate(
         """Object.assign(window.sample, {
            unrestricted: false, liveAge: 4600, version: "test-build",
-           screenCheck: {duration: 206000, reads: 135, replies: 3,
-             sharing: true, usbGap: 3079, liveGap: 58000, blocked: true, queued: 1, receipts: 0}
+           screenCheck: {duration: 120000, reads: 40, replies: 3,
+             sharing: true, usbGap: 3000, liveGap: 45000, blocked: true, queued: 2, receipts: 1,
+             confirmedIn: -1, caughtUpAfter: -1, batterySaver: true, meteredSaver: true}
         })"""
     )
     expect(page.locator("#pcReply")).to_contain_text("4 s ago")
-    expect(page.get_by_text("135 · 3 s max gap")).to_be_visible()
-    expect(page.get_by_text("3 · 58 s max gap")).to_be_visible()
-    expect(page.get_by_text("The PC hadn’t confirmed a transfer", exact=False)).to_be_visible()
+    expect(page.get_by_text("40 · 3 s max gap")).to_be_visible()
+    expect(page.get_by_text("3 · 45 s max gap")).to_be_visible()
+    expect(page.get_by_text("No matching receipt yet", exact=False)).to_be_visible()
+    expect(page.get_by_text("Battery Saver was on", exact=False)).to_be_visible()
+    expect(page.get_by_text("Data Saver was on", exact=False)).to_be_visible()
+    copy = page.get_by_role("button", name="Copy test summary")
+    assert "copyCheck" not in page.evaluate("window.commands")
+    copy.click()
+    assert page.evaluate("window.commands.at(-1)") == "copyCheck"
+    page.evaluate("window.sample.screenCheck.caughtUpAfter = 6200")
+    expect(page.get_by_text("6 s after the screen came on", exact=False)).to_be_visible()
+    page.evaluate("window.sample.screenCheck.stopped = true")
+    expect(page.get_by_text("6 s after recording stopped", exact=False)).to_be_visible()
     expect(page.get_by_text("Android reported a Wi-Fi restriction", exact=False)).to_be_visible()
     expect(page.get_by_text("The live board fell behind", exact=False)).to_be_visible()
     expect(page.get_by_text("USB readings paused", exact=False)).to_have_count(0)
@@ -119,14 +130,17 @@ def check_screen_off(page):
     expect(page.get_by_text("Android is restricting", exact=False)).to_be_visible()
     page.evaluate(
         """Object.assign(window.sample, {unrestricted: true, restricted: false, liveAge: -1, lowStandby: true});
-        Object.assign(window.sample.screenCheck, {sharing: false, usbGap: 16000, blocked: false, receipts: 1})"""
+        Object.assign(window.sample.screenCheck, {sharing: false, usbGap: 16000, blocked: true,
+                stopped: false, receipts: 2, caughtUpAfter: -1, confirmedIn: 350})"""
     )
     expect(page.get_by_text("Battery use is unrestricted", exact=False)).to_be_visible()
     expect(page.get_by_text("Android is restricting", exact=False)).to_have_count(0)
     expect(page.locator("#pcReply")).to_have_count(0)
     expect(page.get_by_text("Sharing off", exact=True)).to_be_visible()
     expect(page.get_by_text("Archive receipts", exact=True)).to_be_visible()
-    expect(page.get_by_text("The PC hadn’t confirmed a transfer", exact=False)).to_have_count(0)
+    expect(page.get_by_text("No matching receipt yet", exact=False)).to_have_count(0)
+    expect(page.get_by_text("in <1 s while the screen was off", exact=False)).to_be_visible()
+    expect(page.get_by_text("Android reported a Wi-Fi restriction", exact=False)).to_be_visible()
     expect(page.get_by_text("USB readings paused", exact=False)).to_be_visible()
     expect(page.get_by_text("Low Power Standby can pause", exact=False)).to_be_visible()
     expect(page.get_by_text("The live board fell behind", exact=False)).to_have_count(0)
@@ -175,7 +189,7 @@ def check(apk: Path, channel="chrome"):
             window.Ledger = {
               postMessage(raw) {
                 const {op, seq, id} = JSON.parse(raw);
-                if (op === 'batterySettings') {
+                if (op === 'batterySettings' || op === 'copyCheck') {
                   window.commands.push(op);
                   this.onmessage({data: JSON.stringify({seq, result: {value: null}})});
                   return;
