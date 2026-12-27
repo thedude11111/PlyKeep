@@ -33,11 +33,13 @@ import javax.net.ssl.SSLException;
  * the uid seen inside that copy. A newer finish is left pending for the next job. */
 public final class UploadJob extends JobService {
     private static final int JOB = 4706;
-    private static final long FIRST_RETRY = 60_000;
+    private static final long FIRST_RETRY = ArchiveRetry.DELAY;
     private static final String WAITING = "Waiting for Wi-Fi and the paired PC.";
     private static volatile PhoneClient sending;
     private static final AtomicBoolean recoveryQueued = new AtomicBoolean();
     private static final RetryWindow retries = new RetryWindow();
+    private static final ArchiveRetry.PendingWrite pendingWrite = new ArchiveRetry.PendingWrite();
+    private static ArchiveRetry.Timer captureRetry;
     private Attempt active;
     enum Trigger { PAIR, FINISH, BUTTON, RECOVERY, JOB }
 
@@ -95,6 +97,7 @@ public final class UploadJob extends JobService {
             app.getSystemService(JobScheduler.class).cancel(JOB);
             client = sending;
             saved = prefs(app).edit().clear().commit();
+            pendingWrite.clear();
         }
         if (client != null) client.cancel();
         return saved;
@@ -190,6 +193,7 @@ public final class UploadJob extends JobService {
                         .putBoolean("liveEnabled", true)
                         .commit()) return "Could not save pairing. Check phone storage.";
                 retries.clear();
+                pendingWrite.clear();
             }
             app.live.configure(client.encode(), true);
             app.journal.post(() -> {
@@ -209,32 +213,32 @@ public final class UploadJob extends JobService {
         }
     }
 
-    static void queueFinished(LedgerApp app, String uid) {
-        queue(app, uid, Trigger.FINISH);
+    static boolean queueFinished(LedgerApp app, String uid) {
+        return queue(app, uid, Trigger.FINISH);
     }
 
     /** Persisted Wi-Fi jobs survive an app restart. Scheduling failure never halts capture. */
-    private static synchronized void queue(LedgerApp app, String uid, Trigger trigger) {
+    private static synchronized boolean queue(LedgerApp app, String uid, Trigger trigger) {
         SharedPreferences p = prefs(app);
-        if (uid.isEmpty() || !p.contains("peer")) return;
-        if (uid.equals(p.getString("ack", "")) && !p.contains("pending")) return;
-        if (trigger != Trigger.BUTTON && uid.equals(p.getString("refused", ""))) return;
+        if (uid.isEmpty() || !p.contains("peer")) return true;
+        if (uid.equals(p.getString("ack", "")) && !p.contains("pending")) return true;
+        if (trigger != Trigger.BUTTON && uid.equals(p.getString("refused", ""))) return true;
         String waiting = p.getString("pending", "");
-        boolean newer = !uid.equals(waiting);
-        if (newer && !p.edit().putString("pending", uid).remove("refused").commit()) {
-            app.notice = "Check phone storage. Finished games could not be queued.";
-            return;
+        boolean newer = pendingWrite.needed(uid, waiting);
+        if (!savePending(app, p, uid)) {
+            retryLater(app);
+            return false;
         }
         if (trigger == Trigger.FINISH && newer) app.screen.queued();
         if (!permitted(app)) {
             p.edit().putString("status", "Allow local network access, then tap Sync archive now.").apply();
-            return;
+            return true;
         }
         if (trigger == Trigger.BUTTON) p.edit().remove("refused").apply();
         boolean foreground = trigger == Trigger.FINISH && newer && app.selected != null;
         try {
             JobScheduler scheduler = app.getSystemService(JobScheduler.class);
-            if (trigger != Trigger.PAIR && scheduler.getPendingJob(JOB) != null) return;
+            if (trigger != Trigger.PAIR && scheduler.getPendingJob(JOB) != null) return true;
             JobInfo.Builder info = new JobInfo.Builder(JOB, new ComponentName(app, UploadJob.class))
                     .setRequiredNetwork(wifiRequest())
                     .setPersisted(true)
@@ -251,11 +255,35 @@ public final class UploadJob extends JobService {
             // A previous pending job or a scheduler failure cannot delay this finish.
             if (foreground) postPending(app, Trigger.FINISH);
         }
+        return true;
+    }
+
+    // Caller holds UploadJob.class. A failed write must not be mistaken for a
+    // durable queue entry just because SharedPreferences already exposes it.
+    private static boolean savePending(LedgerApp app, SharedPreferences p, String uid) {
+        if (!pendingWrite.needed(uid, p.getString("pending", ""))) return true;
+        long now = SystemClock.elapsedRealtime();
+        if (pendingWrite.deferred(uid, now)) return false;
+        boolean saved = p.edit().putString("pending", uid).remove("refused").commit();
+        pendingWrite.completed(uid, saved, now);
+        if (!saved) app.notice = "Check phone storage. Finished games could not be queued.";
+        return saved;
+    }
+
+    private static synchronized void retryLater(LedgerApp app) {
+        // A recovery event may arrive during an attempt or its cooldown. Keep
+        // one timed fallback while capture is active, even with live sharing off.
+        // Handler delays do not bypass Android's power or network restrictions.
+        if (captureRetry == null) captureRetry = new ArchiveRetry.Timer(
+                () -> app.selected != null && shouldRetry(app),
+                (task, delay) -> app.main.postDelayed(task, delay),
+                () -> resumePending(app));
+        captureRetry.arm();
     }
 
     /** A restored Wi-Fi route, idle exit or a live acknowledgement can signal recovery. */
     static void resumePending(LedgerApp app) {
-        if (app.selected != null) postPending(app, Trigger.RECOVERY);
+        if (app.selected != null && shouldRetry(app)) postPending(app, Trigger.RECOVERY);
     }
 
     private static void postPending(LedgerApp app, Trigger trigger) {
@@ -272,6 +300,7 @@ public final class UploadJob extends JobService {
                 app.notice = "Could not start the transfer. Your phone keeps the original.";
             } finally {
                 if (trigger == Trigger.RECOVERY) recoveryQueued.set(false);
+                retryLater(app);
             }
         });
     }
@@ -300,13 +329,14 @@ public final class UploadJob extends JobService {
                         p.edit().putString("status", "All finished games have been received.").apply();
                         return;
                     }
-                    queue(app, cursor, Trigger.BUTTON);
+                    if (!queue(app, cursor, Trigger.BUTTON)) return;
                 }
                 sendPending(app, peer, cursor, Trigger.BUTTON);
             } catch (JSONException | RuntimeException e) {
                 app.notice = "Could not start the transfer. Your phone keeps the original.";
             } finally {
                 app.syncing = false;
+                retryLater(app);
             }
         });
     }
@@ -315,6 +345,12 @@ public final class UploadJob extends JobService {
         SharedPreferences p = prefs(app);
         if (!peer.equals(p.getString("peer", "")) || !cursor.equals(p.getString("pending", ""))
                 || !permitted(app) || deferred(p, cursor, trigger)) return;
+        synchronized (UploadJob.class) {
+            if (!peer.equals(p.getString("peer", "")) || !cursor.equals(p.getString("pending", ""))) return;
+            // Repair a failed disk write or missing scheduler fallback before
+            // delivery. A still-pending job is reused, never replaced here.
+            if (!queue(app, cursor, trigger)) return;
+        }
         Network network = connectedWifi(app);
         if (!wifi(app, network)) {
             synchronized (UploadJob.class) {
@@ -339,6 +375,7 @@ public final class UploadJob extends JobService {
         active = run;
         app.files.execute(() -> {
             boolean retry = run.scheduled(app, params.getNetwork());
+            retryLater(app);
             app.main.post(() -> {
                 if (active == run && !run.stopped) {
                     active = null;
@@ -363,7 +400,8 @@ public final class UploadJob extends JobService {
     private static boolean shouldRetry(Context context) {
         SharedPreferences p = prefs(context);
         String uid = p.getString("pending", "");
-        return !uid.isEmpty() && !uid.equals(p.getString("refused", "")) && permitted(context);
+        return p.contains("peer") && !uid.isEmpty()
+                && !uid.equals(p.getString("refused", "")) && permitted(context);
     }
 
     // File worker only. A recovered link can bypass a transport failure once.
@@ -412,6 +450,11 @@ public final class UploadJob extends JobService {
             String peer = p.getString("peer", "");
             if (peer.isEmpty() || stopped || !p.contains("pending")) return false;
             if (!uid.equals(p.getString("pending", ""))) return true;
+            synchronized (UploadJob.class) {
+                if (!peer.equals(p.getString("peer", "")) || !uid.equals(p.getString("pending", "")))
+                    return true;
+                if (!savePending(app, p, uid)) return true;
+            }
             if (!wifi(app, network)) return true;
             if (!permitted(app)) {
                 p.edit().putString("status", "Allow local network access, then tap Sync archive now.").apply();

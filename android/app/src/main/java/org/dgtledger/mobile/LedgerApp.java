@@ -114,8 +114,9 @@ public final class LedgerApp extends Application {
             if (!closed.isEmpty() && !closed.equals(scheduled)
                     && data.isNull("game_id") && !data.optBoolean("pending")
                     && data.optInt("draft") == 0) {
-                UploadJob.queueFinished(this, closed);
-                scheduled = closed;
+                // UploadJob backs off a failed disk write; later publications
+                // must still have a chance to make this finish durable.
+                if (UploadJob.queueFinished(this, closed)) scheduled = closed;
             }
         } catch (JSONException broken) {
             throw new IllegalStateException(broken);
