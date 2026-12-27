@@ -115,7 +115,15 @@ class Runtime:
             self.reader = threading.Thread(
                 target=self._reader, args=(device, selection), name="dgt-usb", daemon=True
             )
-            self.reader.start()
+            try:
+                self.reader.start()
+            except RuntimeError as exc:
+                # An unstarted Thread cannot be joined during disconnect or
+                # shutdown. Leave the existing journal ready for another try.
+                self.reader = None
+                self.device = None
+                self.serial_stop.set()
+                raise ValueError("Could not start the USB reader. Try again.") from exc
 
     def disconnect(self):
         with self.connect_lock:
