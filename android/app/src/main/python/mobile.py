@@ -443,11 +443,19 @@ class Ledger:
                     },
                 )
                 if (
-                    r["cells"] == cells_for(self.rec.board)
+                    (
+                        saved["termination"] == "king gesture"
+                        or r["cells"] == cells_for(self.rec.board)
+                    )
                     and not saved.get("draft")
                     and not saved["flags"]
                 ):
                     self._ending = (r["cells"], saved["result"])
+        # Board updates can arrive between screen refreshes. A lifted and
+        # replaced piece ends the acknowledgement even if the layout matches.
+        if r["version"] != self.rec.last_finish_version:
+            self._ending = None
+            self._live_ending = None
         # Leave a positive acknowledgement until the players start clearing the
         # board. A later setup, even of the same position, is a new observation.
         if self._ending:

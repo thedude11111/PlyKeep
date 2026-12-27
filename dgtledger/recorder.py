@@ -95,6 +95,7 @@ class Recorder:
         self.last_read = None
         self.bad_frames = 0
         self.last_game_id = None
+        self.last_finish_version = None
         self.last_reset = False
         self._return_layout = None
         self._return_conflict = False
@@ -806,6 +807,7 @@ class Recorder:
         self.store.save(self.game)
         self._event("finished", result=result, reason=reason)
         self.last_game_id = self.game_id
+        self.last_finish_version = self.version
         self.last_reset = reason == "pieces reset"
         self.game = None
         self.armed = False

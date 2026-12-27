@@ -223,20 +223,70 @@ def test_saved_mate_has_full_line_and_expires_with_its_position(bench):
     assert bench.live() == expected("recording", ["e2e4"])
 
 
-def test_pending_king_result_and_confirmed_gesture_ending(bench):
+@pytest.mark.parametrize(
+    "white,black,result",
+    [("e4", "d5", "1-0"), ("d4", "e5", "0-1"), ("d4", "d5", "1/2-1/2")],
+)
+def test_pending_king_result_and_confirmed_gesture_ending(bench, white, black, result):
     p = bench.phone
     bench.connect()
     bench.move("g1f3")
     bench.now += 0.4
-    p.receive(field("e1") + field("e8") + field("e4", "K") + field("d5", "k"))
+    p.receive(field("e1") + field("e8") + field(white, "K") + field(black, "k"))
     assert bench.live() == expected("result", ["g1f3"])
     signal = p.rec.physical
     bench.now += 5.1
     bench.wire(signal)
     p.step()
     assert not p.rec.game
-    assert bench.live() == expected("saved", ["g1f3"], "1-0")
-    assert json.loads(p.state())["phase"] == "setup"
+    assert bench.live() == expected("saved", ["g1f3"], result)
+    saved = json.loads(p.state())
+    assert saved["phase"] == "saved" and saved["saved_result"] == result
+    assert saved["cells"] == signal
+    bench.now += 5.1
+    assert "saved_result" not in json.loads(p.state())
+    bench.wire(signal)
+    assert json.loads(p.state())["saved_result"] == result
+    p.receive(field(white))
+    assert bench.live() == expected("setup")
+    bench.wire(signal)
+    assert "saved_result" not in json.loads(p.state())
+    bench.wire(START)
+    assert bench.live() == expected("ready")
+
+
+@pytest.mark.parametrize("published", [False, True])
+def test_clearing_and_replacing_pieces_between_reads_ends_the_acknowledgement(bench, published):
+    p = bench.phone
+    bench.connect()
+    bench.move("g1f3")
+    p.receive(field("e1") + field("e8") + field("d4", "K") + field("d5", "k"))
+    signal = p.rec.physical
+    bench.now += 5.1
+    bench.wire(signal)
+    p.step()
+    if published:
+        assert bench.live() == expected("saved", ["g1f3"], "1/2-1/2")
+    p.receive(field("a2") + field("a2", "P"))
+    bench.wire(signal)
+    assert bench.live() == expected("setup")
+    assert "saved_result" not in json.loads(p.state())
+    assert p.store.get(1)["result"] == "1/2-1/2"
+
+
+def test_flagged_king_signal_never_shows_an_unqualified_save(bench):
+    p = bench.phone
+    bench.connect()
+    bench.move("g1f3")
+    with p.store.transaction():
+        p.rec._flag("Check the opening")
+    p.receive(field("e1") + field("e8") + field("d4", "K") + field("d5", "k"))
+    bench.now += 5.1
+    bench.wire(p.rec.physical)
+    p.step()
+    assert p.store.get(1)["termination"] == "king gesture"
+    assert bench.live() == expected("attention", ["g1f3"])
+    assert "saved_result" not in json.loads(p.state())
 
 
 def test_nonstandard_score_is_never_published(bench):
