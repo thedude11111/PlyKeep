@@ -44,17 +44,17 @@ For updates, omit `-FirstSigningKey` and keep the same signer. The default ident
 
 The helper builds and lints the release, runs the host and Android unit tests, checks the packaged assets and both ABIs, verifies alignment and signs the APK. The file in `dist/` includes the Git revision. Use `-Candidate` for a separate output in the toolchain's `candidates/` folder. Review [release instructions](../CONTRIBUTING.md#prepare-a-release) before distributing any package.
 
-Release 1.4.0-beta1 uses version code 5. A build with a different application ID installs separately and has a separate archive and pairing. Android requires a matching signer for updates. Back up before updating and stop on a signing error. Removing the app or clearing storage can erase the only copy of a game.
+Release 1.4.0-beta2 uses version code 6, up from 5 for beta 1. A build with a different application ID installs separately and has a separate archive and pairing. Android requires a matching signer for updates. Back up before updating and stop on a signing error. Removing the app or clearing storage can erase the only copy of a game.
 
 ### Locked play
 
-The connected-device service owns the USB session and a renewable partial wake lock. The archive queue records each new finish before scheduling a background retry. During USB capture the file worker attempts delivery immediately, including when live sharing is off. An acknowledged cursor, pairing and retry window protect the queue against duplicates and stale completions. The live sender observes Wi-Fi availability, idle exit and screen wake. It still requires a fresh recorder state and a pinned PC connection.
+The connected-device service owns the USB session and a renewable partial wake lock. The archive queue records each new finish before scheduling a background retry. During USB capture the file worker attempts delivery immediately, including when live sharing is off. If the receiver stays busy, a single delayed check can retry a pending archive after about one minute of active capture. The persisted Android job remains available after a restart. A refusal or missing permission needs attention. The live sender observes Wi-Fi availability, idle exit and screen wake. New moves can shorten a long retry delay after an outage. It still requires a fresh recorder state and a pinned PC connection.
 
-The last screen-off report contains elapsed timings, counters and a Wi-Fi restriction indicator. It stays in process memory. The settings link opens the app details page and requests no new permission. See [the locked trial](../docs/android.md#check-a-delay-while-locked).
+The last screen-off report stays in process memory. It matches a verified receipt to the last queued game and distinguishes a reply during the interval from one received later. Copying the summary includes only counts, elapsed timings and power or network restriction indicators. The settings link opens the app details page and requests no new permission. See [the locked trial](../docs/android.md#check-a-delay-while-locked).
 
 ### Disposable emulator bench
 
-The debug app uses `org.plykeep.mobile.bench` and the instrumentation package uses `org.plykeep.mobile.bench.test`. The signed release uses `org.plykeep.mobile`. Bench tests create synthetic scores in the bench app. Use a dedicated disposable emulator with no personal games, pairing or physical USB board.
+The debug app **PlyKeep Bench** uses `org.plykeep.mobile.bench` and the instrumentation package uses `org.plykeep.mobile.bench.test`. The signed release uses `org.plykeep.mobile`. Bench tests create synthetic scores in the bench app. Use a dedicated disposable emulator with no personal games, pairing or physical USB board.
 
 For the Windows layout under .local/droid, build the test APKs from the checkout. Use the SDK and Gradle paths from your setup if they differ. Allow an online dependency fetch on the first run. Keep `x86_64` enabled for the normal emulator workflow.
 
@@ -81,9 +81,10 @@ $serial = 'emulator-5582'
 & $adb -s $serial shell am instrument -w -e class 'org.dgtledger.mobile.LedgerDeviceTest#suspendedPhoneQuarantinesQueuedMovesUntilRenewedHandshake' org.plykeep.mobile.bench.test/androidx.test.runner.AndroidJUnitRunner
 & .\.venv\Scripts\python.exe -B -m tools.check_android --serial $serial
 & .\.venv\Scripts\python.exe -B -m tools.check_android --serial $serial --busy-once
+& .\.venv\Scripts\python.exe -B -m tools.check_android --serial $serial --busy-auto
 ```
 
-The end-to-end check in the source checkout (`tools/check_android.py`) rejects physical devices, uses a temporary desktop library and a loopback receiver, pairs through the emulator host bridge, follows a confirmed score through an outage, two missed heartbeats and a mid-game sharing pause, checks exact USB bytes and moves, then verifies backup and recovery. `--busy-once` adds a busy-receiver response and verifies that **Sync archive now** retries promptly. Optional `--engine <path-to-Stockfish>` adds eight-position review and recovered-analysis checks. Android SDK 37 and newer receive the bench local-network permission during this check. The check needs no existing desktop library or user pairing.
+The end-to-end check in the source checkout (`tools/check_android.py`) rejects physical devices, uses a temporary desktop library and a loopback receiver, pairs through the emulator host bridge, follows a confirmed score through an outage, two missed heartbeats and a mid-game sharing pause, checks exact USB bytes and moves, then verifies backup and recovery. `--busy-once` adds a busy-receiver response and verifies that **Sync archive now** retries promptly. `--busy-auto` exercises a longer live outage. It requires the next move to reach Windows promptly and the final archive to recover from a busy receiver without a tap. Optional `--engine <path-to-Stockfish>` adds eight-position review and recovered-analysis checks. Android SDK 37 and newer receive the bench local-network permission during this check. The check needs no existing desktop library or user pairing.
 
 For a standalone offline inspection of an APK, use the actual artifact path.
 

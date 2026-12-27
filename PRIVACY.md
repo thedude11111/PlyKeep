@@ -16,6 +16,10 @@ Pair only with a computer you trust. Open **Sync an Android phone** on the Windo
 
 Choose **Forget PC** on the phone to end the pairing. On Windows, **Pause receiver** stops listening and keeps the pairing. **Revoke all phones** cancels all existing phone pairings. These controls do not remove previously transferred data from the other device.
 
+### Sharing a screen-off test
+
+The last screen-off report stays in memory. **Copy test summary** puts counts, relative times and power or network restriction indicators on the system clipboard. It omits player details, moves, device and game identifiers, addresses, pairing information and dates. Review it before sharing. Clipboard history or cross-device clipboard sync may retain a copy. A screenshot of the Sync page can also show your PC's address.
+
 ### Exports and support
 
 PGN files, SQLite exports, diagnostic timelines and backup ZIPs are unencrypted. Keep them out of public folders, synchronized source checkouts and Git. Choose a private folder for each installation and confirm that a backup can be read before changing devices. Windows can import the phone archive. The app cannot restore an archive onto a phone.

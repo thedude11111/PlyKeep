@@ -1,6 +1,6 @@
 [project]
 name = "plykeep"
-version = "1.4.0b1"
+version = "1.4.0b2"
 license = "GPL-3.0-only"
 license-files = ["LICENSE", "deploy/notices/*.txt"]
 description = "Local-first capture and post-game review for a wooden DGT USB e-Board"

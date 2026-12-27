@@ -361,7 +361,31 @@ footer { display:flex; justify-content:space-between; gap:12px; align-items:cent
 <p>Connect a wooden DGT USB e-Board to an Android phone. The phone reads the board and can supply power over the same cable. Keep the score offline, show confirmed moves on a Windows PC over your own Wi-Fi, then review the game with Stockfish. No account or cloud service is required.</p>
 <p><img src="docs/live-board.png" alt="PlyKeep on Windows showing the position after 9. h3 and the live move list from a simulated phone game" /></p>
 <p><em>The live board in a demonstration game. The phone keeps recording if the network drops.</em></p>
-<p><strong>Version 1.4.0-beta1</strong> · <a href="#android">Android setup</a> · <a href="#portable">Windows portable kit</a> · <a href="#verification">Hardware trials</a> · <a href="#contribute">Contribute</a></p>
+<p><strong>Version 1.4.0-beta2</strong> · <a href="#android">Android setup</a> · <a href="#portable">Windows portable kit</a> · <a href="#verification">Hardware trials</a> · <a href="#contribute">Contribute</a></p>
+<h3 id="guide-get-the-beta">Get the beta</h3>
+<p>On the project's GitHub page, open <strong>Releases</strong> and expand <strong>Assets</strong> for the version you want. You can start with just the phone. For a live board and later analysis on the PC, get both files from the same release.</p>
+<div class="table-wrap stacked" role="region" aria-label="Device, Download, First step"><table>
+<thead>
+<tr>
+<th scope="col">Device</th>
+<th scope="col">Download</th>
+<th scope="col">First step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span aria-hidden="true" class="field">Device</span>Android</td>
+<td><span aria-hidden="true" class="field">Download</span><code>plykeep-android-&lt;revision&gt;.apk</code></td>
+<td><span aria-hidden="true" class="field">First step</span>Check the <a href="#android">phone requirements and signature</a> before installing.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="field">Device</span>Windows x64</td>
+<td><span aria-hidden="true" class="field">Download</span><code>plykeep-portable-&lt;revision&gt;.zip</code></td>
+<td><span aria-hidden="true" class="field">First step</span>Extract the whole ZIP to a new private folder. Open <strong>Start here.html</strong>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compare the SHA-256 of each download with <code>SHA256SUMS-&lt;revision&gt;.txt</code>. <strong>Upgrading from beta 1?</strong> Back up your games first. Install the signed Android update over the existing app. On Windows, <a href="#portable-restore-your-games">restore the backup</a> before starting the new copy. Keep the original folder until you have checked the scores and readings.</p>
 <h3 id="guide-try-it-without-a-board">Try it without a board</h3>
 <ul>
 <li><strong>Android</strong>. Open the app and select <strong>Try a replay → Analyse game</strong>. The sample stays out of the library. <a href="docs/phone-replay.png">See the phone replay</a>.</li>
@@ -498,12 +522,14 @@ footer { display:flex; justify-content:space-between; gap:12px; align-items:cent
 <p><strong>At the board you need the wooden DGT USB e-Board, an unlocked, charged phone and one data connection.</strong> The phone replaces the Pi and power bank. It keeps the scores and raw readings locally. You can leave the PC off and play without Wi-Fi. A cable still joins the phone to the board.</p>
 <p><a href="https://developer.android.com/develop/connectivity/usb/host" rel="noreferrer">Android USB host mode</a> supplies bus power. <a href="https://www.digitalgametechnology.com/products/home-use-e-boards/usb-e-board-walnut-in-gift-box" rel="noreferrer">DGT specifies USB power</a> and a 1.8 m lead for its wooden USB-C board. Check that your phone supports USB host mode and can power the board. Test a longer session, reconnects and locked-screen behaviour with the <a href="docs/bench.html#android">physical test</a>.</p>
 <h3 id="android-install-and-try-a-replay">Install and try a replay</h3>
+<p>The release APK supports <a href="https://developer.android.com/tools/releases/platforms" rel="noreferrer">Android 9</a> or later on ARM64 and x86-64. To record from USB you also need host support and enough power for the board.</p>
 <ol>
 <li>Use a signed <code>plykeep-android-&lt;revision&gt;.apk</code> from a trusted release, or <a href="#build">build it yourself</a>. In PowerShell use <code>Get-FileHash -Algorithm SHA256 -LiteralPath ((Read-Host 'APK path').Trim('"'))</code> and check it against the trusted matching <code>SHA256SUMS-&lt;revision&gt;.txt</code>. Copy the APK to the phone's Downloads folder.</li>
 <li>Open the APK in Files. Use Android's normal installation prompt. If allowed on your phone, grant temporary installation access only to the app opening this file. Turn that access off afterwards. Keep Play Protect enabled. Install only builds whose provenance you have checked. If Android or device policy blocks installation, keep the warning and use Windows while resolving it. See <a href="https://support.google.com/pixelphone/answer/7391672?hl=en" rel="noreferrer">Pixel app installation</a> and <a href="https://developer.android.com/developer-verification" rel="noreferrer">Android developer verification</a>.</li>
 <li>Open <strong>PlyKeep → Try a replay</strong>. Tap the last-position button to see checkmate. Try <strong>Analyse game</strong>, then tap the move that allowed mate. This example stays outside the library. A successful replay checks the app separately from the USB connection.</li>
 </ol>
 <p>PlyKeep uses <code>org.plykeep.mobile</code>. If you tested a predecessor with a different app ID, keep that installation and its archive. A new app ID needs a new pairing. Install matching updates over the existing app. Export a full archive first. A signing mismatch is a reason to stop and check the build. <strong>Uninstalling or clearing storage can erase the only copy of a game.</strong> The app excludes its private records from Android cloud backup. Windows can import a phone archive. There is no restore-to-phone command.</p>
+<p>If you have Android SDK Build Tools, run <code>apksigner verify --print-certs path/to/app.apk</code> with the path to your download. <a href="https://developer.android.com/tools/apksigner" rel="noreferrer">Android's signature tool</a> must report a valid signature. The signing certificate SHA-256 for the project's beta 1 and beta 2 APKs is <code>89c6682210a7074a811b7352a603f03f45f483d741284094c5c126e68fb416de</code>. The APK file hash changes with each build.</p>
 <img src="docs/phone-replay.png" width="306" alt="PlyKeep's example after 3...Nf6. Stockfish finds mate in one with Qxf7." />
 <p><em>Try stepping back one move from checkmate. Stockfish flags a mate in one. This screenshot shows the demo on an Android emulator.</em></p>
 <h3 id="android-connect-and-record">Connect and record</h3>
@@ -529,7 +555,7 @@ footer { display:flex; justify-content:space-between; gap:12px; align-items:cent
 <li>On this PC start <code class="filename">Open PlyKeep.cmd</code> and keep the console running. On another Windows x64 machine use the <a href="#portable">matching portable kit</a>. The phone needs the same trusted home network. The PC can use Ethernet.</li>
 <li>On Windows open <strong>Sync an Android phone</strong> from Board or Activity. Choose the PC's home IPv4 address, then <strong>Enable receiver → Show pairing code</strong>. Keep the code private. It works once and expires in two minutes.</li>
 <li>On the phone, choose <strong>Sync → Scan pairing code</strong>. Allow camera and local network access. Android 17 can describe this as nearby devices. <a href="https://developer.android.com/privacy-and-security/local-network-permission" rel="noreferrer">Android explains this permission</a>. Scan the PC screen, check the same IP address on both displays and tap <strong>Pair</strong>.</li>
-<li>Pairing sends your history once play has ended. With USB connected, PlyKeep tries to send each new finished game and its readings immediately. Android keeps a retry queued if needed. An open game or unresolved draft can delay them. If Android defers a transfer, use <strong>Sync archive now</strong>. Confirm <strong>Last archive receipt</strong> on the phone and <strong>Latest transfer</strong> on Windows. Check <strong>Games → Board readings</strong> and compare the score. Windows keeps existing edits when there is a difference. The phone keeps its originals.</li>
+<li>Pairing sends your history once play has ended. With USB connected, PlyKeep tries to send each new finished game and its readings immediately. If the receiver is busy, the app checks for another chance to send during capture, even with live sharing off. Android can defer background retries. An open game or unresolved draft can delay them. If Android defers a transfer, use <strong>Sync archive now</strong>. Confirm <strong>Last archive receipt</strong> on the phone and <strong>Latest transfer</strong> on Windows. Check <strong>Games → Board readings</strong> and compare the score. Windows keeps existing edits when there is a difference. The phone keeps its originals.</li>
 <li>Open a verified game on Windows for <strong>Analysis → Quick review</strong> or <strong>Deeper</strong> after play. The Windows analysis is independent of the phone report. Save an annotated PGN to keep the phone evaluation in a portable form. Use <strong>Activity → Full backup ZIP</strong> and save the checksum separately.</li>
 </ol>
 <p>The receiver is off until enabled. It remembers the selected address and listens on TCP 8767 when the PC app runs. The dashboard stays on the PC at <code>127.0.0.1:8765</code>. Only use the receiver on a trusted private network. Do not expose the ports to the internet. <strong>Pause receiver</strong> stops listening, retaining pairings. <strong>Forget PC</strong> stops automatic transfers on one phone. <strong>Revoke all phones</strong> on Windows ends all pairings. Use <strong>Pair another phone</strong> to add a second phone. Each phone remembers one PC.</p>
@@ -537,7 +563,8 @@ footer { display:flex; justify-content:space-between; gap:12px; align-items:cent
 <ol>
 <li>Leave the PC receiver running and the phone on Wi-Fi. Play <strong>1. Nf3 Nf6</strong>, lock the screen, then play <strong>2. g3 g6 3. Bg2 Bg7</strong>. Wait for each move to settle. Lift both kings before placing either. Set them on <strong>d4 and d5</strong> and leave them still for at least five seconds. For this draw signal <strong>e4 and e5</strong> also work. Wait for the saved game before moving anything else.</li>
 <li>Before waking the phone, check <strong>Board</strong> for the draw and <strong>Games</strong> for one new six-half-move score. The live reply confirms the position. A separate archive receipt confirms a saved transfer.</li>
-<li>Wake the phone and open <strong>Sync → Play with the screen off</strong>. The last screen-off period of at least five seconds during capture stays in memory until replaced or the app exits. <strong>USB reads</strong> includes regular board snapshots. <strong>Live PC replies</strong> counts accepted live updates when sharing was on. The longest silence includes time up to wake-up. <strong>Games queued</strong> and <strong>Archive receipts</strong> appear when there was transfer activity. A single receipt can cover several games. Check the receipt above for differences.</li>
+<li>Wake the phone and open <strong>Sync → Play with the screen off</strong>. The last screen-off period of at least five seconds during capture stays in memory until replaced or the app exits. <strong>USB reads</strong> includes regular board snapshots. <strong>Live PC replies</strong> counts accepted live updates when sharing was on. The longest silence includes time up to wake-up. <strong>Games queued</strong> and <strong>Archive receipts</strong> appear when there was transfer activity. A single receipt can cover several games. The report checks whether the PC confirmed the last game queued during that interval. A matching reply after wake-up updates the report with the delay. Check <strong>Games</strong> on the PC if there is no matching receipt.</li>
+<li>If you need help, tap <strong>Copy test summary</strong> and review the text before sharing it. It contains relative times, counters and power or network restriction indicators. It omits moves, names, addresses and pairing details. A power setting alone cannot establish what caused a delay.</li>
 </ol>
 <p>If USB readings stop, pause play and check the last confirmed move. If USB continues and PC replies stop, check the PC receiver and Wi-Fi. Android may wait until wake-up to rejoin a lost network. The phone keeps its copy. If a transfer stays queued after reconnection, use <strong>Sync archive now</strong> once play ends.</p>
 <p>Try the usual battery settings first. If delays persist on a Pixel, use <strong>Sync → Open app info → App battery usage</strong>, then tap the <strong>Allow background usage</strong> row to see <strong>Unrestricted</strong>. This optional change affects PlyKeep and can use more battery. Return to <strong>Optimized</strong> to undo it. Labels can vary by Android version. <a href="https://developer.android.com/topic/performance/power/power-details" rel="noreferrer">Android power limits</a> and <a href="https://developer.android.com/reference/android/os/PowerManager#isLowPowerStandbyEnabled()" rel="noreferrer">Low Power Standby</a> can still affect a locked phone.</p>
@@ -745,6 +772,13 @@ footer { display:flex; justify-content:space-between; gap:12px; align-items:cent
 <article id="pi" aria-labelledby="pi-a-battery-powered-recorder-for-the-wooden-usb-e-board"><h2 id="pi-a-battery-powered-recorder-for-the-wooden-usb-e-board">A battery-powered recorder for the wooden USB e-Board</h2>
 <p>The Pi powers the DGT board through USB and stores games and USB logs on its microSD card. It records with the PC off and no Wi-Fi. After play, use a private SSH connection to copy games to Windows and review them with Stockfish.</p>
 <p>The systemd unit and two example USB rules passed syntax checks on Debian 13. A separate emulated ARM64 trial installed the application offline, opened the dashboard and checked a backup. An OpenSSH trial kept recording from a simulated serial board through a tunnel outage. Actual Pi boot, battery life, piece detection and Wi-Fi still need a <a href="docs/bench.html">bench trial</a>.</p>
+<h3 id="pi-updating-an-existing-recorder">Updating an existing recorder</h3>
+<p>Use a <strong>second microSD card</strong> for a new release. These instructions install a fresh recorder. Its game list starts empty.</p>
+<ol>
+<li>Finish any open game and review outstanding moves on the old Pi. <a href="#pi-5-connect-and-copy-games">Open the manual tunnel and pull the archive to Windows</a>. Check the score and <strong>Board readings</strong> for a recent game. The desktop imports only closed games. Leave the tunnel open for the next step.</li>
+<li>On the <a href="http://127.0.0.1:8766/" rel="noreferrer">Pi dashboard</a>, choose <strong>Activity → Download backup</strong> for the original recorder database. On the <a href="http://127.0.0.1:8765/" rel="noreferrer">PC</a>, choose <strong>Activity → Full backup ZIP</strong> for your library and copied recordings. Select <strong>Save checksum</strong> after each download. Keep both backups and checksums private and <a href="#windows-restore-your-games">rehearse the Windows restore</a>.</li>
+<li>Run <code>sudo poweroff</code> on the old Pi and confirm shutdown at the console before removing power. Label and retain the original card. <a href="#pi-1-prepare-the-card-and-verify-the-pi">Prepare the spare card</a> with a new hostname. Verify the new host fingerprint and pull a practice game before relying on the replacement.</li>
+</ol>
 <h3 id="pi-1-prepare-the-card-and-verify-the-pi">1. Prepare the card and verify the Pi</h3>
 <ol>
 <li>On Windows, check that the <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse" rel="noreferrer">OpenSSH Client</a> optional feature is installed. With no existing SSH key, run <code>ssh-keygen -t ed25519</code> in PowerShell. Choose a passphrase. Keep the default path only if unused. Never overwrite a key. <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_keymanagement" rel="noreferrer">Windows key setup</a></li>
@@ -777,7 +811,14 @@ footer { display:flex; justify-content:space-between; gap:12px; align-items:cent
 <pre tabindex="0"><code class="language-bash">(
   set -eu
   test -r "$HOME/dgt-ledger.tar"
-  test ! -e /opt/dgt-ledger || { echo "Existing installation in /opt/dgt-ledger. Stop here."; exit 1; }
+  for path in /opt/dgt-ledger /var/lib/dgt-ledger /etc/dgt-ledger.env \
+              /etc/udev/rules.d/99-dgt-ledger.rules /etc/systemd/system/dgt-ledger.service \
+              /etc/systemd/system/dgt-ledger-indicator.service; do
+    if [[ -e $path || -L $path ]]; then
+      echo "Found $path. Keep this card intact and install on a fresh one."
+      exit 1
+    fi
+  done
   sudo apt-get update
   sudo apt-get install python3-venv iproute2
   sudo useradd --system --user-group --home-dir /var/lib/dgt-ledger --no-create-home --shell /usr/sbin/nologin dgt-ledger
@@ -848,10 +889,10 @@ printf 'Check result %d\n' "$?"
 <p><strong>If recording stops on a full card</strong>, pause play and keep a paper score. The dashboard may still open. Preserve a Pi <strong>Activity → Download backup</strong> if there is room for the temporary copy. Once storage is available, restart with <code>sudo systemctl restart dgt-ledger.service</code>. Wait for a fresh full position and verify the score. A newly blue light cannot prove that all intervening moves were captured.</p>
 </article>
 <article id="pi-kit" aria-labelledby="pi-kit-offline-installation-on-a-fresh-raspberry-pi"><h2 id="pi-kit-offline-installation-on-a-fresh-raspberry-pi">Offline installation on a fresh Raspberry Pi</h2>
-<p>Use the supplied Pi archive for <strong>step 2</strong> of the <a href="#pi">Pi guide</a>. Complete <a href="#pi-1-prepare-the-card-and-verify-the-pi">step 1</a> first, including independent SSH fingerprint verification and booting again with the board connected. Keep these instructions on the PC.</p>
+<p>Use the supplied Pi archive for <strong>step 2</strong> of the <a href="#pi">Pi guide</a>. For an upgrade, <a href="#pi-updating-an-existing-recorder">back up the existing recorder and keep its card</a> before starting. Complete <a href="#pi-1-prepare-the-card-and-verify-the-pi">step 1</a> first, including independent SSH fingerprint verification and booting again with the board connected. Keep these instructions on the PC.</p>
 <p>The <a href="https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-24/2026-12-24-raspios-trixie-arm64-lite.info" rel="noreferrer">24 December 2026 Raspberry Pi OS Lite 64-bit manifest</a> lists Debian 13 Trixie's Python 3.13, <code>python3-venv</code> and <code>iproute2</code>. With these installed, no internet is needed on the Pi. For another Trixie image missing either package, run <code>sudo apt-get update</code> then <code>sudo apt-get install python3-venv iproute2</code> while connected. The archive includes the recorder, web UI, openings, service, diagnostic and 16 wheels. Games, credentials, Stockfish and the OS stay separate.</p>
 <h3 id="pi-kit-copy-the-supplied-kit-from-windows">Copy the supplied kit from Windows</h3>
-<p>Find this matching pair in the supplied <code>dist</code> folder. Windows needs no Git or Python for the transfer.</p>
+<p>Save this matching pair from the same release in one folder. Windows needs no Git or Python for the transfer.</p>
 <ul>
 <li><code>plykeep-pi-&lt;rev&gt;.tar.gz</code></li>
 <li><code>SHA256SUMS-&lt;rev&gt;.txt</code></li>
@@ -896,7 +937,14 @@ if sysconfig.get_config_var("SOABI") != "cpython-313-aarch64-linux-gnu":
   read -r -p 'SHA-256 from the trusted computer: ' expected
   [[ "$expected" =~ ^[[:xdigit:]]{64}$ ]] || { echo "Expected 64 hexadecimal characters."; exit 1; }
   printf '%s  %s\n' "$expected" "$pack" | sha256sum -c -
-  test ! -e /opt/dgt-ledger || { echo "Existing installation in /opt/dgt-ledger. Stop here."; exit 1; }
+  for path in /opt/dgt-ledger /var/lib/dgt-ledger /etc/dgt-ledger.env \
+              /etc/udev/rules.d/99-dgt-ledger.rules /etc/systemd/system/dgt-ledger.service \
+              /etc/systemd/system/dgt-ledger-indicator.service; do
+    if [[ -e $path || -L $path ]]; then
+      echo "Found $path. Keep this card intact and install on a fresh one."
+      exit 1
+    fi
+  done
   sudo useradd --system --user-group --home-dir /var/lib/dgt-ledger --no-create-home --shell /usr/sbin/nologin dgt-ledger
   sudo install -d -m 0755 -o "$(id -un)" /opt/dgt-ledger
   cd /opt/dgt-ledger
@@ -1156,6 +1204,10 @@ sudo -u dgt-ledger .venv/bin/python -B -m dgtledger --db /var/lib/dgt-ledger/boa
 </article>
 <article id="verification" aria-labelledby="verification-what-has-been-verified"><h2 id="verification-what-has-been-verified">What has been verified</h2>
 <p><strong>Earlier hardware trials.</strong> An Android phone powered a wooden USB-C e-Board and sent games to Windows. Check your own setup with the <a href="docs/bench.html">bench worksheet</a> and keep a paper score until you can trust it.</p>
+<h3 id="verification-during-beta-2-development">During beta 2 development</h3>
+<p>The desktop and Android recorder code replayed three public DGT recordings at seven read sizes. All 199 half-moves matched, including the orientations and exported scores. The phone recorder preserved the input bytes. Separate synthetic tests exercised a rook pausing during castling, early king signals, interrupted resets and a game starting during desktop analysis.</p>
+<p>In a screen-off trial on a disposable Android 17 developer emulator, the PC saw all seven half-moves through checkmate. The test receiver refused the first archive as busy. It accepted the retry about a minute later while the screen remained off. The phone's report agreed with the PC. A second score with en passant and both castles survived a receiver outage and a board reset, with 14 half-moves and no result.</p>
+<p>That trial used a simulated USB device, an emulator-only USB host declaration, permissive SELinux and a receiver on the host PC. It checks the app's recording and delivery paths. A physical phone can behave differently under real battery, USB and Wi-Fi conditions. Follow the <a href="#android-check-a-delay-while-locked">screen-off trial</a> before relying on this setup.</p>
 <h3 id="verification-first-plykeep-beta">First PlyKeep beta</h3>
 <p>A disposable Android 17 emulator with 16 KiB memory pages sent a seven-half-move checkmate through the pairing and sync code to a temporary Windows library. The test interrupted live delivery and made the receiver reject the first archive as busy. Live play recovered, the PC saved one game and the full backup restored all eight analysed positions and the matching board readings. The link used the emulator host bridge. No physical board or radio was involved.</p>
 <p>A separate install of the signed beta on the same Android 17 emulator opened the example and found mate in one using the bundled Stockfish engine. The dashboard and the Android licence viewer were exercised with test data in Chrome. The public serial fixtures replayed 199 half-moves at seven read sizes plus three connection traces. The older experiments below describe the project before it was renamed. They provide background and do not certify this build on any phone.</p>
@@ -1283,6 +1335,8 @@ sudo -u dgt-ledger .venv/bin/python -B -m dgtledger --db /var/lib/dgt-ledger/boa
 <p>Pair only with a computer you trust. Open <strong>Sync an Android phone</strong> on the Windows PC and scan the single-use invitation from the phone. Keep it out of photos and screen shares. The phone checks the paired receiver certificate when transferring data over TLS. Windows stores the receiver identity separately from exported games.</p>
 <p><strong>Pairing can transfer earlier games and raw board history</strong>, including names and timestamps. The temporary live view sends positions and confirmed moves to the paired PC. Switching <strong>Share live board</strong> off leaves automatic archive transfers enabled. There is no spectator chat, cloud broadcast or public game URL.</p>
 <p>Choose <strong>Forget PC</strong> on the phone to end the pairing. On Windows, <strong>Pause receiver</strong> stops listening and keeps the pairing. <strong>Revoke all phones</strong> cancels all existing phone pairings. These controls do not remove previously transferred data from the other device.</p>
+<h3 id="privacy-sharing-a-screen-off-test">Sharing a screen-off test</h3>
+<p>The last screen-off report stays in memory. <strong>Copy test summary</strong> puts counts, relative times and power or network restriction indicators on the system clipboard. It omits player details, moves, device and game identifiers, addresses, pairing information and dates. Review it before sharing. Clipboard history or cross-device clipboard sync may retain a copy. A screenshot of the Sync page can also show your PC's address.</p>
 <h3 id="privacy-exports-and-support">Exports and support</h3>
 <p>PGN files, SQLite exports, diagnostic timelines and backup ZIPs are unencrypted. Keep them out of public folders, synchronized source checkouts and Git. Choose a private folder for each installation and confirm that a backup can be read before changing devices. Windows can import the phone archive. The app cannot restore an archive onto a phone.</p>
 <p>For bug reports, recreate the problem using a short example game. Share only the moves, the observed behaviour, the board model, the Android version and the app version. Do not attach your original session, pairing information or screenshots containing player details.</p>
@@ -1364,6 +1418,7 @@ python tools/third_party_sources.py --fetch
 </code></pre>
 <p>The first command creates the Windows x64 portable ZIP. The second creates the separate Python 3.13 recovery kit. The last two prepare the Pi kit and matching third-party source. See <a href="#build-signed-releases">Android signing</a> for the APK.</p>
 <p>Make a source archive from the exact release commit. Include all build scripts and notices. Offer the source ZIP and companion source alongside the binaries from the same release. Check the Stockfish network and python-chess source digests, the Android signer, the installer contents and the SHA-256 list. Include the build ID, supported hardware, manual checks and limitations in release notes. Do not publish any local worktree, private history, build cache, key, QR image, real game, log or backup.</p>
+<p>Run <code>python -B tools/check_public.py dist</code> on the folder containing the exact downloads. The offline check looks inside nested packages for saved games, account paths and pairing data. Reports identify files by index so an offending filename stays private. Review any findings and resolve incomplete checks before publishing. Use <code>--include-upstream</code> to include third-party examples and build paths in the review. Inspect Git history, release notes, images and metadata separately. This check cannot recognise every personal detail or secret.</p>
 </article>
 <article id="build" aria-labelledby="build-building-plykeep-for-android"><h2 id="build-building-plykeep-for-android">Building PlyKeep for Android</h2>
 <p>The Android client and desktop recorder share a Python rules engine. The Java package namespace and Python module retain their historical names. The installable Android ID is <code>org.plykeep.mobile</code>. The debug ID adds <code>.bench</code> so you can try a build without replacing a release.</p>
@@ -1392,12 +1447,12 @@ gradle -p android --console=plain app:assembleDebug host:test app:testDebugUnitT
 </code></pre>
 <p>For updates, omit <code>-FirstSigningKey</code> and keep the same signer. The default identity folder is <code>%LOCALAPPDATA%\PlyKeep\signing</code>. A release maintainer can select an existing location with <code>-SigningDirectory</code>. The password is protected by Windows for the originating user. Keep recovery material private and outside the project. Never attach signing files to an issue or put them in a release.</p>
 <p>The helper builds and lints the release, runs the host and Android unit tests, checks the packaged assets and both ABIs, verifies alignment and signs the APK. The file in <code>dist/</code> includes the Git revision. Use <code>-Candidate</code> for a separate output in the toolchain's <code>candidates/</code> folder. Review <a href="#contribute-prepare-a-release">release instructions</a> before distributing any package.</p>
-<p>Release 1.4.0-beta1 uses version code 5. A build with a different application ID installs separately and has a separate archive and pairing. Android requires a matching signer for updates. Back up before updating and stop on a signing error. Removing the app or clearing storage can erase the only copy of a game.</p>
+<p>Release 1.4.0-beta2 uses version code 6, up from 5 for beta 1. A build with a different application ID installs separately and has a separate archive and pairing. Android requires a matching signer for updates. Back up before updating and stop on a signing error. Removing the app or clearing storage can erase the only copy of a game.</p>
 <h3 id="build-locked-play">Locked play</h3>
-<p>The connected-device service owns the USB session and a renewable partial wake lock. The archive queue records each new finish before scheduling a background retry. During USB capture the file worker attempts delivery immediately, including when live sharing is off. An acknowledged cursor, pairing and retry window protect the queue against duplicates and stale completions. The live sender observes Wi-Fi availability, idle exit and screen wake. It still requires a fresh recorder state and a pinned PC connection.</p>
-<p>The last screen-off report contains elapsed timings, counters and a Wi-Fi restriction indicator. It stays in process memory. The settings link opens the app details page and requests no new permission. See <a href="#android-check-a-delay-while-locked">the locked trial</a>.</p>
+<p>The connected-device service owns the USB session and a renewable partial wake lock. The archive queue records each new finish before scheduling a background retry. During USB capture the file worker attempts delivery immediately, including when live sharing is off. If the receiver stays busy, a single delayed check can retry a pending archive after about one minute of active capture. The persisted Android job remains available after a restart. A refusal or missing permission needs attention. The live sender observes Wi-Fi availability, idle exit and screen wake. New moves can shorten a long retry delay after an outage. It still requires a fresh recorder state and a pinned PC connection.</p>
+<p>The last screen-off report stays in process memory. It matches a verified receipt to the last queued game and distinguishes a reply during the interval from one received later. Copying the summary includes only counts, elapsed timings and power or network restriction indicators. The settings link opens the app details page and requests no new permission. See <a href="#android-check-a-delay-while-locked">the locked trial</a>.</p>
 <h3 id="build-disposable-emulator-bench">Disposable emulator bench</h3>
-<p>The debug app uses <code>org.plykeep.mobile.bench</code> and the instrumentation package uses <code>org.plykeep.mobile.bench.test</code>. The signed release uses <code>org.plykeep.mobile</code>. Bench tests create synthetic scores in the bench app. Use a dedicated disposable emulator with no personal games, pairing or physical USB board.</p>
+<p>The debug app <strong>PlyKeep Bench</strong> uses <code>org.plykeep.mobile.bench</code> and the instrumentation package uses <code>org.plykeep.mobile.bench.test</code>. The signed release uses <code>org.plykeep.mobile</code>. Bench tests create synthetic scores in the bench app. Use a dedicated disposable emulator with no personal games, pairing or physical USB board.</p>
 <p>For the Windows layout under .local/droid, build the test APKs from the checkout. Use the SDK and Gradle paths from your setup if they differ. Allow an online dependency fetch on the first run. Keep <code>x86_64</code> enabled for the normal emulator workflow.</p>
 <pre tabindex="0"><code class="language-powershell">$root = (Get-Location).Path
 $env:JAVA_HOME = Join-Path $root '.local/droid/jdk'
@@ -1418,8 +1473,9 @@ $serial = 'emulator-5582'
 &amp; $adb -s $serial shell am instrument -w -e class 'org.dgtledger.mobile.LedgerDeviceTest#suspendedPhoneQuarantinesQueuedMovesUntilRenewedHandshake' org.plykeep.mobile.bench.test/androidx.test.runner.AndroidJUnitRunner
 &amp; .\.venv\Scripts\python.exe -B -m tools.check_android --serial $serial
 &amp; .\.venv\Scripts\python.exe -B -m tools.check_android --serial $serial --busy-once
+&amp; .\.venv\Scripts\python.exe -B -m tools.check_android --serial $serial --busy-auto
 </code></pre>
-<p>The end-to-end check in the source checkout (<code>tools/check_android.py</code>) rejects physical devices, uses a temporary desktop library and a loopback receiver, pairs through the emulator host bridge, follows a confirmed score through an outage, two missed heartbeats and a mid-game sharing pause, checks exact USB bytes and moves, then verifies backup and recovery. <code>--busy-once</code> adds a busy-receiver response and verifies that <strong>Sync archive now</strong> retries promptly. Optional <code>--engine &lt;path-to-Stockfish&gt;</code> adds eight-position review and recovered-analysis checks. Android SDK 37 and newer receive the bench local-network permission during this check. The check needs no existing desktop library or user pairing.</p>
+<p>The end-to-end check in the source checkout (<code>tools/check_android.py</code>) rejects physical devices, uses a temporary desktop library and a loopback receiver, pairs through the emulator host bridge, follows a confirmed score through an outage, two missed heartbeats and a mid-game sharing pause, checks exact USB bytes and moves, then verifies backup and recovery. <code>--busy-once</code> adds a busy-receiver response and verifies that <strong>Sync archive now</strong> retries promptly. <code>--busy-auto</code> exercises a longer live outage. It requires the next move to reach Windows promptly and the final archive to recover from a busy receiver without a tap. Optional <code>--engine &lt;path-to-Stockfish&gt;</code> adds eight-position review and recovered-analysis checks. Android SDK 37 and newer receive the bench local-network permission during this check. The check needs no existing desktop library or user pairing.</p>
 <p>For a standalone offline inspection of an APK, use the actual artifact path.</p>
 <pre tabindex="0"><code class="language-powershell">&amp; .\.venv\Scripts\python.exe -B tools/check_apk.py '.\dist\plykeep-android-&lt;revision&gt;.apk'
 </code></pre>

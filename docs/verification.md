@@ -2,6 +2,14 @@
 
 **Earlier hardware trials.** An Android phone powered a wooden USB-C e-Board and sent games to Windows. Check your own setup with the [bench worksheet](bench.html) and keep a paper score until you can trust it.
 
+### During beta 2 development
+
+The desktop and Android recorder code replayed three public DGT recordings at seven read sizes. All 199 half-moves matched, including the orientations and exported scores. The phone recorder preserved the input bytes. Separate synthetic tests exercised a rook pausing during castling, early king signals, interrupted resets and a game starting during desktop analysis.
+
+In a screen-off trial on a disposable Android 17 developer emulator, the PC saw all seven half-moves through checkmate. The test receiver refused the first archive as busy. It accepted the retry about a minute later while the screen remained off. The phone's report agreed with the PC. A second score with en passant and both castles survived a receiver outage and a board reset, with 14 half-moves and no result.
+
+That trial used a simulated USB device, an emulator-only USB host declaration, permissive SELinux and a receiver on the host PC. It checks the app's recording and delivery paths. A physical phone can behave differently under real battery, USB and Wi-Fi conditions. Follow the [screen-off trial](android.md#check-a-delay-while-locked) before relying on this setup.
+
 ### First PlyKeep beta
 
 A disposable Android 17 emulator with 16 KiB memory pages sent a seven-half-move checkmate through the pairing and sync code to a temporary Windows library. The test interrupted live delivery and made the receiver reject the first archive as busy. Live play recovered, the PC saved one game and the full backup restored all eight analysed positions and the matching board readings. The link used the emulator host bridge. No physical board or radio was involved.

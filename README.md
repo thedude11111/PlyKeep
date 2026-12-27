@@ -8,7 +8,18 @@ Connect a wooden DGT USB e-Board to an Android phone. The phone reads the board 
 
 *The live board in a demonstration game. The phone keeps recording if the network drops.*
 
-**Version 1.4.0-beta1** · [Android setup](docs/android.md) · [Windows portable kit](docs/portable.md) · [Hardware trials](docs/verification.md) · [Contribute](CONTRIBUTING.md)
+**Version 1.4.0-beta2** · [Android setup](docs/android.md) · [Windows portable kit](docs/portable.md) · [Hardware trials](docs/verification.md) · [Contribute](CONTRIBUTING.md)
+
+### Get the beta
+
+On the project's GitHub page, open **Releases** and expand **Assets** for the version you want. You can start with just the phone. For a live board and later analysis on the PC, get both files from the same release.
+
+| Device | Download | First step |
+| --- | --- | --- |
+| Android | `plykeep-android-<revision>.apk` | Check the [phone requirements and signature](docs/android.md) before installing. |
+| Windows x64 | `plykeep-portable-<revision>.zip` | Extract the whole ZIP to a new private folder. Open **Start here.html**. |
+
+Compare the SHA-256 of each download with `SHA256SUMS-<revision>.txt`. **Upgrading from beta 1?** Back up your games first. Install the signed Android update over the existing app. On Windows, [restore the backup](docs/portable.md#restore-your-games) before starting the new copy. Keep the original folder until you have checked the scores and readings.
 
 ### Try it without a board
 
