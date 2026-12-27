@@ -609,6 +609,12 @@ class Recorder:
                 self.requested = True
             if quiet < SETTLE:
                 return
+            # The buffered frame may already contain a lift or a different
+            # destination. Its missing tail cannot establish a quiet board,
+            # especially when committing this position would end the game.
+            if self.decoder.incomplete:
+                self.dump_request.set()
+                return
             kind = self.match.kind
             if kind == "reset" and self.draft and not self.sampled and self.confirmed_layout:
                 # A legal knight return can give the initial placement again.
