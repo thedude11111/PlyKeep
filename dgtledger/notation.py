@@ -33,8 +33,9 @@ _GAP = re.compile(r"(?:[ \t\r\n]+|;[^\r\n]*|(?:^|(?<=[\r\n\ufeff]))%[^\r\n]*)*")
 _HEADER = re.compile(
     r'\[[ \t]*([A-Za-z0-9_]{1,255})[ \t]+"((?:[^"\\\t\r\n]|\\["\\]){0,255})"[ \t]*\]'
 )
+# A nine-digit FEN counter can reach ten digits during play.
 _TOKEN = re.compile(
-    r"(?P<comment>\{[^{}]*\})|(?P<number>[0-9]{1,9}(?:\.[ \t\r\n]+\.{3}|\.{1,3}))"
+    r"(?P<comment>\{[^{}]*\})|(?P<number>[0-9]{1,10}(?:\.[ \t\r\n]+\.{3}|\.{1,3}))"
     r"|(?P<nag>\$[0-9]{1,3}(?![0-9])|[!?]{1,2}(?![!?]))"
     r"|(?P<word>[^ \t\r\n{};()\[\]$!?*]{1,32}|\*)"
 )
@@ -234,7 +235,8 @@ def parse_pgn(text: str) -> list[dict]:
 
 
 def _clean(text: str) -> str:
-    return " ".join(_CONTROLS.sub(" ", text).split())
+    # Keep intentional spacing in names and notes, including Unicode spaces.
+    return re.sub(r"[\t\r\n]+", " ", _CONTROLS.sub(" ", text)).strip()
 
 
 def _escape(value: str) -> str:
