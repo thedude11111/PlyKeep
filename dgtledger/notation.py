@@ -269,7 +269,9 @@ def _annotate(node: chess.pgn.GameNode, position: dict, ply: int) -> None:
         # python-chess 1.11.2 reads #0 but its set_eval() omits it.
         if not node.board().is_checkmate():
             raise ValueError("Mate in zero requires a checkmated board")
-        node.comment = (node.comment + " [%eval #0]").strip()
+        depth = position.get("depth")
+        suffix = f",{max(depth, 0)}" if depth is not None else ""
+        node.comment = (node.comment + f" [%eval #0{suffix}]").strip()
         return
     score = chess.engine.Cp(cp) if cp is not None else chess.engine.Mate(mate)
     node.set_eval(chess.engine.PovScore(score, chess.WHITE), position.get("depth"))
