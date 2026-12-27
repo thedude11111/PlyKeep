@@ -40,7 +40,8 @@ async def _search(
     engine: chess.engine.UciProtocol, board: chess.Board, seconds: float
 ) -> chess.engine.InfoDict:
     # The aggregate AnalysisResult.info merges keys across depths. An earlier
-    # lowerbound flag can outlive its score. Keep the last exact update instead.
+    # lowerbound flag can outlive its score. Keep the last exact principal-line
+    # update instead; a secondary MultiPV score evaluates a different root move.
     exact = search = None
     try:
         async with asyncio.timeout(seconds + _TIMEOUT):
@@ -48,6 +49,7 @@ async def _search(
                 async for info in search:
                     if (
                         "score" in info
+                        and info.get("multipv", 1) == 1
                         and not info.get("lowerbound")
                         and not info.get("upperbound")
                     ):
