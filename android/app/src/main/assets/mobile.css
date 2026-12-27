@@ -98,6 +98,10 @@ header,
 .between {
   justify-content: space-between;
 }
+header,
+main .between {
+  flex-wrap: wrap;
+}
 header {
   padding: 12px 21px 9px;
   min-height: 68px;
@@ -380,6 +384,7 @@ small,
   min-height: 60px;
   gap: 3px;
   font-size: 12px;
+  white-space: nowrap;
 }
 .tab span {
   display: grid;
@@ -760,6 +765,12 @@ textarea {
   .art svg {
     height: 134px;
   }
+  .board {
+    width: min(100%, 310px);
+  }
+}
+/* Keep icons above enlarged labels on short, narrow phones. */
+@media (max-height: 560px) and (min-width: 520px) {
   #tabs {
     padding-block: 2px;
   }
@@ -773,9 +784,6 @@ textarea {
   }
   main {
     padding-bottom: 65px;
-  }
-  .board {
-    width: min(100%, 310px);
   }
 }
 
