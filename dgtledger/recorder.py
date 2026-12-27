@@ -353,7 +353,9 @@ class Recorder:
                 self._arm(now)
             return
 
-        if self.game or self.candidate or self.draft:
+        # The opening layout arrives before its first candidate or draft exists.
+        # Let it establish the gesture origin, but ignore lifts during setup.
+        if self.game or self.candidate or self.draft or ("K" in cells and "k" in cells):
             signal = self.gesture.observe(cells, now)
             if signal:
                 self._result_signal(signal)
