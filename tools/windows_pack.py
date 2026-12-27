@@ -80,9 +80,7 @@ if not exist "SHA256SUMS" goto corrupt
 echo PlyKeep / Windows x64 offline setup
 py -3.13 -I -X utf8 -c "import sys,sysconfig; sys.exit(not (sys.implementation.name=='cpython' and sys.version_info[:2]==(3,13) and sysconfig.get_platform()=='win-amd64' and not sysconfig.get_config_var('Py_GIL_DISABLED')))" || goto python
 echo Checking package files...
-py -3.13 -I -X utf8 -c "import hashlib,sys; from html.parser import HTMLParser
-from pathlib import Path
-from urllib.parse import unquote, urlsplit; rows=Path('SHA256SUMS').read_text(encoding='utf-8').splitlines(); sys.exit(not rows or not all(Path(r[66:]).is_file() and hashlib.sha256(Path(r[66:]).read_bytes()).hexdigest()==r[:64] for r in rows))" || goto corrupt
+py -3.13 -I -X utf8 -c "import hashlib,sys; from pathlib import Path; rows=Path('SHA256SUMS').read_text(encoding='utf-8').splitlines(); sys.exit(not rows or not all(Path(r[66:]).is_file() and hashlib.sha256(Path(r[66:]).read_bytes()).hexdigest()==r[:64] for r in rows))" || goto corrupt
 py -3.13 -I -X utf8 -m venv .venv || goto failed
 set "python=.venv\Scripts\python.exe"
 "%python%" -I -X utf8 -m pip --isolated --require-virtualenv --disable-pip-version-check --no-input install --no-cache-dir --no-index --only-binary=:all: --require-hashes --find-links wheels -r deploy\requirements-windows.lock || goto failed
