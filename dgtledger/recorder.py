@@ -30,6 +30,26 @@ def board_for(game):
     return board
 
 
+def _continued_move(board, prior, move):
+    """Does a legal replacement explain a short stop during the same move?"""
+    if prior.from_square == move.from_square:
+        # A pawn returning from e5 to e7 can briefly report e6. A contact
+        # on the return path is not evidence of a change to the score.
+        return not (
+            chess.between(prior.from_square, prior.to_square) & chess.BB_SQUARES[move.to_square]
+        )
+    if not board.is_castling(move):
+        return False
+    # Castling is scored as a king move. A rook may first pause on g, b
+    # or c while sliding from the corresponding corner to f or d.
+    file = 7 if board.is_kingside_castling(move) else 0
+    corner = chess.square(file, chess.square_rank(move.from_square))
+    destination = (move.from_square + move.to_square) // 2
+    return prior.from_square == corner and bool(
+        chess.between(corner, destination) & chess.BB_SQUARES[prior.to_square]
+    )
+
+
 def describe_game(game):
     b = chess.Board(game["start_fen"])
     positions = [{"cells": cells_for(b), "fen": b.fen(), "san": "", "uci": ""}]
@@ -408,22 +428,13 @@ class Recorder:
             and 0 <= now - self.last_move_at <= 3.0
         ):
             # A slow slide can settle on a legal square and then continue.
-            # Supersede only when a full legal board explains the same piece's
-            # continued motion, before any reply. Keep the original in the audit.
+            # Require a complete legal replacement before any reply.
+            # Keep the original in the audit.
             previous = self.board.copy()
             prior = previous.pop()
             alternative = classify(previous, cells)
-            # Sliding a pawn back from e5 to e7 can briefly report e6. A
-            # contact on the return path is not evidence that the player
-            # changed the original move. If held, use normal draft recovery.
-            if (
-                alternative.kind == "move"
-                and prior.uci()[:2] == alternative.uci[:2]
-                and not (
-                    chess.between(prior.from_square, prior.to_square)
-                    & chess.BB_SQUARES[chess.Move.from_uci(alternative.uci).to_square]
-                )
-            ):
+            move = chess.Move.from_uci(alternative.uci) if alternative.kind == "move" else None
+            if move and _continued_move(previous, prior, move):
                 self._event(
                     "adjustment", previous=prior.uci(), replacement=alternative.uci, now=now
                 )
@@ -431,7 +442,8 @@ class Recorder:
                 self.board = previous
                 self.game["moves"].pop()
                 self.game["times"].pop()
-                self._commit(alternative.uci, now, utc(), self.clock, cause="same piece continued")
+                cause = "completed castle" if previous.is_castling(move) else "same piece continued"
+                self._commit(alternative.uci, now, utc(), self.clock, cause=cause)
                 return
         if self.raw in (START, START[::-1]) and match.kind not in ("move", "castle_pending"):
             match.kind = "reset"
@@ -499,12 +511,13 @@ class Recorder:
                 )
 
     def _terminal_slide(self):
-        """Delay a terminal layout if the moving slider could still travel farther."""
+        """Delay a terminal layout if the moving piece could still travel farther."""
         move = self.board.parse_uci(self.candidate[0])
         if self.board.is_capture(move) or self.board.piece_type_at(move.from_square) not in (
             chess.ROOK,
             chess.BISHOP,
             chess.QUEEN,
+            chess.KING,  # Only a legal castle can carry a king past its first step.
         ):
             return False
         after = self.board.copy()
