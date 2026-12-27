@@ -80,10 +80,12 @@ def fixture(revision, wheelhouse, fetch):
         "deploy/requirements-phone.txt",
         "android/app/src/main/python/mobile.py",
         "tools/check_apk.py",
+        "tools/check_public.py",
         "tools/import_phone.py",
         "tools/pi_pack.py",
         "tools/portable_pack.py",
         "tools/prepare_android.py",
+        "tools/third_party_sources.py",
         "tools/windows_pack.py",
     ]
     archive = pi_pack.git("archive", "--format=tar", revision, "tests", *extra)
