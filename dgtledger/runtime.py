@@ -299,7 +299,10 @@ class Runtime:
         if batch:
             self.job.update(batch=True, count=len(games), completed=0)
         self.worker = threading.Thread(
-            target=self._review, args=(games, seconds, self.rec.version), name="review", daemon=True
+            target=self._review,
+            args=(games, seconds, self.rec.version, self.rec.last_game_id),
+            name="review",
+            daemon=True,
         )
         try:
             self.worker.start()
@@ -317,15 +320,16 @@ class Runtime:
                 raise ValueError("That review is no longer running.")
             self.cancel.set()
 
-    def _review(self, games, seconds, version):
+    def _review(self, games, seconds, version, last_game_id):
         batch = self.job.get("batch", False)
 
         def progress(done, total):
             with self.store.lock:
                 if self.cancel.is_set() or self.blocked or self.stopping.is_set():
                     raise InterruptedError
-                # Even a brief start and reset between engine updates stops the batch.
-                if batch and self.rec.version != version:
+                # A game can start and finish between checks. Only a batch also
+                # stops when pieces are put back without starting another game.
+                if self.rec.last_game_id != last_game_id or (batch and self.rec.version != version):
                     raise InterruptedError
                 self.job.update(done=done, total=total)
 
