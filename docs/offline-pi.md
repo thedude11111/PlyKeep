@@ -1,12 +1,12 @@
 ## Offline installation on a fresh Raspberry Pi
 
-Use the supplied Pi archive for **step 2** of the [Pi guide](pi.md). Complete [step 1](pi.md#1-prepare-the-card-and-verify-the-pi) first, including independent SSH fingerprint verification and booting again with the board connected. Keep these instructions on the PC.
+Use the supplied Pi archive for **step 2** of the [Pi guide](pi.md). For an upgrade, [back up the existing recorder and keep its card](pi.md#updating-an-existing-recorder) before starting. Complete [step 1](pi.md#1-prepare-the-card-and-verify-the-pi) first, including independent SSH fingerprint verification and booting again with the board connected. Keep these instructions on the PC.
 
 The [24 December 2026 Raspberry Pi OS Lite 64-bit manifest](https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-24/2026-12-24-raspios-trixie-arm64-lite.info) lists Debian 13 Trixie's Python 3.13, `python3-venv` and `iproute2`. With these installed, no internet is needed on the Pi. For another Trixie image missing either package, run `sudo apt-get update` then `sudo apt-get install python3-venv iproute2` while connected. The archive includes the recorder, web UI, openings, service, diagnostic and 16 wheels. Games, credentials, Stockfish and the OS stay separate.
 
 ### Copy the supplied kit from Windows
 
-Find this matching pair in the supplied `dist` folder. Windows needs no Git or Python for the transfer.
+Save this matching pair from the same release in one folder. Windows needs no Git or Python for the transfer.
 
 - `plykeep-pi-<rev>.tar.gz`
 - `SHA256SUMS-<rev>.txt`
@@ -61,7 +61,14 @@ if sysconfig.get_config_var("SOABI") != "cpython-313-aarch64-linux-gnu":
   read -r -p 'SHA-256 from the trusted computer: ' expected
   [[ "$expected" =~ ^[[:xdigit:]]{64}$ ]] || { echo "Expected 64 hexadecimal characters."; exit 1; }
   printf '%s  %s\n' "$expected" "$pack" | sha256sum -c -
-  test ! -e /opt/dgt-ledger || { echo "Existing installation in /opt/dgt-ledger. Stop here."; exit 1; }
+  for path in /opt/dgt-ledger /var/lib/dgt-ledger /etc/dgt-ledger.env \
+              /etc/udev/rules.d/99-dgt-ledger.rules /etc/systemd/system/dgt-ledger.service \
+              /etc/systemd/system/dgt-ledger-indicator.service; do
+    if [[ -e $path || -L $path ]]; then
+      echo "Found $path. Keep this card intact and install on a fresh one."
+      exit 1
+    fi
+  done
   sudo useradd --system --user-group --home-dir /var/lib/dgt-ledger --no-create-home --shell /usr/sbin/nologin dgt-ledger
   sudo install -d -m 0755 -o "$(id -un)" /opt/dgt-ledger
   cd /opt/dgt-ledger

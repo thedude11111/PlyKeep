@@ -4,6 +4,14 @@ The Pi powers the DGT board through USB and stores games and USB logs on its mic
 
 The systemd unit and two example USB rules passed syntax checks on Debian 13. A separate emulated ARM64 trial installed the application offline, opened the dashboard and checked a backup. An OpenSSH trial kept recording from a simulated serial board through a tunnel outage. Actual Pi boot, battery life, piece detection and Wi-Fi still need a [bench trial](bench.html).
 
+### Updating an existing recorder
+
+Use a **second microSD card** for a new release. These instructions install a fresh recorder. Its game list starts empty.
+
+1. Finish any open game and review outstanding moves on the old Pi. [Open the manual tunnel and pull the archive to Windows](#5-connect-and-copy-games). Check the score and **Board readings** for a recent game. The desktop imports only closed games. Leave the tunnel open for the next step.
+2. On the [Pi dashboard](http://127.0.0.1:8766/), choose **Activity → Download backup** for the original recorder database. On the [PC](http://127.0.0.1:8765/), choose **Activity → Full backup ZIP** for your library and copied recordings. Select **Save checksum** after each download. Keep both backups and checksums private and [rehearse the Windows restore](offline-windows.md#restore-your-games).
+3. Run `sudo poweroff` on the old Pi and confirm shutdown at the console before removing power. Label and retain the original card. [Prepare the spare card](#1-prepare-the-card-and-verify-the-pi) with a new hostname. Verify the new host fingerprint and pull a practice game before relying on the replacement.
+
 ### 1. Prepare the card and verify the Pi
 
 1. On Windows, check that the [OpenSSH Client](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) optional feature is installed. With no existing SSH key, run `ssh-keygen -t ed25519` in PowerShell. Choose a passphrase. Keep the default path only if unused. Never overwrite a key. [Windows key setup](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_keymanagement)
@@ -52,7 +60,14 @@ On the Pi, run this in Bash. The admin owns the application files. The separate 
 (
   set -eu
   test -r "$HOME/dgt-ledger.tar"
-  test ! -e /opt/dgt-ledger || { echo "Existing installation in /opt/dgt-ledger. Stop here."; exit 1; }
+  for path in /opt/dgt-ledger /var/lib/dgt-ledger /etc/dgt-ledger.env \
+              /etc/udev/rules.d/99-dgt-ledger.rules /etc/systemd/system/dgt-ledger.service \
+              /etc/systemd/system/dgt-ledger-indicator.service; do
+    if [[ -e $path || -L $path ]]; then
+      echo "Found $path. Keep this card intact and install on a fresh one."
+      exit 1
+    fi
+  done
   sudo apt-get update
   sudo apt-get install python3-venv iproute2
   sudo useradd --system --user-group --home-dir /var/lib/dgt-ledger --no-create-home --shell /usr/sbin/nologin dgt-ledger
