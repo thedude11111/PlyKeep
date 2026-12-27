@@ -969,6 +969,16 @@ function pausedFor(g) {
   if (state.blocked || unavailable) return [];
   return [...pausedNotes].filter((note) => note.uid === g.uid);
 }
+function hasUnsavedNote() {
+  if (pausedNotes.size) return true;
+  const editor = modal.open && modal.querySelector('form[data-submit="note"]');
+  if (!editor || !overlayData.draft) return false;
+  const original = overlayData.original;
+  return (
+    editor.elements.text.value !== (original?.text || "") ||
+    editor.elements.starred.checked !== !!original?.starred
+  );
+}
 function showGame() {
   const g = game;
   if (!g) return;
@@ -3173,6 +3183,11 @@ document.addEventListener("keydown", (event) => {
   }
 });
 window.addEventListener("hashchange", () => navigate().catch(fail));
+window.addEventListener("beforeunload", (event) => {
+  if (!hasUnsavedNote()) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
 document.addEventListener("visibilitychange", onVisible);
 window.addEventListener("pagehide", coverReview);
 window.addEventListener("pageshow", onVisible);
