@@ -14,13 +14,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--channel", default="chrome")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="plykeep-note-") as tmp, dummy_server(Path(tmp), None) as (url, rt):
+    with (
+        tempfile.TemporaryDirectory(prefix="plykeep-note-") as tmp,
+        dummy_server(Path(tmp), None) as (url, rt),
+    ):
         example(rt.store)
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel=args.channel, headless=True)
             context = browser.new_context()
             try:
-                context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
+                context.route(
+                    "**/*",
+                    lambda route: (
+                        route.continue_() if route.request.url.startswith(url) else route.abort()
+                    ),
+                )
                 page = context.new_page()
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
@@ -39,9 +47,11 @@ def main():
                 # The browser prompt needs a user gesture. Dismissing it must retain the editor.
                 def cancel_reload():
                     prompts = []
+
                     def dismiss(dialog):
                         prompts.append(dialog.type)
                         dialog.dismiss()
+
                     page.once("dialog", dismiss)
                     try:
                         page.reload(wait_until="commit", timeout=2000)

@@ -43,7 +43,9 @@ def test_split_correction_cannot_finish_an_unsettled_mate(rec, rotated, correcti
     prefix = rec.store.active()
     rec.feed(dump(layout("f3 e5 g4 Qh4#"), rotated), now=5)
     corrected = layout("f3 e5 g4 Qf6")
-    packet = field("h4", rotated=rotated) if correction_kind == "field" else dump(corrected, rotated)
+    packet = (
+        field("h4", rotated=rotated) if correction_kind == "field" else dump(corrected, rotated)
+    )
     rec.feed(packet[:-1], now=5.4)
     rec.tick(now=5.6)
 

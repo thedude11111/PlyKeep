@@ -83,9 +83,7 @@ def test_timestamp_preserving_copy_during_recovery_is_rejected(tmp_path, monkeyp
 
     # A fresh attempt with the replacement's own checksum remains usable.
     target = tmp_path / "recovered"
-    receipt = collection.recover(
-        selected, target, sha256=hashlib.sha256(replacement).hexdigest()
-    )
+    receipt = collection.recover(selected, target, sha256=hashlib.sha256(replacement).hexdigest())
     assert receipt["games"] == 1
     with closing(Store(target / "ledger.sqlite3")) as restored:
         assert restored.get(1)["moves"] == ["d2d4"]
