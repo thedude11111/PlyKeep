@@ -66,6 +66,7 @@ class LiveBoard:
         self.runtime = runtime
         self.clock = time.monotonic
         self._writes = threading.Lock()
+        self._generation = 0
         self._sequences = {}
         self._stream = None
         self._last = 0.0
@@ -73,6 +74,7 @@ class LiveBoard:
 
     def clear(self):
         with self.runtime.store.lock:
+            self._generation += 1
             self._stream = None
             self._score = None
             self._sequences.clear()
@@ -95,9 +97,9 @@ class LiveBoard:
             score = self._current()
             return bool(score and score["phase"] in _PLAYING)
 
-    def _admit(self, stream, seq):
+    def _admit(self, stream, seq, generation):
         r = self.runtime
-        if r.stopping.is_set() or r.device or r.local_blocked:
+        if generation != self._generation or r.stopping.is_set() or r.device or r.local_blocked:
             raise Occupied()
         if seq <= self._sequences.get(stream, 0):
             raise Occupied()
@@ -108,9 +110,11 @@ class LiveBoard:
         _validate(data)
         stream, seq = data["stream"], data["seq"]
         phase, moves = data["phase"], data["moves"]
+        with self.runtime.store.lock:
+            generation = self._generation
         with self._writes:
             with self.runtime.store.lock:
-                self._admit(stream, seq)
+                self._admit(stream, seq, generation)
                 prior = self._current()
             # Heartbeats reuse the last replay. Check longer or corrected lines
             # without holding up desktop reads, recording or archive imports.
@@ -121,7 +125,9 @@ class LiveBoard:
                 else:
                     cells, san = _replay(moves)
             with self.runtime.store.lock:
-                self._admit(stream, seq)
+                # A receiver stop or local USB connection can clear the view
+                # while replay runs. Never republish across that boundary.
+                self._admit(stream, seq, generation)
                 # Keep a small ordering window even after a stop. A late request
                 # must never bring the old position back or clear a newer board.
                 self._sequences.pop(stream, None)
