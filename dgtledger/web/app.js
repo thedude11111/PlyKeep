@@ -183,7 +183,7 @@ async function api(path, data, signal) {
   if (path === "state") config.signal = AbortSignal.timeout(2600);
   if (path.endsWith("/readings")) config.signal = AbortSignal.timeout(90000);
   if (path.includes("/line/") || path.endsWith("/try")) config.signal = AbortSignal.timeout(3500);
-  if (signal) config.signal = AbortSignal.any([signal, AbortSignal.timeout(16000)]);
+  if (signal) config.signal = AbortSignal.any([signal, config.signal ?? AbortSignal.timeout(16000)]);
   if (data !== undefined) {
     config.method = "POST";
     config.headers = actionHeaders();
@@ -2011,20 +2011,27 @@ function lockReview() {
   if (game) delete game.analysis;
   modal.querySelector('[data-mode="annotated"]')?.remove();
 }
-let polling = false,
+// A suspended browser can wake with a buffered reply and a paused timeout.
+const contactTime = () => ({ ticks: performance.now(), wall: Date.now() });
+const expiredContact = (t) => performance.now() - t.ticks > 3100 || Math.abs(Date.now() - t.wall) > 3100;
+let polling = null,
   unavailable = false,
-  lastContact = 0;
+  lastContact = null;
 let issued = 0,
   received = 0,
   lastState = null,
   coverGeneration = 0;
-async function latestState() {
-  const request = ++issued;
-  const response = await api("state");
+async function latestState(pending) {
+  const request = ++issued,
+    started = pending?.started ?? contactTime(),
+    signal = pending?.controller.signal;
+  const response = await api("state", undefined, signal);
+  signal?.throwIfAborted();
   if (request > received) {
+    if (expiredContact(started)) throw Error("Recorder status expired. Retrying…");
     lastState = response;
     received = request;
-    lastContact = performance.now();
+    lastContact = contactTime();
   }
   return { ...lastState };
 }
@@ -2061,6 +2068,7 @@ function coverReview() {
 }
 async function onVisible() {
   if (document.hidden) {
+    cancelBoardPoll();
     coverReview();
     if (phoneView?.image) {
       hidePairingCode(phoneView);
@@ -2069,8 +2077,7 @@ async function onVisible() {
     return;
   }
   if (!document.body.classList.contains("checking")) {
-    checkFreshness();
-    poll();
+    poll(true);
     return;
   }
   const generation = coverGeneration;
@@ -2122,17 +2129,24 @@ function lostContact() {
     : "Lost contact with the recorder. Check the app or SSH tunnel. Retrying…";
   $("alert").hidden = false;
 }
-function checkFreshness() {
-  if (state && performance.now() - lastContact > 3100) lostContact();
+function cancelBoardPoll() {
+  if (route !== "board" || !polling) return;
+  polling.controller.abort();
+  polling = null;
 }
-async function poll() {
-  checkFreshness();
+async function poll(resuming = false) {
+  if (state && expiredContact(lastContact)) lostContact();
+  // Focus can follow visibilitychange immediately. Share that fresh request,
+  // but never wait for a regular board poll started before returning.
+  if (polling && (expiredContact(polling.started) || (resuming && !polling.resuming)))
+    cancelBoardPoll();
   if (polling || !state || document.hidden) return;
-  const token = loading;
-  polling = true;
+  const token = loading,
+    pending = { started: contactTime(), controller: new AbortController(), resuming };
+  polling = pending;
   try {
-    const fresh = await latestState();
-    if (token !== loading) return;
+    const fresh = await latestState(pending);
+    if (token !== loading || polling !== pending) return;
     if (busy || navigating) {
       if (!unavailable) header(fresh);
       if ($("readings") && state.session === fresh.session && !unavailable) {
@@ -2150,11 +2164,13 @@ async function poll() {
       navigate(false).catch(fail);
       return;
     }
+    const resumePhone = unavailable && route === "board" && phoneLive() && phoneLive(fresh);
     if (unavailable) {
       unavailable = false;
-      // The selected step and orientation belong to this already verified, closed game.
-      // Reconnect without reloading its full sensor history when the same host returns.
-      if (!sensorKeys || !route.startsWith("readings/") || state.session !== fresh.session) {
+      // The same host can restore a complete phone position from this reply,
+      // or keep the selected step in an already verified sensor history.
+      const resumeReadings = sensorKeys && route.startsWith("readings/");
+      if (state.session !== fresh.session || !(resumePhone || resumeReadings)) {
         navigate(true).catch(fail);
         return;
       }
@@ -2172,6 +2188,7 @@ async function poll() {
     const changed = fresh.library_revision !== old.library_revision;
     // Live snapshots have their own heartbeat and do not change the USB recorder version.
     const phoneChanged =
+      resumePhone ||
       fresh.phone_receiving !== old.phone_receiving ||
       JSON.stringify(fresh.phone_live) !== JSON.stringify(old.phone_live);
     if (fresh.error !== old.error && (route.startsWith("activity") || route === "squares")) {
@@ -2246,10 +2263,10 @@ async function poll() {
       if (changed) await refreshLibrary();
     }
   } catch {
-    if (token !== loading) return;
+    if (token !== loading || polling !== pending) return;
     lostContact();
   } finally {
-    polling = false;
+    if (polling === pending) polling = null;
   }
 }
 const deviceDialog = () =>
@@ -3189,6 +3206,9 @@ window.addEventListener("beforeunload", (event) => {
   event.returnValue = "";
 });
 document.addEventListener("visibilitychange", onVisible);
+window.addEventListener("focus", () => {
+  if (route === "board" && phoneLive() && !document.hidden) poll(true);
+});
 window.addEventListener("pagehide", coverReview);
 window.addEventListener("pageshow", onVisible);
 setInterval(poll, 700);

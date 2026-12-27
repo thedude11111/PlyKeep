@@ -6,11 +6,105 @@ Run with the project's development dependencies installed:
 
 import argparse
 import tempfile
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
 from tools.browser_check import dummy_server
+
+
+def check_resume(page, url, update):
+    # Freeze the normal 700 ms timer so it cannot repair a missed resume.
+    start = datetime.now(UTC)
+    page.clock.install(time=start)
+    page.clock.pause_at(start + timedelta(seconds=1))
+    update("recording", ["e2e4"])
+    page.goto(url)
+    live = page.locator("#phone-live")
+    moves = live.locator("#phone-live-moves")
+    status = live.locator("#phone-live-status")
+    expect(moves).to_contain_text("e4")
+    live.locator('[data-action="flip"]').click()
+    reads = []
+    page.on("request", lambda r: reads.append(r) if r.url == url + "api/state" else None)
+
+    def hold_status():
+        # A completed response can sit in a suspended tab even after cancellation.
+        page.evaluate("""() => {
+            const original = window.fetch;
+            window.fetch = async (...args) => {
+                if (args[0] !== "/api/state") return original(...args);
+                window.fetch = original;
+                const body = await (await original(...args)).json();
+                await new Promise(resolve => {
+                    window.release = resolve;
+                    console.debug("Status buffered");
+                });
+                return Response.json(body);
+            };
+        }""")
+        with page.expect_console_message(lambda message: message.text == "Status buffered"):
+            page.clock.run_for(700)
+
+    update("recording", ["e2e4", "e7e5"])
+    hold_status()
+    page.evaluate("""() => {
+        Object.defineProperty(document, "hidden", {configurable:true, value:true});
+        document.dispatchEvent(new Event("visibilitychange"));
+    }""")
+    update("recording", ["d2d4"])
+    page.clock.run_for(700)
+    assert len(reads) == 1
+    page.evaluate("""() => {
+        delete document.hidden;
+        document.dispatchEvent(new Event("visibilitychange"));
+        window.dispatchEvent(new Event("focus"));
+    }""")
+    expect(moves).to_contain_text("d4")
+    page.evaluate("window.release()")
+    expect(status).to_have_text("Recording on phone")
+    expect(moves).to_contain_text("d4")
+    assert len(reads) == 2
+
+    # The wall clock can advance before either browser timers or focus resume.
+    update("recording", ["d2d4", "d7d5"])
+    hold_status()
+    page.clock.set_system_time(start + timedelta(minutes=1))
+    page.evaluate("window.release()")
+    expect(status).to_have_text("Windows app unreachable")
+    expect(moves).not_to_contain_text("d5")
+    update("recording", ["c2c4"])
+    page.evaluate("window.dispatchEvent(new Event('focus'))")
+    expect(moves).to_contain_text("c4")
+    assert len(reads) == 4
+
+    # An unchanged snapshot must also clear the warning on the first good reply.
+    page.route(url + "api/state", lambda route: route.abort(), times=1)
+    page.clock.run_for(700)
+    expect(status).to_have_text("Windows app unreachable")
+    expect(moves).to_contain_text("c4")
+    page.clock.run_for(700)
+    expect(status).to_have_text("Recording on phone")
+    assert len(reads) == 6
+
+    # A visible window can regain focus without a visibility event. A sleeping
+    # PC can also wake with no window event before the next interval.
+    for wake, move, san in [("focus", "g1f3", "Nf3"), ("timer", "d2d4", "d4")]:
+        before = len(reads)
+        update("recording", ["e2e4", "e7e5"])
+        hold_status()
+        update("recording", [move])
+        if wake == "focus":
+            page.evaluate("window.dispatchEvent(new Event('focus'))")
+        else:
+            page.clock.fast_forward(30000)
+        expect(moves).to_contain_text(san)
+        page.evaluate("window.release()")
+        expect(moves).to_contain_text(san)
+        expect(status).to_have_text("Recording on phone")
+        assert len(reads) == before + 2
+    expect(live.locator(".board")).to_have_attribute("aria-label", "Chessboard, Black at bottom")
 
 
 def check(channel, screenshots=None):
@@ -154,6 +248,7 @@ def check(channel, screenshots=None):
         now[0] += 61
         expect(live).to_have_count(0)
         expect(page.locator("h1")).to_contain_text("Connect your board")
+        check_resume(page, url, update)
         assert rt.store.counts() == counts
         assert rt.engine is None and rt.job is None
         assert not writes, writes
