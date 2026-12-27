@@ -2254,10 +2254,16 @@ async function poll(resuming = false) {
         (changed && fresh.game_id) ||
         JSON.stringify(fresh.players) !== JSON.stringify(old.players))
     ) {
+      // The first move and a king signal can settle in the same transaction.
+      const openingResult =
+        !old.game_id &&
+        old.phase === "result" &&
+        fresh.phase === "setup" &&
+        fresh.last_game_id &&
+        fresh.last_game_id !== old.last_game_id;
       if (
-        old.game_id &&
+        (openingResult || (old.game_id && fresh.last_game_id === old.game_id)) &&
         !fresh.game_id &&
-        fresh.last_game_id === old.game_id &&
         !modal.open &&
         fresh.phase !== "ready"
       ) {

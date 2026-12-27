@@ -396,6 +396,31 @@ def check(args):
                 **rt.store.counts(),
             }
         snap("backup-phone")
+        # A result signalled before the first move settles creates and closes
+        # the score in one transaction. No browser poll sees an active game.
+        rt.rec.feed(dump(chess.Board()))
+        page.locator("#nav-board").click()
+        heading("Ready to play")
+        b = chess.Board()
+        b.push_san("Nf3")
+        lifted = b.copy()
+        lifted.remove_piece_at(chess.E1)
+        lifted.remove_piece_at(chess.E8)
+        signal = lifted.copy()
+        signal.set_piece_at(chess.D4, chess.Piece(chess.KING, chess.WHITE))
+        signal.set_piece_at(chess.D5, chess.Piece(chess.KING, chess.BLACK))
+        rt.rec.feed(dump(b) + dump(lifted) + dump(signal))
+        heading("Checking result")
+        assert not rt.rec.game_id
+        for _ in range(2):
+            page.wait_for_timeout(2550)
+            rt.rec.feed(dump(signal))
+        expect(page).to_have_url(url + "#game/4")
+        heading("White vs Black")
+        assert rt.store.get(4)["moves"] == ["g1f3"]
+        assert rt.store.get(4)["result"] == "1/2-1/2"
+        page.locator("#nav-activity").click()
+        heading("Recorder activity")
         # A storage failure leaves a readable service. Keep the database
         # download accessible and retire the old healthy capture controls.
         rt.failure = "Storage error. Restart the recorder."
