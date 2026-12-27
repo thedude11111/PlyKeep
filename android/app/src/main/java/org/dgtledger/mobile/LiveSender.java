@@ -177,7 +177,7 @@ final class LiveSender {
     private void stopOnWorker(String oldPeer, String oldStream, long oldPairing, long stopSequence) {
         PhoneClient client;
         synchronized (this) {
-            if (pairing != oldPairing || !peer.equals(oldPeer)) return;
+            if (pairing != oldPairing || connected && enabled || !peer.equals(oldPeer)) return;
             client = PhoneClient.parse(oldPeer);
             sending = client;
         }
@@ -188,7 +188,13 @@ final class LiveSender {
             JSONObject stopped = new JSONObject().put("phase", "stopped")
                     .put("moves", new org.json.JSONArray()).put("result", "*")
                     .put("stream", oldStream).put("seq", stopSequence);
-            client.live(UploadJob.open(app, network), stopped);
+            long started = SystemClock.elapsedRealtime();
+            client.live(UploadJob.open(app, network), stopped, () -> {
+                synchronized (this) {
+                    return pairing == oldPairing && (!connected || !enabled)
+                            && SystemClock.elapsedRealtime() - started <= HEARTBEAT;
+                }
+            });
         } catch (IOException | JSONException | RuntimeException ignored) {
             // The receiver also expires a silent sender. Recording never depends on this.
         } finally {
@@ -207,6 +213,12 @@ final class LiveSender {
                 && now - projected <= HEARTBEAT;
     }
 
+    private synchronized boolean current(long epoch, long pairingEpoch, String snapshot, long started) {
+        long now = SystemClock.elapsedRealtime();
+        return epoch == generation && pairingEpoch == pairing && snapshot.equals(latest)
+                && fresh(now) && now - started <= HEARTBEAT;
+    }
+
     private void schedule() {
         long now = SystemClock.elapsedRealtime();
         if (running || blocked || !fresh(now) || latest.isEmpty()) return;
@@ -221,7 +233,7 @@ final class LiveSender {
 
     private void send() {
         String snapshot, paired, session;
-        long epoch, pairingEpoch, seq;
+        long epoch, pairingEpoch, seq, started;
         PhoneClient client;
         synchronized (this) {
             scheduled = null;
@@ -235,13 +247,14 @@ final class LiveSender {
             pairingEpoch = pairing;
             seq = ++sequence;
             attempted = SystemClock.elapsedRealtime();
+            started = attempted;
             if (!"live".equals(status)) status = "connecting";
             client = PhoneClient.parse(paired);
             sending = client;
         }
         String outcome = "offline";
         boolean terminal = false;
-        boolean connectionFailed = false, recovered = false;
+        boolean connectionFailed = false, recovered = false, superseded = false;
         try {
             if (!UploadJob.permitted(app)) {
                 outcome = "permission";
@@ -254,10 +267,13 @@ final class LiveSender {
                                 || !fresh(SystemClock.elapsedRealtime())) return;
                     }
                     JSONObject payload = new JSONObject(snapshot).put("stream", session).put("seq", seq);
-                    client.live(UploadJob.open(app, network), payload);
+                    client.live(UploadJob.open(app, network), payload,
+                            () -> current(epoch, pairingEpoch, snapshot, started));
                     outcome = "live";
                 } else connectionFailed = true;
             }
+        } catch (PhoneClient.Superseded obsolete) {
+            superseded = true;
         } catch (PhoneClient.Rejected refused) {
             outcome = switch (refused.status) {
                 case 401, 403 -> "pair";
@@ -278,7 +294,12 @@ final class LiveSender {
             synchronized (this) {
                 if (sending == client) sending = null;
                 running = false;
-                if (epoch == generation && pairingEpoch == pairing) {
+                if ("live".equals(outcome) && !current(epoch, pairingEpoch, snapshot, started))
+                    superseded = true;
+                if (epoch == generation && pairingEpoch == pairing && superseded) {
+                    // A new projection is ready; replacing an old request is not an outage.
+                    nextAttempt = 0;
+                } else if (epoch == generation && pairingEpoch == pairing) {
                     status = outcome;
                     blocked = terminal;
                     recovered = transportDown && "live".equals(outcome);

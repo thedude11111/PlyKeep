@@ -23,6 +23,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -48,6 +49,13 @@ final class PhoneClient {
             super("The receiver replied with HTTP " + status + ".");
             this.status = status;
         }
+    }
+
+    /** The ephemeral snapshot was replaced or expired before delivery completed. */
+    static final class Superseded extends InterruptedIOException {
+        private static final long serialVersionUID = 1L;
+
+        Superseded() { super("Live snapshot superseded."); }
     }
 
     private static final String PREFIX = "dgt-ledger/1";
@@ -117,8 +125,12 @@ final class PhoneClient {
     }
 
     void live(Open open, JSONObject snapshot) throws IOException {
+        live(open, snapshot, () -> true);
+    }
+
+    void live(Open open, JSONObject snapshot, BooleanSupplier current) throws IOException {
         if (snapshot == null) throw new IOException("Snapshot unavailable.");
-        post(open, null, snapshot);
+        post(open, null, snapshot, current);
     }
 
     /** Cancellation also covers hashing and connection startup. Recreate for another job. */
@@ -134,12 +146,18 @@ final class PhoneClient {
         }
     }
 
-    private JSONObject post(Open open, File data) throws IOException {
-        return post(open, data, null);
+    private void checkRunning(BooleanSupplier current) throws InterruptedIOException {
+        if (!current.getAsBoolean()) throw new Superseded();
+        checkRunning();
     }
 
-    private synchronized JSONObject post(Open open, File data, JSONObject snapshot) throws IOException {
-        checkRunning();
+    private JSONObject post(Open open, File data) throws IOException {
+        return post(open, data, null, () -> true);
+    }
+
+    private synchronized JSONObject post(Open open, File data, JSONObject snapshot,
+                                         BooleanSupplier current) throws IOException {
+        checkRunning(current);
         boolean live = snapshot != null;
         boolean pairing = data == null && !live;
         Timer timer = new Timer("ledger-transfer-deadline", true);
@@ -156,12 +174,12 @@ final class PhoneClient {
                 throw new IOException("Invalid snapshot size.");
             }
             String digest = live || pairing ? null : digest(file, size);
-            checkRunning();
+            checkRunning(current);
             URL url = new URL("https", host, 8767,
                     live ? "/v1/live" : pairing ? "/v1/pair" : "/v1/archive");
             HttpsURLConnection connection = open.open(url);
             active = connection;
-            checkRunning();
+            checkRunning(current);
             if (connection.usingProxy()) throw new IOException("A direct connection is required.");
             authenticate(connection);
             connection.setConnectTimeout(live ? 3_000 : 8_000);
@@ -181,17 +199,19 @@ final class PhoneClient {
                 // Let a busy receiver refuse a large upload before its body is sent.
                 connection.setRequestProperty("Expect", "100-continue");
             }
-            checkRunning();
+            checkRunning(current);
             try (OutputStream output = beginUpload(connection)) {
+                // Connection/TLS startup may have crossed a reconnect or phone sleep.
+                checkRunning(current);
                 if (live) output.write(payload);
                 else if (!pairing) stream(file, size, null, output);
             }
-            checkRunning();
+            checkRunning(current);
             int status = connection.getResponseCode();
             if (status < 100) throw new IOException("Invalid HTTP response.");
             if (status != 200) throw new Rejected(status);
-            JSONObject reply = response(connection);
-            checkRunning();
+            JSONObject reply = response(connection, current);
+            checkRunning(current);
             if (live) {
                 if (sequence(reply) != sequence) throw new IOException("Incorrect sequence.");
                 return reply;
@@ -213,13 +233,15 @@ final class PhoneClient {
             return receipt;
         } catch (Rejected e) {
             throw e;
+        } catch (Superseded e) {
+            throw e;
         } catch (HttpRetryException e) {
             throw new Rejected(e.responseCode());
         } catch (SSLHandshakeException | SSLPeerUnverifiedException | GeneralSecurityException e) {
             checkRunning();
             throw new SSLException("Could not verify this desktop. Check pairing and device time.");
         } catch (IOException | JSONException | SecurityException e) {
-            checkRunning();
+            checkRunning(current);
             // Provider and parser exceptions can include private paths or response text.
             throw new IOException("Transfer incomplete. Check the receiver and Wi-Fi.");
         } finally {
@@ -273,14 +295,15 @@ final class PhoneClient {
         if (input.read() != -1) throw new IOException("Snapshot changed.");
     }
 
-    private JSONObject response(HttpsURLConnection connection) throws IOException, JSONException {
+    private JSONObject response(HttpsURLConnection connection, BooleanSupplier current)
+            throws IOException, JSONException {
         long declared = connection.getContentLengthLong();
         if (declared > MAX_RESPONSE) throw new IOException("Large reply.");
         byte[] buffer = new byte[MAX_RESPONSE + 1];
         int size = 0;
         try (InputStream input = connection.getInputStream()) {
             while (size < buffer.length) {
-                checkRunning();
+                checkRunning(current);
                 int count = input.read(buffer, size, buffer.length - size);
                 if (count == -1) break;
                 size += count;
