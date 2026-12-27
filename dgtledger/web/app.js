@@ -107,7 +107,7 @@ function rememberFocus() {
     if (modal.open) return;
     let target = el.isConnected && !el.disabled ? el : null;
     if (!target && el.matches(".game-card"))
-      target = [...main.querySelectorAll(".game-card")].find((x) => x.href === el.href);
+      target = [...main.querySelectorAll(".game-card")].find((x) => x.dataset.id === el.dataset.id);
     if (!target && inScore) target = main.querySelector('#moves button[tabindex="0"]');
     if (!target && key)
       target = [...document.querySelectorAll('[data-action="' + key + '"]')].find(
@@ -1187,7 +1187,7 @@ function libraryCards() {
   if (!list) return;
   list.innerHTML = games
     .map(
-      (g) => `<a href="${g.live ? "#board" : "#game/" + g.id}" class="game-card">
+      (g) => `<a href="${g.live ? "#board" : "#game/" + g.id}" class="game-card" data-id="${g.id}">
     ${board(g.cells || START, false, "", [], "", true)}
     <div class="stack tight"><div class="line wrapline"><div class="row wrapline">
       ${tag(g.live ? "Live" : sources[g.source] || "Game", g.live ? "good" : "")}
@@ -1953,9 +1953,13 @@ async function refreshLibrary(mode = "update") {
     token = loading;
   const replacement = mode === "more" ? [...games] : [];
   const target = mode === "update" ? Math.max(games.length, 100) : replacement.length + 100;
+  // A new arrival can push the focused game past the last loaded page. Read
+  // through its id, even if an edit has removed it from the current filter.
+  const focused = mode === "update" && Number(main.querySelector(".game-card:focus")?.dataset.id);
+  const enough = () => replacement.length >= target && (!focused || replacement.at(-1).id <= focused);
   $("game-list")?.setAttribute("aria-busy", "true");
   let another = false;
-  while (replacement.length < target) {
+  while (!enough()) {
     const params = new URLSearchParams({ query: filter, by, limit: 101 });
     if (replacement.length) params.set("before", replacement.at(-1).id);
     let rows;
@@ -1978,8 +1982,9 @@ async function refreshLibrary(mode = "update") {
       throw error;
     }
     if (route !== "library" || key !== queryVersion || token !== loading) return;
-    another = rows.length === 101;
-    replacement.push(...rows.slice(0, 100));
+    let used = 0;
+    while (used < Math.min(100, rows.length) && !enough()) replacement.push(rows[used++]);
+    another = used < rows.length;
     if (!another) break;
   }
   const full = mode === "open" || !$("game-list") || (!$("search") && replacement.length);
