@@ -710,7 +710,7 @@ function analysisPanel(g) {
           ? `<p class="copy">Stockfish checks every position on this computer. Review the biggest changes and compare the lines it suggests.</p>
       <div class="stack tight">${btn("quick", "Quick review · 0.15 s per position", "chart")}
       ${btn("deep", "Deeper review · 0.6 s per position", "", "secondary")}</div>`
-          : `<p class="copy">Review on a desktop with Stockfish installed. Download the PGN or pull the complete archive from your wireless recorder.</p>
+          : `<p class="copy">On Windows, open <strong>Add Stockfish.cmd</strong> in the PlyKeep folder, then restart PlyKeep. You can also download the PGN to review elsewhere.</p>
       ${link("export", "Download PGN", "download")}`
       }
     </div>`
@@ -1667,8 +1667,8 @@ modal.addEventListener("close", () => {
 });
 const input = (label, name, value, max = 255) =>
   `<label>${label}<input required name="${name}" maxlength="${max}" value="${esc(value)}"></label>`;
-const selectResult = (value = "*") =>
-  `<label>Result<select name="result">${Object.entries({
+const selectResult = (value) =>
+  `<label>Result<select name="result" required>${value == null ? '<option value="" disabled selected>Choose a result</option>' : ""}${Object.entries({
     "*": "Unknown · *",
     "1-0": "White wins · 1–0",
     "0-1": "Black wins · 0–1",

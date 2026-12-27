@@ -413,7 +413,8 @@ function review() {
 function elapsedLabel(ms) {
   const seconds = Math.floor(ms / 1000);
   if (seconds < 1) return "<1 s";
-  return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+  if (seconds < 60) return `${seconds} s`;
+  return `${Math.floor(seconds / 60)} min` + (seconds % 60 ? ` ${seconds % 60} s` : "");
 }
 function archiveCheck(r) {
   if (!r.queued) return "";
@@ -521,13 +522,16 @@ function modal(name, body, submit = "", action = null) {
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form));
     const save = form.querySelector("button[type=submit]");
+    if (save?.disabled) return;
     if (save) save.disabled = true;
     try {
       if (action) await action(data);
+      // A delayed save must not dismiss a different sheet opened in the meantime.
+      if (!form.isConnected || !sheet.open) return;
       sheet.close();
       await poll();
     } catch (error) {
-      if ($("problem")) {
+      if (form.isConnected && sheet.open && $("problem")) {
         $("problem").hidden = false;
         $("problem").textContent = error.message;
       }
@@ -562,7 +566,10 @@ function finish() {
     `<p class="sub">${esc(s.players.white)} · ${esc(s.players.black)}</p>
  ${s.line?.length ? `<strong>${compactLine(s)}</strong>` : ""}
  ${s.draft || s.issue ? trouble("Some readings are uncertain. Check the saved score on the PC.") : ""}
- <label class="field">Result<select name="result"><option value="*">Undecided</option><option value="1-0">White wins</option><option value="0-1">Black wins</option><option value="1/2-1/2">Draw</option></select></label>
+ <label class="field">Result<select name="result" required>
+ <option value="" disabled selected>Choose a result</option>
+ <option value="1-0">White wins</option><option value="0-1">Black wins</option>
+ <option value="1/2-1/2">Draw</option><option value="*">No result</option></select></label>
  <p class="sub">This closes the score. To start another game, reset the pieces and wait for a fresh reading.</p>`,
     "Save game",
     async ({ result }) => {
@@ -573,6 +580,8 @@ function finish() {
         result,
       });
       flash("Game #" + id + " saved.");
+      // Finish is below the board. Bring the result and next steps into view.
+      if (route === "board") window.scrollTo(0, 0);
     },
   );
 }

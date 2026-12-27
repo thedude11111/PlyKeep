@@ -186,9 +186,16 @@ def check(apk: Path, channel="chrome"):
             + json.dumps(capture)
             + """;
             window.commands = [];
+            window.finished = [];
             window.Ledger = {
               postMessage(raw) {
                 const {op, seq, id} = JSON.parse(raw);
+                if (op === 'finish') {
+                  const {game_id, result} = JSON.parse(raw);
+                  window.finished.push([game_id, result]);
+                  this.onmessage({data: JSON.stringify({seq, result: {value: game_id}})});
+                  return;
+                }
                 if (op === 'batterySettings' || op === 'copyCheck') {
                   window.commands.push(op);
                   this.onmessage({data: JSON.stringify({seq, result: {value: null}})});
@@ -315,6 +322,18 @@ def check(apk: Path, channel="chrome"):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
         page.set_viewport_size({"width": 360, "height": 780})
         page.get_by_role("button", name="Board", exact=True).click()
+        for i, value in enumerate(("1/2-1/2", "*", "1-0", "0-1")):
+            page.get_by_role("button", name="Finish game").click()
+            result = page.get_by_role("combobox", name="Result")
+            save = page.get_by_role("button", name="Save game", exact=True)
+            expect(result).to_have_value("")
+            save.click()
+            expect(result).to_be_visible()
+            assert page.evaluate("window.finished.length") == i
+            result.select_option(value)
+            save.click()
+            expect(result).not_to_be_visible()
+            assert page.evaluate("window.finished.at(-1)") == [1, value]
         page.evaluate(
             """Object.assign(window.sample, {
                 game_id: null, phase: "saved", last_game_id: 1, saved_result: "1-0", line: []
